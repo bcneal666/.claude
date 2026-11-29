@@ -52,7 +52,7 @@ Most agents never run JavaScript, so text that appears only after hydration does
 - **Main content client-rendered** (high). Grep page-level `'use client'` holding body copy, `useEffect` + `fetch` filling prose, `dynamic(..., { ssr: false })`, Astro `client:only`, Nuxt `ssr: false`, SvelteKit `export const ssr = false`, a Vite/CRA `index.html` with only `<div id="root"></div>`. Finding: definition, pricing, docs text or FAQ answers missing from server HTML. Fix: render or prerender the route; keep interactivity in a child client component. With a URL, `curl -s <url> | grep -c '<key sentence>'` confirms.
 - **Facts in media or widgets** (high for pricing, else medium). Plans in an image, calculator or "contact sales" form; the annual price only in toggle state; reviews and logos injected by a widget or baked into images. Fix: facts as HTML text; fact-bearing images get an `alt` stating the fact.
 - **Content fetched on click** (medium). Tabs or accordions that load on interaction hide their text; `<details>` or all panels in the DOM are fine.
-- **Soft 404s** (medium). A SPA catch-all (`vercel.json` `/(.*)` → `/index.html`, Netlify `/* /index.html 200`) answers 200 for dead URLs. Fix: a 404 route with a 404 status.
+- **Soft 404s** (medium). Detection and fix: technical-onpage.md §1 (soft 404); list it here only when the affected URL is a priority page.
 - **Priority page noindexed** (high). Detection and fix: technical-onpage.md §1 (noindex / X-Robots-Tag); list it here only when the page is one meant to be cited.
 - **Gated authority content** (medium). The best guide or PDF sits behind a login or email form. Fix: a public HTML version; gate a bonus asset instead.
 
