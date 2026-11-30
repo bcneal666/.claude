@@ -1,6 +1,6 @@
 ---
 name: up-rules
-description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans; with `--audit` first audit stale instructions; `--lng` sets the language of all file content (default English)
+description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts); with `--audit` first audit stale instructions; `--lng` sets the language of all file content (default English)
 argument-hint: "[--audit] [--lng <zh|ja|...>]"
 disable-model-invocation: true
 ---
@@ -32,7 +32,7 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 | `references/stale-audit.md`  | Step 3        | Stale-instruction audit: patterns, keep list, report and hunk format          |
 | `references/rule-routing.md` | Step 5        | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
 | `references/compression.md`  | Steps 6 and 7 | Terse style rules, language, verbatim list, do-not-compress, readback checks  |
-| `references/readme.md`       | Step 8        | README sync, inventory sync, style guide                                      |
+| `references/readme.md`       | Step 8        | README sync, inventory / structure / scripts sync, style guide                |
 
 ## Flow
 
@@ -104,7 +104,11 @@ Then run the readback and language checks in `references/compression.md` § Chec
 
 ### 8. README.md sync
 
-Read `references/readme.md` and follow it. Check project-root `./README.md` every run; inventory sync runs every time.
+Read `references/readme.md` and follow it. Check project-root `./README.md` every run; these three always run:
+
+- Inventory sync (rules, skills, commands, subagents, hooks, MCP, plugins): added / removed / updated items listed
+- Structure sync: README has a directory tree matching tracked top-level entries
+- Scripts sync: README has a Scripts table matching the sources in `references/readme.md` § Scripts sync
 
 ### 9. Write and report
 
@@ -121,7 +125,9 @@ Write files directly with Edit/Write, **no** automatic git commit; leave to `/no
 - up-design artifacts (only when `./up-design/` exists): files processed, lines/chars before→after per file
 - Main edits (what merged, what filler removed)
 - README.md outcome (created / updated / restyled or trimmed / synced unchanged), lines before→after
-- Inventory sync (step 8): per category added/removed items, or 「清單已同步」
+- Inventory sync (step 8): per category added / removed / updated (`舊→新`) items, or 「清單已同步」; plugins also list installed versions (report only)
+- Structure sync (step 8): tree entries added/removed, or 「結構已同步」
+- Scripts sync (step 8): per source added / removed / updated, or 「無 script 來源」 / 「Scripts 已同步」
 - Language outcome: language actually used (incl. notice when unrecognized `--lng` fell back to English), whether each file translated (source→target language), incl. language-only targets (agents, hooks comments, command descriptions) per file
 
 ## Self-compression reminder

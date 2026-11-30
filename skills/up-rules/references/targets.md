@@ -55,4 +55,4 @@ Only when project root has `./up-design/` directory; absent → skip all of this
 
 - `./README.md` (project root)—see "Step 8"
 
-Process only paths above (incl. lint configs); **do not** extend to `settings.json`, or to `skills/` beyond the self-made skills and up-design artifacts above. Exception: read-only inventory in "Inventory sync" (step 8)—never compress or modify those files.
+Process only paths above (incl. lint configs); **do not** extend to `settings.json`, or to `skills/` beyond the self-made skills and up-design artifacts above. Exception: read-only sources for "Inventory sync", "Structure sync" and "Scripts sync" (step 8)—`settings.json`, `.mcp.json`, hook and statusLine scripts, `.gitignore`, `package.json`, `Makefile`, `justfile`, `pyproject.toml`, `scripts/`, `bin/`, `~/.claude/plugins/installed_plugins.json`, plugin manifests—never compress or modify those files.

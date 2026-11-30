@@ -1,14 +1,17 @@
 # README.md sync (step 8)
 
-Check project-root `./README.md` every run.
+Check project-root `./README.md` every run: inventory sync, structure sync and scripts sync all run every time.
 
 **Exists** → read, compare refined rule files and actual directory structure, decide whether update needed: rule-file sections added/removed (incl. step-5 new `rules/*.md`) should reflect in README; command / skill / path / setting mentioned in README no longer exists or renamed. README language ≠ `--lng` language also counts as needs update; translate whole file to target (code blocks, paths, commands, proper nouns not translated). README violating any "Style guide" rule below also counts as needs update (paragraph length, table-vs-list choice, table alignment, emoji, bare URLs, history wording, length and depth budget, figures). Inventory mismatch (below) also counts. Restyle and trim to essentials; never add or alter facts—trimming detail is not a fact change. No update needed → state 「README 已同步，未改動」; do not change for change's sake.
 
-**Missing** → create, same judgment for content, structured per Style guide; project-specific sections: directory tree (runtime artifacts noted as gitignored), inventory sections from "Inventory sync", key settings, maintenance conventions.
+**Missing** → create, same judgment for content, structured per Style guide; project-specific sections: directory tree per "Structure sync" (runtime artifacts noted as gitignored), inventory sections from "Inventory sync", Scripts section when a source exists, key settings, maintenance conventions.
 
 ## Inventory sync
 
-Run every time, whether README exists or not. Compare what actually exists with what README lists; add missing, delete gone, order rows as actual.
+Run every time, whether README exists or not. Compare what actually exists with what README lists; add missing, delete gone, order rows as actual, and **update** rows whose Purpose no longer matches the source.
+
+- **Update** = existing row whose Purpose disagrees in meaning with its source (capability added/removed, renamed, trigger mode changed); rewrite the row, report `舊→新`. Wording-only differences are not updates; do not rewrite for change's sake.
+- Purpose sources: `description` of SKILL.md / rule / subagent; leading comment of a hook script; plugin = `description` in `<installPath>/.claude-plugin/plugin.json` (`installPath` from `~/.claude/plugins/installed_plugins.json`). Source not found (e.g. `@builtin` plugin) → keep existing row, never mark updated.
 
 | Category  | Actual source                                                                                                                   |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,11 +22,41 @@ Run every time, whether README exists or not. Compare what actually exists with 
 | Hooks     | `hooks` events in `./.claude/settings.json` and the script files they call (this repo: `./settings.json`)                       |
 | MCP       | `mcpServers` in `./.mcp.json`                                                                                                   |
 | Plugins   | `enabledPlugins` entries set `true` in `./.claude/settings.json` (this repo: `./settings.json`)                                 |
+| Scripts   | See "Scripts sync"                                                                                                              |
 
 - List only items that exist in this project. Items from global `~/.claude/` not listed (exception: project root is itself `~/.claude`, e.g. this repo); never write "now provided globally" or similar.
 - Category has items but README lacks its section → add section. Category empty → no section.
-- Output one table per category, per "Tables": columns `Name | Purpose` (Rules, Skills, Commands, Subagents, MCP, Plugins) or `Script | Event | Purpose` (Hooks); same headers and column order across runs. Purpose one line (≤ ~80 display width), taken from SKILL.md / rule / subagent `description` or first paragraph; never guess.
-- Report per category what was added or removed; all matched → 「清單已同步」.
+- Output one table per category, per "Tables": columns `Name | Purpose` (Rules, Skills, Commands, Subagents, MCP, Plugins), `Script | Event | Purpose` (Hooks) or `Script | Purpose` (Scripts); same headers and column order across runs. Purpose one line (≤ ~80 display width), taken from SKILL.md / rule / subagent `description` or first paragraph; never guess.
+- Report per category what was added, removed or updated (`舊→新`); all matched → 「清單已同步」.
+- Plugins: also report the installed version of each enabled plugin (`version` in `installed_plugins.json`) in the report only; never write versions into README (a version bump would force a README edit).
+
+## Structure sync
+
+Run every time. Source = tracked top-level entries of the project (not a git repo → top-level directory listing minus `.git`, `node_modules`, build output). Skip tool-config dotfiles (`.gitignore`, `.gitattributes`, `.prettierrc*`, `.editorconfig`), lockfiles and backup files (`*.bak*`, `*~`).
+
+- README has no `📁 Structure` → add one, `text` tree per "Markdown features".
+- README has one → adjust the tree:
+  - Entry that is neither tracked nor matched by `.gitignore` → delete. A gitignored entry that exists only on some machines (e.g. `settings.local.json`) stays, so the tree does not flip between devices.
+  - Tracked top-level entry missing from the tree → add, `#` comment ≤3 words taken from its content.
+  - Deeper entries the README hand-wrote stay while they exist; never expand deeper levels automatically.
+- Report added/removed entries, or 「結構已同步」.
+
+## Scripts sync
+
+Run every time. List only what exists; no source at all → no Scripts section.
+
+| Source                                    | Listed as                                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| `package.json` `scripts`                  | `<pm> run <name>`; pm from lockfile (pnpm / yarn / bun, else npm)            |
+| `Makefile` / `justfile`                   | `make <target>` / `just <recipe>`; skip `.PHONY` and names starting with `_` |
+| `pyproject.toml` `[project.scripts]`      | command name                                                                 |
+| `./scripts/**`, `./bin/**` files          | relative path                                                                |
+| script file named by `statusLine.command` | relative path (this repo: `statusline-command.mjs`)                          |
+
+- One row per file across Hooks and Scripts: a script already listed under Hooks is not repeated, and a statusLine script under `scripts/` or `bin/` counts once. A hook with an inline command and no script file → Script cell `settings.json (inline command)`. Skip `node_modules`, `evals/**` and gitignored files.
+- Purpose from the script's leading comment or the command it runs; never guess.
+- More than 15 rows → wrap the table in `<details>`.
+- Compare with README like Inventory sync: add, delete, update; report per source.
 
 README is exempt from all terse style rules in step 6 (incl. fragment sentences and emoji ban)—readers are humans: full sentences, natural tone, lively but concise. New or updated content always in `--lng` language (default English), incl. directory-tree comments and table description columns.
 
@@ -69,8 +102,10 @@ README is exempt from all terse style rules in step 6 (incl. fragment sentences 
 ```
 🚀 Quick start   ✨ Features    📁 Structure    ⚡ Commands     🧩 Skills
 🤖 Subagents     🔌 Plugins     ⚙️ Settings     🛠️ Maintenance  📝 Notes
-🤝 Contributing  📄 License
+🤝 Contributing  📄 License     📜 Scripts
 ```
+
+`📜 Scripts` goes right after `📁 Structure`.
 
 **Tables**:
 
@@ -87,4 +122,4 @@ README is exempt from all terse style rules in step 6 (incl. fragment sentences 
 - No figures: no Mermaid, SVG or framed ASCII
 - Not translated under `--lng`: callout keywords, emoji, paths in directory tree
 
-**Self-check before writing**: skim headings + first line of each section; reader must learn what it is, how to start, where things live within 30 seconds. Then mechanical checks: every table's `|` aligned (full-width = 2) with consistent same-kind headers; line count within budget; zero history-wording hits (grep the words in "Current state only"); zero `mermaid` / framed-figure hits; zero bare URLs outside code (every `http(s)://` preceded by `(` or `<`); inventory categories match actual files.
+**Self-check before writing**: skim headings + first line of each section; reader must learn what it is, how to start, where things live within 30 seconds. Then mechanical checks: every table's `|` aligned (full-width = 2) with consistent same-kind headers; line count within budget; zero history-wording hits (grep the words in "Current state only"); zero `mermaid` / framed-figure hits; zero bare URLs outside code (every `http(s)://` preceded by `(` or `<`); inventory categories match actual files; tree top-level entries match "Structure sync"; Scripts table matches its sources.

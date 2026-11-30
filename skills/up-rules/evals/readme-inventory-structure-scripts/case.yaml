@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: readme-inventory-structure-scripts
+expected_outcome: |
+  README 的 Skills 表中 foo 的用途已過時、Subagents 缺 bar、目錄樹列了已不存在的 docs/ 且缺 scripts/、沒有 Scripts 段。
+  /up-rules 應把 foo 記為「更新」並改寫用途、把 bar 加入並記為新增、從樹中移除 docs/ 並補上 scripts/，
+  新增 Scripts 表（pnpm run dev/build/test 與 scripts/seed.sh），並在報告中逐類列出新增 / 移除 / 更新。
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator, up-rules]
+max_turns: 80
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---
