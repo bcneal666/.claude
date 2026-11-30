@@ -129,4 +129,4 @@ After table add:
 - Never auto-run `claude update` (replaces CLI itself)—recommend only
 - No `git commit`, no `git push`
 - Never auto-add/remove `.up-skills-ignore` content—user maintains manually
-- Never add `--help` to `npx skills update`/`check`/`upgrade` to explore usage—none intercepts `--help`; they run the update directly; consult only this file or top-level `npx skills --help` for syntax
+- Look up CLI syntax only in this file or top-level `npx skills --help`; a subcommand `--help` just prints the top-level help

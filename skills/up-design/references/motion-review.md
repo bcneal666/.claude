@@ -7,7 +7,7 @@ A transition that runs but feels sluggish, lands from the wrong origin, fires to
 
 ## 1. Scope
 
-- Review only step 3's edits. List the files from this run's 「移除」「效能」「動畫」 entries, read `git diff -U0 -- <those files>`, keep the hunks you wrote. A bare `git diff HEAD` or a diff against the last-run head pulls in the user's own work.
+- Review only step 3's edits. List the files from this run's 「移除」「效能」「動畫」 entries, read `git diff -U0 -- <those files>`, keep the hunks you wrote. Not a git repo (`is_git` false) → no diff exists: review the edits listed in this run's 「移除」「效能」「動畫」 entries. A bare `git diff HEAD` or a diff against the last-run head pulls in the user's own work.
 - Untracked new files are not in the diff: read them whole.
 - Motion hunks touch: CSS `transition*`, `animation*`, `@keyframes`, `@starting-style`, `transform*`, `clip-path`, `filter: blur`, state-driven `opacity`, `prefers-reduced-motion`, `(hover: hover)`; Tailwind `transition-*`, `duration-*`, `ease-*`, `delay-*`, `animate-*`, `motion-safe:`/`motion-reduce:`; Motion `initial`/`animate`/`exit`/`transition`, `AnimatePresence`, `layout`/`layoutId`, `useSpring`; WAAPI `element.animate()`.
 - Read surrounding code for context (trigger, frequency); give verdicts only on changed lines. Untouched animation in the same file was handled at diagnosis.
@@ -32,7 +32,7 @@ Project easing tokens first. Otherwise:
 
 - Enter / exit (default): `cubic-bezier(0.23, 1, 0.32, 1)`
 - Move / morph on screen: `cubic-bezier(0.77, 0, 0.175, 1)`
-- Drawer / sheet: `cubic-bezier(0.32, 0.72, 0, 1)`
+- Edge-attached drawer / sheet: `cubic-bezier(0.32, 0.72, 0, 1)`; floating drawer: `cubic-bezier(0.165, 0.84, 0.44, 1)`
 - Hover, color: `ease`. Constant motion (marquee, progress): `linear`. Sonner-style toast: `400ms ease`.
 
 Blocked:

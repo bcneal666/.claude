@@ -7,7 +7,7 @@ Contents: Ground rules · A. Decision order · B. Choreography · C. Gestures ·
 
 ## Ground rules
 
-- No new dependency: CSS, WAAPI, plain pointer events, or a motion library already in `package.json`. Anything needing more (animation library, gesture or bottom-sheet package, new component) → 「未解決」 with a suggested approach; a half-working hand-roll is worse than an honest gap.
+- No new dependency: CSS, WAAPI, plain pointer events, or a motion library already in `package.json`. Anything needing more (animation library, gesture or bottom-sheet package, new component) → 「未解決」 with a suggested approach (packages: SKILL.md › Boundaries); a half-working hand-roll is worse than an honest gap.
 - Use the project's easing and duration tokens; none fits → write the A5 literal in place, no parallel token set.
 - Springs only for drag or fling release. Click-opened or closed elements get a curve and no bounce: no force was applied, so overshoot reads as a glitch.
 - Reduced motion and hover gating ship with the animation.
@@ -148,16 +148,16 @@ For two or more elements moving on one event. Cut moving parts and run the rest 
 
 ## C. Gestures
 
-Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Vaul) or gesture code the project already has; CSS-only gestures (hold-to-confirm, press, `touch-action`, `overscroll-behavior: contain`); drag props of an installed motion library. New drag or swipe-to-close, snap-point sheets, momentum flings, drag-to-reorder and swipe cards go to 「未解決」 with a suggested component or package: they need momentum, velocity-aware dismissal, focus trap and Escape done right.
+Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Base UI Drawer, Vaul) or gesture code the project already has; CSS-only gestures (hold-to-confirm, press, `touch-action`, `overscroll-behavior: contain`); drag props of an installed motion library. New drag or swipe-to-close, snap-point sheets, momentum flings, drag-to-reorder and swipe cards go to 「未解決」 with a suggested component or package: they need momentum, velocity-aware dismissal, focus trap and Escape done right.
 
 **Track (pointer down): the element is the finger.**
 
-- 1:1 with `transition: none` while dragging; any easing or spring makes it trail the finger.
+- 1:1 with `transition: none` while dragging; any easing or spring makes it trail the finger. Base UI Drawer marks popup and backdrop `[data-swiping]` during the drag: `transition: none` there.
 - Write `transform` on the element in `pointermove`. No framework state per move (re-renders drop frames), no inherited variable on a parent (it made Vaul lag past ~20 items).
 - `setPointerCapture` on start; ignore extra pointers while dragging so a finger switch doesn't jump. Keep the grab offset; snapping the element's center to the pointer breaks direct manipulation.
 - Commit to a direction only after ~10px of movement, so taps and scrolls aren't misread as drags.
-- `touch-action` hands JS only the drag axis: vertical drag `pan-x`, free drag `none`. Controls inside a draggable sheet don't start drags (Vaul: `data-vaul-no-drag`).
-- Linked values come from drag progress in the same handler (`overlay.style.opacity = 1 - y / height`); separate animations drift apart once interrupted.
+- `touch-action` hands JS only the drag axis: vertical drag `pan-x`, free drag `none`. Controls inside a draggable sheet don't start drags (Base UI: `data-base-ui-swipe-ignore`, set to `x`/`y` when the child scrolls on one axis, e.g. a horizontal chip row; Vaul: `data-vaul-no-drag`).
+- Linked values come from drag progress in the same handler (`overlay.style.opacity = 1 - y / height`; Base UI Drawer backdrop: `opacity` × `(1 - var(--drawer-swipe-progress))`); separate animations drift apart once interrupted.
 - Past an edge, resistance rises instead of a wall: `rubberband = (over, dim, c = 0.55) => (over * dim * c) / (dim + c * Math.abs(over))` (Motion: `dragElastic={0.2}`).
 
 **Release (pointer up): physics finishes.**
@@ -251,4 +251,5 @@ Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--d
 **Only if already installed.**
 
 - Motion: `AnimatePresence mode="popLayout"` + `layout` for leave-with-gap and view swaps; `mode="wait"` for two rich states resizing both ways; a missing `key` is why an exit doesn't play. Direction-aware steps pass `custom={direction}` on both `AnimatePresence` and the child. Non-uniform stagger: `delayChildren: stagger(0.06, { ease: "easeOut" })` (older: `staggerChildren`). Drag: `drag="y"`, `dragConstraints`, `dragElastic={0.2}`, `onDragEnd` reading `info.offset` and `info.velocity`; linked values via `useMotionValue` + `useTransform`.
+- Base UI Drawer: unstyled, motion is the project's: edge sheet 500ms `var(--ease-drawer)`, floating 200ms (D3); `[data-swiping] { transition: none }`; `data-base-ui-swipe-ignore` on interactive children.
 - Vaul: floating drawer override to 200ms (D3); `data-vaul-no-drag` on interactive children.

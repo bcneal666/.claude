@@ -112,7 +112,8 @@ Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rule
 ```css
 --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* UI enter/exit */
 --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
---ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-like drawer */
+--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-like edge sheet */
+/* floating drawer: cubic-bezier(0.165, 0.84, 0.44, 1) */
 ```
 
 - Durations: press 100–160ms; tooltip, small popover 125–200ms; dropdown, select 150–250ms; modal, drawer 200–500ms; Sonner-style toast 400ms `ease`; marketing may run longer. Other UI stays under 300ms. In a toolbar, tooltips after the first are instant.

@@ -27,8 +27,8 @@ Arguments: `$ARGUMENTS`
 1. **Gather context once** so no stage re-asks.
    - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop.
    - Read project `CLAUDE.md`, `.agents/product-marketing.md` / `.claude/product-marketing.md` if present.
-   - Detect framework, i18n/locales, rendering mode, sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
-   - Print a short context block: URL, framework, locales, scope. Carry it through every stage.
+   - Detect framework, i18n/locales, rendering mode, local presence (visible address, `areaServed`, location routes), sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
+   - Print a short context block: URL, framework, locales, rendering mode, local business (yes/no/unknown), scope. Carry it through every stage.
 
 2. **Stage 1 — AI visibility.** Read `references/ai-visibility.md` and audit the in-scope files against it; output prioritized findings with concrete file-level fixes.
    - Pick findings; apply the selected fixes in scope. None picked → continue.
