@@ -70,15 +70,15 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 
 ## 🧩 Skills
 
-| Name                 | Purpose                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------- |
-| `design-md`          | Distill a Stitch project into a `DESIGN.md` design-system document                             |
-| `now-push`           | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
-| `review-fix`         | Functional test + review loop for the current project, max 3 rounds; manual-only               |
-| `up-design`          | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
-| `up-rules`           | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
-| `up-seo`             | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
-| `vitest-test-writer` | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
+| Name                       | Purpose                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `stitch-extract-design-md` | Extract a design-system doc (`.stitch/DESIGN.md`) from frontend source or a live URL           |
+| `now-push`                 | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
+| `review-fix`               | Functional test + review loop for the current project, max 3 rounds; manual-only               |
+| `up-design`                | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
+| `up-rules`                 | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
+| `up-seo`                   | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
+| `vitest-test-writer`       | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
 
 **Pipelines**
 
