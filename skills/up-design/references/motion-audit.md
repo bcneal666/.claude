@@ -58,7 +58,7 @@ Each finding names its cause ("added `will-change`, seems smoother" is not one).
 5. **Compare** with `up-design/perf-baseline.md`: same method → diff. Method changed → say so; don't compare numbers. No baseline (first run) → record only. The main flow writes the file in 4.2.
 6. **Honesty**: never call it fine from a fast machine; CPU throttling models a slow CPU, not a weak GPU. No browser → runtime metrics 「未驗證（無畫面）」.
 
-**Verify 4.2**: rerun items 2–3 with the identical method and fill the report's 「效能比較」. Regression (up-design convention), against the stored baseline or, when none exists, this run's 2.8 numbers: any rise in a code metric, or a runtime median worse by over 20%; within ±20% is noise.
+**Verify 4.2**: rerun items 2–3 with the identical method and fill the report's 「效能比較」. Regression (defined here), against the stored baseline or, when none exists, this run's 2.8 numbers: any rise in a code metric, or a runtime median worse by over 20%; within ±20% is noise.
 
 ## B. Remove (2.9; skip when no animation is in scope)
 

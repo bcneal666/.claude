@@ -43,7 +43,7 @@ Preferences attached to the up-design trigger count too (e.g. 「跑 up-design�
 
 - No (one-off: this campaign's color, this page's layout) → skip.
 - An existing rule (DESIGN.md, CLAUDE.md / AGENTS.md, project skills) says the same thing but was still violated → the rule is too weak; rewrite it stricter (a number, a token, 「一律」) instead of adding a duplicate.
-- It contradicts an existing rule → rewrite the old rule to this run's conclusion and list it in the report as 「衝突」.
+- It contradicts an existing rule → rewrite the old rule to this run's conclusion and record it in 「規則變更」 with the old rule's text and the rule it replaced.
 - Otherwise it becomes a rule; if matching code can catch it, also a lint check.
 
 **Generalize.** Pick the narrowest level that would have prevented the mistake on the next, different component:
@@ -57,6 +57,7 @@ Preferences attached to the up-design trigger count too (e.g. 「跑 up-design�
 The same correction on two or more different components is evidence for the class level. Use this codebase's actual values and token names; use 「一律」「不要」, not 「盡量」「建議」 (softer wording only when the user framed it as a preference).
 
 **Self-test before writing:** read only the rule and its why and picture the original task. If an agent that knows nothing else could still produce the wrong version, the rule is too vague; add the value, the token or the exception.
+
 ## 3. Choose the write location
 
 ```

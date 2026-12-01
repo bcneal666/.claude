@@ -22,11 +22,11 @@ Commit and push current repo (cwd) in one pass, no confirmation. User typed this
 
 `<skill-dir>` = this SKILL.md's directory. Read each reference at the step that names it.
 
-| File                             | Read at                                    | Purpose                                                          |
-| -------------------------------- | ------------------------------------------ | ---------------------------------------------------------------- |
-| `references/commit-format.md`    | Step 4, and step 9 for PR titles           | Fixed commit format: structure, type list, field rules, samples  |
-| `references/pr-merge.md`         | Steps 5, 9, 10, only with `--pr`/`--merge` | Branching, PR creation, waiting for checks, squash merge         |
-| `references/repo-description.md` | Step 11                                    | When and how to update the GitHub repo description               |
+| File                             | Read at                                    | Purpose                                                         |
+| -------------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| `references/commit-format.md`    | Step 4, and step 9 for PR titles           | Fixed commit format: structure, type list, field rules, samples |
+| `references/pr-merge.md`         | Steps 5, 9, 10, only with `--pr`/`--merge` | Branching, PR creation, waiting for checks, squash merge        |
+| `references/repo-description.md` | Step 11                                    | When and how to update the GitHub repo description              |
 
 ## Flow
 
@@ -42,7 +42,7 @@ Commit and push current repo (cwd) in one pass, no confirmation. User typed this
 4. Generate commit message in the **fixed format** (`references/commit-format.md`) (before branching; branch name needs it)
 5. **`--pr`/`--merge`**: create the feature branch per `references/pr-merge.md` § Step 5
 6. `git add -A`
-7. `git commit -m "<header>" -m "<body>" -m "Co-Authored-By: <當前模型全名> <noreply@anthropic.com>"` (exactly three `-m`; trailer per footer)
+7. `git commit -m "<header>" -m "<body>" -m "Co-Authored-By: <當前模型全名> <noreply@anthropic.com>"` (exactly three `-m`; trailer per footer; `Refs:` / `BREAKING CHANGE:` lines go at the end of the body `-m` after a blank line, the trailer stays the third `-m`)
 8. `git push` (always whole current branch, never a single sha or refspec); current branch has no upstream → `git push -u origin HEAD`. Report pushed commits (short sha + header; mark the one created this run)
 9. **`--pr`/`--merge`**: open or reuse the PR per `references/pr-merge.md` § Step 9; report PR URL
 10. **`--merge` only** (existing PR also merged): wait for required checks, squash merge, clean up and report per `references/pr-merge.md` § Step 10

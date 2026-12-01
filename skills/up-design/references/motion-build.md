@@ -69,6 +69,8 @@ No `ease-in` on UI: it delays the moment the user is watching. Built-in `ease-ou
 
 UI stays under 300ms; modals, drawers and toasts are the exceptions.
 
+In the table and the D recipes, `ease-out` / `ease-in-out` mean `var(--ease-out)` / `var(--ease-in-out)` (the project token or the A5 literal above), never the bare CSS keyword.
+
 Spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }`. Bounce 0.1–0.3 after a drag, 0 otherwise; smaller elements need more bounce to read the same. A spring that feels off usually needs more damping.
 
 **A6. Interruption.**
@@ -243,8 +245,8 @@ Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--d
 
 **D9. Smaller ones.**
 
-- Tab indicator in sync: duplicate the tab list styled as active and clip it to the active tab, `clip-path: inset(0 var(--r) 0 var(--l))` with `transition: clip-path 250ms` ease-in-out (`--l`/`--r` inline on the copy); text and background change as one.
-- Scroll reveal (marketing only): `clip-path: inset(0 0 100% 0)` → `inset(0)` over 600ms ease-in-out, `data-visible` set once by an `IntersectionObserver`; don't replay on every scroll.
+- Tab indicator in sync: duplicate the tab list styled as active and clip it to the active tab, `clip-path: inset(0 var(--r) 0 var(--l))` with `transition: clip-path 250ms var(--ease-in-out)` (`--l`/`--r` inline on the copy); text and background change as one.
+- Scroll reveal (marketing only): `clip-path: inset(0 0 100% 0)` → `inset(0)` over 600ms `var(--ease-in-out)`, `data-visible` set once by an `IntersectionObserver`; don't replay on every scroll.
 - Draw, then check (sequence): `pathLength="100"`, `stroke-dasharray: 100; stroke-dashoffset: 100` on both paths, animated to `0` with `forwards` on `cubic-bezier(0.645, 0.045, 0.355, 1)`: box 0.6s, tick 0.4s delayed 0.5s.
 - Crossfade that won't settle: `filter: blur(2px); opacity: 0.7` mid-swap on 200ms `ease` blends two objects into one; blur under 20px (costly in Safari).
 

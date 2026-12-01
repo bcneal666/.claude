@@ -79,7 +79,7 @@ The deleted sentence stopped every new violation, so the lint rule must too: a r
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ESLint    | Extra flat-config object `{ files: ["src/legacy/report.js"], rules: { "no-restricted-imports": "warn" } }` (severity only keeps the options and `message`) |
 | Stylelint | `overrides: [{ files: [...], rules: { "<rule>": [<options>, { severity: "warning" }] } }]`                                                                 |
-| Biome     | `overrides: [{ include: [...], linter: { rules: { ... } } }]`                                                                                              |
+| Biome     | `overrides: [{ includes: [...], linter: { rules: { ... } } }]` (Biome 1.x: `include`; confirm the key against the project's Biome version)                 |
 | Ruff      | `per-file-ignores` for those files (Ruff has no warn level)                                                                                                |
 
 Add a comment beside the override (e.g. `// existing violations, warn until migrated`). The linter cannot scope the downgrade → the item is not eligible; route it to tier 2/3 and keep the sentence. After writing, lint a throwaway probe file that breaks the rule: it must fail with the `message`; delete the probe.

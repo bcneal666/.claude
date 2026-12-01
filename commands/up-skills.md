@@ -64,7 +64,7 @@ npx skills update <name1> <name2> ... -p -y    # project
 
 ⚠️ **Never omit arguments and run bare** `npx skills update -g` (no arguments = update every lockfile entry; re-installs removed skills into the directory).
 
-Single skill update fails (non-zero exit) → record failure and stderr summary, **continue with the rest**; do not abort overall flow. stdout containing 「legacy」/「無法就地更新」 or similar (common in `project` mode for old records missing `skillPath`) → excerpt into notes column, count as 「失敗」 or 「已略過」; not a command error itself.
+Single skill update fails (non-zero exit) → record failure and stderr summary, **continue with the rest**; do not abort overall flow. stdout containing `cannot be updated automatically` / `installed before skillPath tracking` or similar (common in `project` mode for old records missing `skillPath`) → excerpt into notes column, count as 「失敗」 or 「已略過」; not a command error itself.
 
 `project` mode note: CLI reinstalls such records without `-a`, so agent distribution may change (other agent directories added or removed); known CLI behavior, not controllable by this command; add a remark in report.
 
@@ -129,4 +129,4 @@ After table add:
 - Never auto-run `claude update` (replaces CLI itself)—recommend only
 - No `git commit`, no `git push`
 - Never auto-add/remove `.up-skills-ignore` content—user maintains manually
-- Never add `--help` to `npx skills update`/`check`/`upgrade` to explore usage—none intercepts `--help`; they run the update directly; consult only this file or top-level `npx skills --help` for syntax
+- Never add `--help` to `npx skills update`/`check`/`upgrade` to explore usage—it only prints the top-level help (CLI 1.9.0), so it teaches nothing; consult only this file or top-level `npx skills --help` for syntax
