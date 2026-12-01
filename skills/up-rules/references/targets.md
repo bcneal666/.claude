@@ -6,6 +6,7 @@ Read at step 1. Which files this skill compresses, translates, writes or syncs.
 
 - `CLAUDE.md` (project root)
 - `./.claude/CLAUDE.md`
+- `REVIEW.md` (project root)—code review instructions read by Claude Code Review; same treatment as CLAUDE.md (fact check, compression, no-loss verification, `--lng`), but never routed to lint or `rules/` (step 5)
 - `CLAUDE.local.md` (project root) and `./.claude/CLAUDE.local.md`—personal, machine-local, usually gitignored; same treatment as CLAUDE.md (fact check, compression, no-loss verification); never add to README or commit
 - `./.claude/rules/**/*.md` (recursive, incl. subdirectories; project root is itself `.claude` directory (e.g. this repo) → `./rules/**/*.md`)
 - `./.claude/commands/**/*.md` (incl. namespaced subdirectories; project root is itself `.claude` directory (e.g. this repo) → `./commands/**/*.md`)

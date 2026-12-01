@@ -8,7 +8,7 @@ Each instruction item from step 4 goes to the first tier that fits.
 | 2    | `rules/<topic>.md` with `paths` | Not lint, and both chunking criteria in § Tier 2 hold                          |
 | 3    | `CLAUDE.md`                     | Everything else (global rules, flows, rules a fresh file needs before reading) |
 
-Routed items: `CLAUDE.md`, `./.claude/CLAUDE.md` and existing `rules/**/*.md` (re-route a rule file's items too: a path rule that a linter can check moves to lint). Never routed: `CLAUDE.local.md` (personal; lint config is shared), self-made skills, commands, up-design artifacts.
+Routed items: `CLAUDE.md`, `./.claude/CLAUDE.md` and existing `rules/**/*.md` (re-route a rule file's items too: a path rule that a linter can check moves to lint). Never routed: `CLAUDE.local.md` (personal; lint config is shared), `REVIEW.md` (review-only guidance; moving it changes who reads it), self-made skills, commands, up-design artifacts.
 
 ## Contents
 

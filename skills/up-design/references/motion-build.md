@@ -67,6 +67,8 @@ No `ease-in` on UI: it delays the moment the user is watching. Built-in `ease-ou
 | Toast           | ~400ms    | `ease`     |
 | Marketing       | longer    | ease-out   |
 
+In this table and in B, C and D, "ease-out" and "ease-in-out" name the A5 curves (`var(--ease-out)`, `var(--ease-in-out)`), never the bare CSS keywords.
+
 UI stays under 300ms; modals, drawers and toasts are the exceptions.
 
 Spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }`. Bounce 0.1–0.3 after a drag, 0 otherwise; smaller elements need more bounce to read the same. A spring that feels off usually needs more damping.

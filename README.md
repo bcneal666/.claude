@@ -108,7 +108,7 @@ Personal global Claude Code configuration shared across projects: skills, slash 
   1. Fact-check `CLAUDE.md`
   2. With `--audit`: audit for stale instructions, then pick findings to apply
   3. Route each rule to the cheapest place that still enforces it: a lint rule in the project's existing linter (the reason goes in the lint message), then `rules/<topic>.md` loaded on demand via `paths`, then `CLAUDE.md`
-  4. Compress `CLAUDE.md`, `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files, `DESIGN.md` and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics, except hunks applied via `--audit`)
+  4. Compress `CLAUDE.md`, `REVIEW.md` (if present), `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files, `DESIGN.md` and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics, except hunks applied via `--audit`)
   5. Check and sync this README: inventory tables (added, removed and updated items; plugin versions go in the report only), the directory tree and the Scripts table
 - Never installs a linter or edits source code; a new lint rule stays an error, and only files that already break it are downgraded to warn and counted in the report
 - The README is written for humans, so it is exempt from terse compression and follows a style guide (structure, emoji, callouts, folding)

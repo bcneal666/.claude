@@ -1,6 +1,6 @@
 ---
 name: up-rules
-description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts); with `--audit` first audit stale instructions; `--lng` sets the language of all file content (default English)
+description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / REVIEW.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts); with `--audit` first audit stale instructions; `--lng` sets the language of all file content (default English)
 argument-hint: "[--audit] [--lng <zh|ja|...>]"
 disable-model-invocation: true
 ---
@@ -46,10 +46,10 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 
 Fix facts only; add no behavior rules.
 
-- Check every path, command/skill name, setting value, hook filename mentioned in CLAUDE.md (incl. `./.claude/CLAUDE.md`, `CLAUDE.local.md`, existing `rules/**/*.md`); verify still exists.
+- Check every path, command/skill name, setting value, hook filename mentioned in CLAUDE.md (incl. `./.claude/CLAUDE.md`, `CLAUDE.local.md`, `REVIEW.md`, existing `rules/**/*.md`); verify still exists.
 - Self-made skill files: verify every sub-skill name, file path (incl. `${CLAUDE_SKILL_DIR}/…` and fallback paths) and command still exists; fix facts only.
 - up-design artifacts: `DESIGN.md` and `design-*` skill files get same fact check (paths, tokens, filenames, commands); `up-design/**` (reports, baseline) skipped—history and measurements.
-- `CLAUDE.local.md` overlaps or contradicts CLAUDE.md → report only, do not merge across files (local file is personal override; user decides).
+- `CLAUDE.local.md` or `REVIEW.md` overlaps or contradicts CLAUDE.md → report only, do not merge across files (local file is personal override; `REVIEW.md` is review-only guidance; user decides).
 - Per step 1 git log/diff fix renamed, deleted, changed-value items; merge overlapping or contradicting rules found in step 1.
 - No correction needed → state 「CLAUDE.md 事實已同步，未改動」; do not change for change's sake.
 - Record each correction (before→after, basis) for step 9 report.
@@ -74,7 +74,7 @@ For items in `CLAUDE.md`, `./.claude/CLAUDE.md` and `rules/**/*.md`, also note a
 
 ### 5. Route rules (lint → rules/ → CLAUDE.md)
 
-Read `references/rule-routing.md` and route every item from step 4 to the first tier that fits:
+Read `references/rule-routing.md` and route every item from step 4 that has a candidate destination to the first tier that fits:
 
 1. **Lint**: whole instruction mechanically checkable, an installed linter can express it with its why in a `message` (or a config comment), and lint still runs with a valid config afterwards → write the lint rule, delete the sentence.
 2. **`rules/<topic>.md`**: path-specific per the chunking criteria there → move with `paths` frontmatter.
@@ -91,7 +91,7 @@ Read `references/compression.md` and rewrite every compression target (incl. rul
 Compare item by item with step 4 instruction list: confirm **every** item still exists after rewrite (semantic equivalence enough, wording need not match) in its file's verification set:
 
 - `CLAUDE.md`, `rules/**/*.md` and lint rules written in step 5: union of all three (chunked items must land in a rule file whose `paths` covers original scope; lint items must land in a rule whose file scope covers original scope, with the reason in its `message` or comment)
-- `CLAUDE.local.md`: itself (stays separate file)
+- `CLAUDE.local.md`, `REVIEW.md`: itself (stays separate file)
 - self-made skill: union of its own directory's `.md` files (merging between them allowed); never against CLAUDE.md ∪ rules
 - `design-*` skill: same as self-made skill
 - `DESIGN.md`, each `up-design/**/*.md`: itself

@@ -17,7 +17,7 @@ Match motion to the product (work tool: crisp and fast; playful consumer app: so
 
 Concrete curves and durations: `motion-audit.md` §C (diagnosis), `motion-build.md` A5 (implementation), `motion-review.md` 3.2–3.3 (verification). Principles:
 
-- Easing: entering or exiting → ease-out; moving or morphing on screen → ease-in-out; hover and color → ease; constant motion (marquee, progress) → linear; unsure → ease-out. `ease-in` on UI starts slow exactly when the user is watching, so it feels slower than ease-out at the same duration.
+- Easing (curves: `motion-build.md` A5; built-in `ease-out` / `ease-in-out` keywords are too weak for deliberate motion, use the project token or the A5 curve): entering or exiting → the ease-out curve; moving or morphing on screen → the ease-in-out curve; hover and color → `ease`; constant motion (marquee, progress) → linear; unsure → the ease-out curve. `ease-in` on UI starts slow exactly when the user is watching, so it feels slower than ease-out at the same duration.
 - Keep UI motion under 300ms except modals, drawers, sheets and toasts; shorter motion (and a faster spinner) makes the app feel faster at identical load time.
 - Make exit faster than enter (e.g. 250ms in, 200ms out): the user has already decided to leave.
 - Be slow where the user decides, fast where the system responds: hold-to-confirm fills over 2s `linear`, release snaps back in 200ms ease-out (behavior: see ux-rules §7).
