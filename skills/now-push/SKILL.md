@@ -1,6 +1,6 @@
 ---
 name: now-push
-description: Run git add + commit + push automatically with a fixed-format English commit message, pushing every unpushed local commit on the current branch together; --lng sets the language, --pr opens a PR, --merge opens a PR, waits for required checks, squash merges, deletes the branch and returns to the default branch; also checks and updates the GitHub repo description
+description: Run git add + commit + push automatically with a fixed-format English commit message, pushing every unpushed local commit on the current branch together; --lng sets the language, --pr opens a PR, --merge opens a PR, waits for checks to pass, squash merges, deletes the branch and returns to the default branch; also checks and updates the GitHub repo description
 argument-hint: "[--lng <zh|ja|...>] [--pr] [--merge]"
 disable-model-invocation: true
 ---
@@ -14,7 +14,7 @@ Commit and push current repo (cwd) in one pass, no confirmation. User typed this
   - unrecognized or missing value → one-line notice, **fall back to English**, continue; do not abort
   - `zh` → Traditional Chinese (`zh-cn`/`簡中` → Simplified)
 - `--pr`: open PR after push; absent → **no branch, no PR**
-- `--merge`: implies `--pr`; after PR, wait for required checks to pass, squash merge into default branch, delete branch (local + remote), switch back to default branch and sync; absent → PR stays open
+- `--merge`: implies `--pr`; after PR, wait for required checks (all checks when none are required) to pass, squash merge into default branch, delete branch (local + remote), switch back to default branch and sync; absent → PR stays open
 - other unknown tokens → one-line notice, ignore; do not abort
 - Regardless of language: `type`, `scope`, `Co-Authored-By` trailer, branch name **always English**
 
@@ -45,10 +45,10 @@ Commit and push current repo (cwd) in one pass, no confirmation. User typed this
 7. `git commit -m "<header>" -m "<body>" -m "Co-Authored-By: <當前模型全名> <noreply@anthropic.com>"` (exactly three `-m`; trailer per footer)
 8. `git push` (always whole current branch, never a single sha or refspec); current branch has no upstream → `git push -u origin HEAD`. Report pushed commits (short sha + header; mark the one created this run)
 9. **`--pr`/`--merge`**: open or reuse the PR per `references/pr-merge.md` § Step 9; report PR URL
-10. **`--merge` only** (existing PR also merged): wait for required checks, squash merge, clean up and report per `references/pr-merge.md` § Step 10
+10. **`--merge` only** (existing PR also merged): wait for checks, squash merge, clean up and report per `references/pr-merge.md` § Step 10
 11. Repo description check (`references/repo-description.md`)
 
-Steps 1–10 (except the step 1 probes, the step 5 `--is-ancestor` guard, the step 9 `gh pr view` probe (exit 1 = no PR) and the step 10.1 "no checks reported" retry, whose non-zero exit just selects a branch): any non-zero exit → stop immediately, report full stderr, **do not attempt repair**. A failing commit hook counts: report it and stop, never retry with `--no-verify`. Step 10 merge blocked after checks passed (review / conflict / other policy) → report stderr + PR URL, stay on feature branch, no retry, no `--admin`/`--auto`. Step 11 failure (not GitHub, `gh` not logged in, no permission) → notice only, **not an overall failure**—commit/push already done.
+Steps 1–10 (except the step 1 probes, the step 5 `--is-ancestor` guard, the step 9 `gh pr view` probe (exit 1 = no PR) and the step 10.1 "no required checks reported" fallback and "no checks reported" retry, whose non-zero exit just selects a branch): any non-zero exit → stop immediately, report full stderr, **do not attempt repair**. A failing commit hook counts: report it and stop, never retry with `--no-verify`. Step 10 merge blocked after checks passed (review / conflict / other policy) → report stderr + PR URL, stay on feature branch, no retry, no `--admin`/`--auto`. Step 11 failure (not GitHub, `gh` not logged in, no permission) → notice only, **not an overall failure**—commit/push already done.
 
 ## Prohibited
 

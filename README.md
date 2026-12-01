@@ -70,14 +70,14 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 
 ## 🧩 Skills
 
-| Name                       | Purpose                                                                                        |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `now-push`                 | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
-| `review-fix`               | Functional test + review loop for the current project, max 3 rounds; manual-only               |
-| `up-design`                | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
-| `up-rules`                 | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
-| `up-seo`                   | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
-| `vitest-test-writer`       | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
+| Name                 | Purpose                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `now-push`           | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
+| `review-fix`         | Functional test + review loop for the current project, max 3 rounds; manual-only               |
+| `up-design`          | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
+| `up-rules`           | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
+| `up-seo`             | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
+| `vitest-test-writer` | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
 
 **Pipelines**
 
@@ -93,7 +93,7 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 - Commit message is **English** by default and carries a `Co-Authored-By` trailer
 - `--lng <code>` switches the message language (`zh` = Traditional Chinese, `ja`, …)
 - `--pr` also opens a PR, auto-creating a new branch when on the default branch
-- `--merge` implies `--pr`, waits for required checks, squash-merges, deletes the branch locally and remotely, then returns to the default branch
+- `--merge` implies `--pr`, waits for checks to pass (the required ones when branch protection sets any), squash-merges, deletes the branch locally and remotely, then returns to the default branch
 - Every run checks the GitHub repo description and updates it to match the language
 - Self-contained: the commit format and the PR/merge steps ship in `skills/now-push/references/`
 
