@@ -16,6 +16,7 @@ Auto-fix:
 - `font-display: swap`; tabular numbers for aligned digits.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
 - Each type-scale step ≥1.25×; headings scale fluidly with `clamp()`.
+- Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs).
 
 Report-only: whether the display / body pairing is intentional, not default system fonts.
 
@@ -41,6 +42,7 @@ Report-only (all taste):
 Auto-fix:
 
 - Colors come from tokens, no hard-coded values; if dark mode is supported, it is re-tuned, not inverted.
+- Fade-out gradients (scroll edges, image overlays) show no visible band: add stops along an ease curve, not a 2-stop linear. Stops are alpha steps of the token color (`color-mix(in srgb, var(--token) 40%, transparent)`) or the fade is a `mask-image` gradient, never literal colors.
 
 Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient).
 

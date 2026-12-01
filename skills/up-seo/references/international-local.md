@@ -54,6 +54,7 @@ Subdirectories, subdomains and ccTLDs all work; the choice itself is not a findi
 - Bing weighs hreflang weakly → `<meta http-equiv="content-language" content="de">` when Bing traffic matters. (low)
 - Title or description untranslated (English literal in a shared layout, keys falling back) → translate per locale; wrong-language snippets lose clicks. (medium)
 - `og:locale` missing or `de-DE` → `de_DE`, plus `og:locale:alternate` per other locale. (low)
+- Another market's facts on a locale page (USD prices on `/ja/`, a US phone format on `/de/`), or one plan priced differently across locales with no stated regional price → currency, prices and contact details from per-locale data. (low; high when a price is wrong)
 
 ### 1.5 Language switcher
 

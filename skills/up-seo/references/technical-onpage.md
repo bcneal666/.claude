@@ -61,7 +61,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Two canonical tags (static + helmet, layout + page, plugin + manual), or one in `<body>`, which Google ignores → one tag in `<head>`. (medium)
 - Page 2+ canonical to page 1 hides deeper items → self-canonical per page. (medium) Google doesn't use `rel=next/prev`.
 
-**URL variants** (live): `http`/`https` or `www`/apex both 200 → 301 to one (high); `/page` and `/page/` both 200 → 301 to the `trailingSlash` form (medium); `/About` vs `/about`, `/index.html` vs `/` both 200 → 301 (low); platform host (`*.vercel.app`) indexable → 301 to the domain or `X-Robots-Tag: noindex` (medium).
+**URL variants** (live): `http`/`https` or `www`/apex both 200 → 301 to one (high); `/page` and `/page/` both 200 → 301 to the `trailingSlash` form (medium); `/About` vs `/about`, `/index.html` vs `/` both 200 → 301 (low); platform host (`*.vercel.app`) indexable → 301 to the domain or `X-Robots-Tag: noindex` (medium); reverse-proxied subpath whose origin host is indexable, or whose origin-wide `noindex` passes through to production → noindex by hostname on the origin only, then confirm production responses carry none (medium; high once it reaches production).
 
 **Duplicates and thin pages**:
 
@@ -89,6 +89,8 @@ Items read: check → finding → fix (priority, rubric in §14).
 
 **Head basics**: no `<meta name="viewport" content="width=device-width, initial-scale=1">` → add, since Google indexes the mobile rendering (high). `<html lang>` missing or wrong (medium).
 
+**Mobile parity**: Google indexes what mobile gets. Main content, links or JSON-LD not rendered on mobile (`useMediaQuery`/`isMobile` branches, user-agent sniffing, a separate `m.` host) → render the same content everywhere, change only the layout (medium; high for main content). CSS-hidden content (`hidden md:block`) stays in the HTML: report it only when mobile has no equivalent (low, inferred).
+
 ## 4. Headings
 
 Grep `<h1`, `as="h1"`, MDX lines starting `# `.
@@ -107,6 +109,7 @@ Collect targets: `href="/`, `<Link href=`, `<NuxtLink to=`, MDX links, nav/foote
 - Targets missing from the inventory, renamed slugs without redirects → fix the href or add a 301. (high in nav/footer, else medium)
 - Links through redirects; `click here`, `read more`, or one exact-match anchor everywhere → link the final URL; name the target. (low)
 - No breadcrumbs on hierarchies over two levels → breadcrumb links plus `BreadcrumbList`. (low)
+- No `/about`, `/contact` or `/privacy` route (plus `/terms` with accounts or payments), or none linked from the footer: trust signals, and expected by ad networks when the project CLAUDE.md carries an AdSense policy → report it; add routes and footer links only once the user supplies the legal text and contact details, never placeholders. (medium, needs user)
 
 A new route should launch with 3+ internal links in, a unique title and description, one H1 matching the title, a self-canonical, a sitemap entry, content in server HTML, and no `noindex`.
 
@@ -128,8 +131,9 @@ Stage 1 picks types for AI citation; here check validity. Grep `application/ld+j
 - `JSON.stringify` into `dangerouslySetInnerHTML` without escaping `<` lets content close the script → `.replace(/</g, '\\u003c')`. (medium)
 - Price, rating, author, dates or Q&A not visible on the page → mark up only what users see; mismatches can cost rich results through a manual action. (medium)
 - Missing properties: `Product` needs `name` plus `offers`, `review` or `aggregateRating`; `BreadcrumbList` items need `position`, `name`, `item`; `Article` should carry `headline`, `image`, `datePublished`, `author`. (medium)
+- Stores: `Product` without `image`, `brand` or an identifier the catalog holds (`gtin`, `mpn`, `sku`) → add them. Out-of-stock items answering 404, or discontinued ones an empty 200 → temporarily out: 200 with `availability: OutOfStock`; gone for good: 301 to the replacement, else 404/410. (medium)
 - Relative URLs, dates without timezone, conflicting duplicate blocks, no `Organization` + `WebSite` on the homepage → absolute URLs, ISO 8601, one block per entity. (low)
-- FAQPage and HowTo: don't expect a Google rich result from them (absent from Google's search gallery).
+- FAQPage and HowTo: don't expect a Google rich result from them (absent from Google's search gallery). `WebSite` `SearchAction` yields no sitelinks search box; `WebSite` sets the site name.
 - curl misses JSON-LD injected by JS (tag manager, CMS plugin, `useEffect`). Report "not in server HTML" as **unverified** until a rendered DOM or the Rich Results Test confirms it.
 
 ## 8. Core Web Vitals: code causes
@@ -138,6 +142,7 @@ Field thresholds (75th percentile): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. 
 
 - **LCP**: hero lazy or unprioritized (§6), client-rendered, or a CSS `background-image` → server-rendered `<img>` with priority. Head `<script src>` without `defer`/`async`/`type="module"` → defer. Unchanging pages rendered per request (`force-dynamic`, `cache: 'no-store'`, `getServerSideProps`), or live TTFB above ~0.8 s → static or ISR.
 - **CLS**: images, iframes, embeds or ad slots without reserved size; banners pushing content down → `aspect-ratio`/`min-height`, overlay banners. Ad-slot changes follow the project's AdSense rules.
+- **Fonts**: web fonts from third-party CSS without `font-display: swap`/`optional`, or the primary font not preloaded (LCP, CLS) → the framework's built-in loader (`next/font`), or self-hosted files with `font-display` and `<link rel="preload" as="font" crossorigin>`; no new font package.
 - **INP**: whole pages as `'use client'`; heavy top-level imports (`moment`, full `lodash`, chart or editor libraries); synchronous work per keystroke; stacked third-party widgets → server components, `import()`, debounce, widgets loaded on interaction.
 
 ## 9. HTTPS and mixed content
@@ -187,7 +192,7 @@ List under "needs live verification" with the tool, never as pass or fail.
 - Index status, Google-selected canonical, Googlebot's render, WAF blocks, manual actions → Search Console URL Inspection and Manual actions (`site:` is approximate).
 - Rankings, impressions, CTR, title rewrites → Search Console Performance.
 - Field Core Web Vitals → PageSpeed Insights (CrUX) or Search Console; Lighthouse is lab data.
-- Rich-result eligibility of JS-injected markup → Rich Results Test.
+- Rich-result eligibility of JS-injected markup → Rich Results Test; types outside Google's gallery → Schema Markup Validator (validator.schema.org).
 
 ## 14. Output format
 

@@ -19,7 +19,7 @@ Names as of late 2026; vendor crawler docs are authoritative.
 - **Search bots blocked** (high). Check the robots source (static file or a generator such as `app/robots.ts`). Finding: `User-agent: *` with `Disallow: /` in production (often a staging rule that shipped), or a discovery token inside a `Disallow: /` group. Fix: the default below.
 - **Named group drops wildcard rules** (medium). `User-agent: GPTBot` replaces the `*` group for that bot, so private-path `Disallow` lines stop applying to it. Fix: repeat them in each named group, or remove groups nobody decided on.
 - **Allowlist instead of wildcard** (medium). `*` disallowed, a few named bots allowed: this shuts out agent search APIs with their own crawlers (Exa, Tavily, Brave, Parallel). Fix: allow on `*`, deny by exception.
-- **Server blocks AI agents** (high). Grep `GPTBot|ClaudeBot|PerplexityBot|isbot|user-agent|userAgent` in `middleware.*`, server entry, `_worker.js`, `nginx*.conf`, `.htaccess` (`RewriteCond %{HTTP_USER_AGENT}`). Finding: a 403, redirect or challenge for those agents, which overrides any robots.txt. Fix: exempt discovery and user-triggered agents; rate-limit with `429` + `Retry-After`, not a challenge page.
+- **Server blocks AI agents** (high). Grep `GPTBot|ClaudeBot|PerplexityBot|isbot|user-agent|userAgent` in `middleware.*`, server entry, `_worker.js`, `nginx*.conf`, `.htaccess` (`RewriteCond %{HTTP_USER_AGENT}`). Finding: a 403, redirect or challenge for those agents, which overrides any robots.txt. Fix: exempt discovery and user-triggered agents, verified by the vendors' published IP ranges or Web Bot Auth signatures rather than a spoofable user-agent string; rate-limit with `429` + `Retry-After`, not a challenge page.
 - **Training stance undecided** (low, needs user). Allowing or blocking training tokens is the owner's choice, not a defect. Report the current state; the Pick decides.
 - **`facebookexternalhit` blocked** (low). Fix: leave it on the wildcard.
 
@@ -43,7 +43,7 @@ Sitemap: https://example.com/sitemap.xml
 
 Next.js `app/robots.ts`: `rules: [{ userAgent: '*', allow: '/', disallow: [...] }, { userAgent: ['GPTBot', 'ClaudeBot', 'meta-externalagent', 'Google-Extended'], disallow: '/' }]`, plus `sitemap`.
 
-With a URL, check read-only: `curl -s -o /dev/null -w "%{http_code}" -A "OAI-SearchBot" <url>`, then `Claude-User` on `/pricing` and, for stores, `/checkout`. CDN/WAF bot settings live outside the repo; tag them needs user.
+With a URL, check read-only: `curl -s -o /dev/null -w "%{http_code}" -A "OAI-SearchBot" <url>`, then `Claude-User` on `/pricing` and, for stores, `/checkout`. CDN/WAF bot settings live outside the repo; tag them needs user. A 403 or challenge to these spoofed user agents can be IP or signature verification working as intended: tag it unverified, not high.
 
 ## 2. Content in the initial HTML
 
@@ -102,7 +102,7 @@ Schema hands engines the entity, author and dates without guessing; expect no fi
 - Product, pricing: `Product` or `SoftwareApplication` + `Offer` (`price`, `priceCurrency`, `availability`, per variant when prices differ). Stores: `MerchantReturnPolicy`, `OfferShippingDetails`.
 - `Review`, `AggregateRating`: only for ratings the page shows.
 
-Google limits FAQ rich results to government and health sites; keep `FAQPage` for engines that parse it, not for a Google lift.
+Google shows no FAQ or HowTo rich result; keep `FAQPage` and `HowTo` only on visible content, for engines that parse them, not for a Google lift.
 
 - **Missing entity or article markup** (medium). No `Organization` on home, or article templates without `author` and `dateModified`.
 - **Facts only in schema** (high). A price, limit or date exists only in JSON-LD or a hydration payload; agents read visible text and Markdown converters drop `<script>`. Fix: show it as text too.
@@ -158,4 +158,4 @@ One line per finding, sorted high → medium → low: `priority — file:line (o
 
 `high — public/robots.txt:2 — User-agent: * + Disallow: / blocks OAI-SearchBot, PerplexityBot, Claude-SearchBot — allow on *, keep existing private paths; training opt-out only if the user chooses — verified, AR-FIND-01`
 
-**High** stops an engine reaching or reading a priority page, or feeds it contradicting facts. **Medium** weakens citation of a readable page. **Low** is an emerging or bonus signal. After the findings, list what passed (so the fix step leaves it alone), skipped sections with the reason, and what stays unconfirmed: CDN/WAF bot rules and index presence in Google, Bing and Brave. Live citation checks cannot be confirmed locally.
+**High** stops an engine reaching or reading a priority page, or feeds it contradicting facts. **Medium** weakens citation of a readable page. **Low** is an emerging or bonus signal. After the findings, list what passed (so the fix step leaves it alone), skipped sections with the reason, and what stays unconfirmed: CDN/WAF bot rules and index presence in Google, Bing and Brave. Live citation checks cannot be confirmed locally; on Google, Search Console's generative-AI performance report shows AI Overviews and AI Mode impressions (no clicks).

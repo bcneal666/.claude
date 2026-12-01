@@ -12,7 +12,7 @@ Get default branch via `gh repo view --json defaultBranchRef -q .defaultBranchRe
 
 ## Step 10 — merge (`--merge` only, existing PR also merged)
 
-1. Wait for required checks: `gh pr checks <PR number> --required --watch --fail-fast` (Bash timeout 600000 ms). Checks not registered yet ("no checks reported") → wait ~10s, retry, ≤60s total; still none → repo has no required checks, continue. Any check fails → stop, report failing check name + URL + PR URL, stay on feature branch (so /steward can watch it); end report with 「可輸入 /steward 讓 Claude 接手修」. Still pending at timeout → report PR URL, stay on feature branch
+1. Wait for checks: `gh pr checks <PR number> --required --watch --fail-fast` (Bash timeout 600000 ms). Output "no required checks reported" → branch protection sets none (e.g. private repo on a free plan) → watch all checks instead: `gh pr checks <PR number> --watch --fail-fast`—merging without waiting lets a failing PR into the default branch. Checks not registered yet ("no checks reported") → wait ~10s, retry, ≤60s total; still none → repo has no CI, continue. Any check fails → stop, report failing check name + URL + PR URL, stay on feature branch (so /steward can watch it); end report with 「可輸入 /steward 讓 Claude 接手修」. Still pending at timeout → report PR URL, stay on feature branch
 2. `gh pr merge <PR number> --squash --delete-branch --subject "<PR title>"`
 3. `git switch <default branch>` (skip if `gh` already switched) + `git pull --ff-only`
 4. `git fetch --prune`; local branch still present → `git branch -D <branch>`
