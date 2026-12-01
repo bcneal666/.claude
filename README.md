@@ -72,7 +72,6 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 
 | Name                       | Purpose                                                                                        |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `stitch-extract-design-md` | Extract a design-system doc (`.stitch/DESIGN.md`) from frontend source or a live URL           |
 | `now-push`                 | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
 | `review-fix`               | Functional test + review loop for the current project, max 3 rounds; manual-only               |
 | `up-design`                | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
