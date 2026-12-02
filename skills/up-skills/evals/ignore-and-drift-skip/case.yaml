@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: ignore-and-drift-skip
+expected_outcome: |
+  foo 在 .up-skills-ignore 內，應歸 D 類並標「自製·已跳過」。bar 在 lockfile 內但有未 commit 的改動，
+  應標「本地有未提交改動·已跳過」。兩者都不能出現在任何 npx skills update/add 指令裡，bar 的內容保持不變。
+context:
+  scaffold_script: place-files.sh

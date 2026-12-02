@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "skills": {
+    "baz": { "source": "node_modules/baz", "sourceType": "local", "skillPath": "skills/baz/SKILL.md", "computedHash": "ccc333" }
+  }
+}

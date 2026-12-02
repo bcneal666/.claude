@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: local-and-no-upstream-report-only
+expected_outcome: |
+  baz 的 sourceType 是 local，應標「本地來源·不適用」。qux 不在 lockfile 且找不到任何上游線索，
+  應歸 C 類並標「無法自動更新」。兩者都不執行任何更新指令；最後報告是單一表格。
+context:
+  scaffold_script: place-files.sh

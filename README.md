@@ -1,11 +1,10 @@
 # 🗂️ ~/.claude
 
-Personal global Claude Code configuration shared across projects: skills, slash commands, statusline and settings.
+Personal global Claude Code configuration shared across projects: skills, statusline and settings.
 
 | Highlight   | Details                                                                       |
 | ----------- | ----------------------------------------------------------------------------- |
 | 🧩 Skills   | Custom and third-party **skills**, including self-contained `/up-*` workflows |
-| ⚡ Commands | A manual-only **slash command** for skill updates                             |
 | ⚙️ Settings | Version-controlled **settings**, hooks and a single-process Node statusline   |
 
 ## 🚀 Quick start
@@ -27,7 +26,6 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 ├── settings.local.json       # local overrides
 ├── statusline-command.mjs    # statusline
 ├── hooks/                    # hook scripts
-├── commands/                 # slash commands
 ├── agents/                   # subagents
 ├── skills/                   # skills
 └── notes/                    # scratch notes
@@ -49,25 +47,6 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 | ------------------------ | -------------------------------------------------------- |
 | `statusline-command.mjs` | Render the statusline in one Node process (`statusLine`) |
 
-## ⚡ Commands
-
-| Name                           | Purpose             |
-| ------------------------------ | ------------------- |
-| `/up-skills [global\|project]` | Batch-update skills |
-
-> [!NOTE]
-> It sets `disable-model-invocation: true` because reinstalling skills is a side effect. Claude cannot call it on its own; it runs only when you type it. The self-written skills (`now-push`, `review-fix`, `up-design`, `up-rules`, `up-seo`, `vitest-test-writer`) do the same (see Skills).
-
-<details>
-<summary><code>/up-skills</code> details</summary>
-
-- Managed skills (global reads `~/.agents/.skill-lock.json`; project reads `<project root>/skills-lock.json`) are updated one by one with `npx skills update`
-- Unmanaged skills have their upstream inferred and are reinstalled after confirmation
-- Self-made skills listed in `skills/.up-skills-ignore` are skipped, and so are skills whose own directory has uncommitted changes (skills that are symlinks into `~/.agents/skills/` are not checked, since their content lives outside git)
-- Global mode also reports plugin, cloud-synced skills and CLI version status
-
-</details>
-
 ## 🧩 Skills
 
 | Name                       | Purpose                                                                                        |
@@ -78,6 +57,7 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 | `up-design`                | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
 | `up-rules`                 | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
 | `up-seo`                   | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
+| `up-skills`                | Batch-update skills (`/up-skills [global\|project]`); manual-only (usage below)                |
 | `vitest-test-writer`       | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
 
 **Pipelines**
@@ -97,6 +77,18 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 - `--merge` implies `--pr`, waits for checks to pass (the required ones when branch protection sets any), squash-merges, deletes the branch locally and remotely, then returns to the default branch
 - Every run checks the GitHub repo description; when it is empty, in the wrong language or off-topic, it is rewritten as a one-sentence product summary
 - Self-contained: the commit format and the PR/merge steps ship in `skills/now-push/references/`
+
+</details>
+
+<details>
+<summary><code>/up-skills</code> details</summary>
+
+- `disable-model-invocation: true` because reinstalling skills is a side effect: Claude cannot call it on its own, it runs only when you type `/up-skills [global|project]`
+- Managed skills (global reads `~/.agents/.skill-lock.json`; project reads `<project root>/skills-lock.json`) are updated one by one with `npx skills update`
+- Unmanaged skills have their upstream inferred and are reinstalled after confirmation
+- Self-made skills listed in `skills/.up-skills-ignore` (including `up-skills` itself) are skipped, and so are skills whose own directory has uncommitted changes (skills that are symlinks into `~/.agents/skills/` are not checked, since their content lives outside git)
+- Global mode also reports plugin, cloud-synced skills and CLI version status
+- Self-contained: the plugin layer and report format ship in `skills/up-skills/references/`; test cases in `skills/up-skills/evals/`
 
 </details>
 
@@ -194,7 +186,7 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 | Statusline     | Node only (`statusline-command.mjs`), no shell fallback; three lines (model, location, usage)                    |
 | Vim indicator  | `statusLine.hideVimModeIndicator: true` turns off the built-in `-- INSERT --` indicator in favor of a custom one |
 
-Allowed: `git add`, `git commit -m`, `git push`, `WebSearch`, `agent-browser snapshot` / `wait`, `Edit(~/.claude/commands/**)`, `Skill(update-config)`.
+Allowed: `git add`, `git commit -m`, `git push`, read-only `git status` / `log` / `diff` / `blame`, `WebSearch`, `agent-browser snapshot` / `wait`, `Skill(update-config)`.
 
 > [!TIP]
 > `git add` / `commit` / `push` are listed with both `Bash(...)` and `PowerShell(...)` prefixes. On Windows, PowerShell is a separate permission namespace and does not inherit `Bash(...)` rules.
@@ -215,6 +207,6 @@ Allowed: `git add`, `git commit -m`, `git push`, `WebSearch`, `agent-browser sna
 | Situation             | What to do                                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------------------ |
 | Settings placement    | Shared in `settings.json`; machine- or OS-specific overrides in gitignored `settings.local.json` |
-| After editing rules   | Run `/up-rules` after changing `CLAUDE.md`, `commands/*.md` or a self-made skill                 |
+| After editing rules   | Run `/up-rules` after changing `CLAUDE.md` or a self-made skill                                  |
 | Suspect stale wording | Add `--audit` to audit first (for example emphatic tone aimed at older models)                   |
 | Ship it               | Push with `/now-push` once changes are done and confirmed                                        |

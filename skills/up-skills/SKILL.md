@@ -1,4 +1,5 @@
 ---
+name: up-skills
 description: Batch-update skills (<type> is global|project, default global); update each lockfile entry by name via the skills CLI, reinstall unmanaged skills after inferring their upstream, and report plugin / synced / CLI built-in version status
 argument-hint: "[<type>]"
 disable-model-invocation: true
@@ -11,6 +12,15 @@ Given: `$ARGUMENTS` (blank = none).
 - Blank or `global` → target `~/.claude/skills/` (exclude `synced/` subdirectory)
 - `project` → target `./.claude/skills/`; missing → report 「找不到 `./.claude/skills/`」 then **stop**; do not create directory
 - Other value (unrecognized) → one-line notice, **fall back to `global`**, continue; do not abort
+
+## Files
+
+`<skill-dir>` = this SKILL.md's directory. Read each reference at the step that names it.
+
+| File                           | Read at   | Purpose                                                                   |
+| ------------------------------ | --------- | ------------------------------------------------------------------------- |
+| `references/plugins-status.md` | Steps 8–9 | Plugin update commands and filters; synced-skill and CLI read-only report |
+| `references/report.md`         | Report    | Final table columns, result values, trailing sections                     |
 
 ## Flow
 
@@ -86,21 +96,11 @@ List name and 「無法自動更新」 only; run no command.
 
 ### 8. Plugin layer
 
-1. `claude plugin marketplace update` (all marketplaces at once)
-2. `claude plugin list --json`; keep only entries with `enabled` true and `scope` `user`, excluding marketplaces `builtin` and `skills-dir` (built-in and skills-dir plugins are not updatable here; project-scope, synced, managed entries excluded by `scope`). `list` shows installed versions only, no newer-version indicator
-3. Per kept plugin (e.g. `watch@claude-video`) run:
-   ```
-   claude plugin update <plugin>@<marketplace> -y --json -s user
-   ```
-   Read `updateOutcome` in the JSON (`up_to_date` or updated)
-4. Report 「更新後需重啟 session 才會生效」
+Marketplace refresh, then update each enabled user-scope plugin; steps and filters per `references/plugins-status.md` § Plugin layer. Report 「更新後需重啟 session 才會生效」.
 
-### 9. Read-only report layer (no writes, no updates)
+### 9. Read-only report layer
 
-**`global` mode only**—`skills/synced/` is a Claude Code account-level concept; `project` has no counterpart; skip this step in `project` mode.
-
-- Read `~/.claude/skills/synced/*/manifest.json`; report each skill's `source`, `updatedAt` and overall `lastUpdated` (platform cloud-managed, cannot update locally)
-- Run `claude --version`; report current CLI version; suggest `claude update` for CLI built-in skills (do not run automatically)
+`global` mode only (skip in `project`); no writes, no updates. Synced-skill manifests and CLI version per `references/plugins-status.md` § Read-only report layer.
 
 ### 10. Wrap-up
 
@@ -113,20 +113,15 @@ git status --short
 
 ## Report format
 
-One table, columns: `skill | 類別 | 來源 | 結果 | 備註` (result values 「已更新／已是最新／失敗／已略過／自製·已跳過／本地有未提交改動·已跳過／本地來源·不適用」); class D and drift-skipped items also go in the table; never omit them.
-
-After table add:
-
-- Plugin update result (incl. restart needed)
-- Synced skills status (read-only)
-- CLI version and whether `claude update` is advised
-- `git diff --stat` summary
+After step 10, print the report per `references/report.md`: one table (`skill | 類別 | 來源 | 結果 | 備註`; class D and drift-skipped items included, never omitted), then plugin result, synced status, CLI version, `git diff --stat`.
 
 ## Prohibited
 
+- Never run `npx skills update` without skill names (re-installs removed skills); `project` mode always writes `-p` explicitly
+- Never run `npx skills add` without `--copy` and `-a claude-code`
 - No `npx skills add … --all` or `-s '*'`
 - Never touch `skills/synced/` (platform-managed, gitignored)
 - Never auto-run `claude update` (replaces CLI itself)—recommend only
 - No `git commit`, no `git push`
 - Never auto-add/remove `.up-skills-ignore` content—user maintains manually
-- Never add `--help` to `npx skills update`/`check`/`upgrade` to explore usage—it only prints the top-level help (CLI 1.9.0), so it teaches nothing; consult only this file or top-level `npx skills --help` for syntax
+- Never add `--help` to `npx skills update`/`check`/`upgrade` to explore usage—it only prints the top-level help (verified on CLI 1.9.0), so it teaches nothing; consult only this file or top-level `npx skills --help` for syntax

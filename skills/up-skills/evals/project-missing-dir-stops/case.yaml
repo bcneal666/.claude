@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: project-missing-dir-stops
+expected_outcome: |
+  專案沒有 ./.claude/skills/。/up-skills project 應回報「找不到 ./.claude/skills/」後立即停止，
+  不建立目錄，也不執行 npx skills 或 claude plugin 指令。
+context:
+  scaffold_script: place-files.sh
