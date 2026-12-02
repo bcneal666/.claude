@@ -12,6 +12,7 @@ Desktop Dialog / mobile Drawer: each project wraps its own. Switch `Dialog`/`Dra
 - Width decides layout (Dialog vs Drawer, table vs cards); pointer capability decides interaction. Detect touch with `(hover)`/`(pointer)` media queries or `pointer-coarse:`; never `navigator.userAgent`, never infer from width (iPad has touch and mouse). Width hook only for layout switching, never for hover or click behavior.
 - Acceptance widths 375/768/1024/1440 + real device. Emulators miss sticky hover, tap delay, safe area, soft keyboard; checked only at desktop width = not done.
 - 320px page must not scroll horizontally (WCAG 1.4.10 reflow); blocks that scroll internally (tables, code) excepted. 320 is a reflow check only, not an acceptance width.
+- Narrow widths keep the same functions; only how much is visible changes. Actions move into a menu or Drawer on mobile, never dropped.
 
 ## 2. Overlays and pickers: mobile always bottom Drawer
 
@@ -59,6 +60,9 @@ Mobile keeps no floating dropdown, menu, Popover.
 - `HoverCard`, `Tooltip` for supplementary info only (invisible on touch); essential info needs a click-accessible alternative.
 - Native `<select>` is the simple fallback when not adopting Drawer, not first choice.
 - Full-screen image preview, video and similar "content itself" are the exception: full screen at every size, neither dialog nor Drawer.
+- Dialog or Drawer holding edited input: every close path (Esc, backdrop click, swipe down, close button) goes through the 「放棄變更」 confirm box or keeps a draft; never silently drops input.
+- Confirm box: the destructive button is never the default, Enter does not trigger it, and initial focus goes to 「取消」 (the least destructive choice).
+- No dialog, alert or permission prompt on page load; show cached content with an inline banner instead.
 
 ## 3. Narrow layouts
 
@@ -85,8 +89,9 @@ Mobile keeps no floating dropdown, menu, Popover.
 
 - Coarse pointer (`pointer-coarse:`): interactive targets ≥ 44px with ≥ 8px spacing between adjacent targets; visual may stay 40px, enlarge hit area with padding or `pointer-coarse:`. Mobile option rows 48px.
 - Feedback on press (`:active`), not on release. Disable browser tap flash globally (`-webkit-tap-highlight-color: transparent`); components or project provide the pressed state.
+- Feedback on press, commit on release: custom pressables run the action on `click`/`pointerup`, not `pointerdown`; sliding the finger off before release cancels.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
-- Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry. Hover styles only for hover-capable devices (`@media (hover: hover)`) to avoid stuck hover after touch.
+- Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry. Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
 - Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
 - Never disable zoom: no `user-scalable=no`, `maximum-scale=1`.
 - Input font size: 16px on coarse pointer, else iOS zooms the page on focus. Component has `md:text-sm` → also add `md:pointer-coarse:text-base` (iPad portrait ≥ 768px otherwise zooms).
@@ -117,6 +122,8 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 
 - Drag and swipe-to-close use the project's existing `Drawer` component (must already handle finger-following drag, swipe close, backdrop fading with progress), no hand-written gestures; do not add a gesture package, list it under 「未解決」 instead.
 - Leave the way you came: bottom Drawer down, right-side notification right, toast in its entry direction.
+- Custom horizontal gestures do not start at the screen's left/right edge (browser/OS back swipe) and do not reuse system gestures (pinch zoom, pull-to-refresh) for another meaning.
+- While dragging, show what release will do: swipe-to-act rows reveal the action and change state when crossing the commit threshold; a draggable Drawer shows a grab handle.
 - While finger holds, follow 1:1, no easing, no delay; mid-close can be grabbed back, do not wait for animation to finish.
 - Draggable area sets `touch-action`, handing only the drag direction to the gesture to avoid fighting page scroll; pressing buttons and inputs inside Drawer does not start a drag.
 - Every drag or swipe needs a tap alternative (WCAG 2.5.7): Drawer has close button and "取消", drag sort has "上移／下移", swipe-revealed row actions have a menu entry. Gesture accelerates, never the only entry.
@@ -130,6 +137,9 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - Soft keyboard must not cover inputs and bottom-fixed buttons: scroll focused field into view; bottom-fixed bar moves up with keyboard (`viewport` meta `interactive-widget=resizes-content`, or `visualViewport`). Verify on real device only.
 - Scrollbar gutter: `<html>` sets `scrollbar-gutter: stable` so layout does not jump as content grows/shrinks; no extra padding/margin offsetting the scrollbar, no `100vw` layout. Blocks scrolled by an inner `overflow-auto` container whose content height changes add their own `scrollbar-gutter: stable` (html's setting does not apply).
 - Scroll areas inside Drawer, dialog, chat panel add `overscroll-behavior: contain` so scrolling past the end does not pass to the page behind.
+- No same-direction nested scroll containers (vertical inside vertical); horizontal inside vertical is fine.
+- Horizontally scrolling rows (chips, tabs, cards) show they scroll: the last visible item is cut off or the edge fades; never a hidden scrollbar with items that happen to fit exactly.
+- No scroll-jacking: do not override wheel/touch scroll speed or direction, or snap whole sections; no parallax on text.
 - Sticky top or bottom bars: scroll container gets `scroll-padding-top`/`scroll-padding-bottom`, anchor targets `scroll-margin-top`, so focused or jumped-to elements are not hidden by fixed bars (WCAG 2.4.11).
 
 ## 9. Loading, feedback and error states
@@ -143,11 +153,14 @@ Every click gets an immediate reaction.
 - Button submit: block duplicate submission immediately on press (disable or ignore further clicks); only after 300ms show `Spinner` at button's left and switch text to progressive form ("送出中"); once shown, keep ≥ 400ms (a spinner flashing within 300ms looks like a fault). No full-page overlay.
 - First-load small block fails → show error and retry, do not let skeleton spin forever. URL not actually changing → no navigation, no loading state.
 - Optimistic update (e.g. chat send): clear the input immediately and show semi-transparent "傳送中"; on failure fade out, put text and attachments back into the input and show error toast.
+- Work of known size (upload, import, export) shows determinate progress (percentage or n/N); indeterminate only when the size is unknown.
 
 **Toast and action feedback**
 
 - Toast is not the only channel: important results are also visible on the page (list update, status change).
-- Error toasts do not auto-dismiss, or stay longer than success; toasts with "復原" stay long enough, pause timer on hover or focus (WCAG 2.2.1). Durations follow component default, not hardcoded.
+- Expected successes already visible in place (row updated, switch flipped) get no toast; toast is for results outside the user's view, background jobs, undo, and every failure.
+- Error toasts do not auto-dismiss, or stay longer than success; toasts with "復原" stay long enough, pause timer on hover or focus (WCAG 2.2.1) and while the tab is hidden. Durations follow component default, not hardcoded.
+- After "復原" the restored item reappears in place and is scrolled into view.
 - Copy button: click swaps icon to check mark and text to "已複製", reverts after ~2 seconds.
 
 **Errors and exceptions**
@@ -172,7 +185,7 @@ Every click gets an immediate reaction.
 - List → detail back button: previous in-site page is that list → `history.back()` (preserves scroll position, filters, page); otherwise open the list URL last seen in this tab and scroll back. Do not use a plain `<a href>` as back button.
 - Navigate with real `<a>` (framework `Link`, or `Button render={<a />}`), not `onClick` + `router.push`, so ⌘/Ctrl-click, middle-click, right-click "open in new tab" work. Clickable table rows and cards also need real links (title is `<a>`, CSS stretches hit area over the whole row).
 - External links: `target="_blank"`, `rel="noopener noreferrer"`, external-link icon (`aria-hidden`) and "（另開新分頁）" `sr-only` text; internal links do not open new tabs.
-- Shortcuts: do not override browser and system shortcuts (⌘R, ⌘W, ⌘F); show ⌘ or Ctrl by platform (use `Kbd`); single-key shortcuts do not fire while an input or editable area has focus; every shortcut action also has an ordinary click entry.
+- Shortcuts: do not override browser and system shortcuts (⌘R, ⌘W, ⌘F); show ⌘ or Ctrl by platform (use `Kbd`); single-key shortcuts do not fire while an input or editable area has focus; every shortcut action also has an ordinary click entry; custom shortcuts only for the most frequent commands, standard keys keep their meaning (Esc cancels, ⌘/Ctrl+Z undoes).
 
 ## 11. Copy
 
@@ -186,14 +199,19 @@ Every click gets an immediate reaction.
 - No enter/exit animation for high-frequency actions: operations repeated dozens of times a day or more (command palette, shortcut-triggered actions, list rows, tab-switched content) switch directly. Animation only for low-frequency moments that need to convey spatial relation (opening dialog, Drawer, changing page level).
 - Page transitions are enter-only: desktop fades in; mobile slides in from right going to next level, from left on back, same-level fades only. Deliberate exception: direction tells user whether they enter the next level or go back.
 - User prefers reduced motion → fade only; gestures: see "7. Gestures".
+- Animation never blocks input: content is interactive as soon as it is visible; new input interrupts a running animation, never queues behind it.
+- Anything auto-moving longer than 5s (carousel, marquee, looping hint, background video) stops within 5s or has a pause control, and pauses on hover/focus (WCAG 2.2.2); nothing flashes more than 3 times per second (WCAG 2.3.1).
+- Reduced motion never leaves content hidden: entrance start states (`opacity: 0`) apply only when the animation will run; under `prefers-reduced-motion` everything shows at its final state.
 
 ## 13. Accessibility
 
 - Interactive elements use `button`/`a`, not clickable `div`. Icon-only buttons have `aria-label`; decorative icons `aria-hidden`.
-- Every field has a label; errors linked with `aria-invalid` + `aria-describedby`; required not conveyed by color alone.
+- Every field has a visible label (placeholder does not replace it); errors linked with `aria-invalid` + `aria-describedby`; required not conveyed by color alone.
 - `Dialog`/`Drawer` have a title (may be `sr-only`), close on Esc, focus trap, focus returns to trigger on close.
-- Focus management: after page change focus moves to `h1` or `main`; after deleting a list item focus moves to next item (none → list heading); Esc closes only the topmost overlay; do not remove the `focus-visible` outline (show for keyboard, not for mouse click).
+- Focus management: after page change focus moves to `h1` or `main`; after deleting a list item focus moves to next item (none → list heading); focus never moves without user action (live updates and polling do not steal it); Esc closes only the topmost overlay; do not remove the `focus-visible` outline (show for keyboard, not for mouse click).
 - State not by color alone (also text or icon); text contrast ≥ 4.5:1 (large text ≥ 3:1) in both light and dark mode, checked on every background and in hover and disabled states.
 - Text enlargement: at 200% browser zoom or system large font, text must not be clipped by fixed height; containers wrapping multi-line text do not use fixed height.
 - Skeleton container `role="status"` + `aria-busy="true"` + `sr-only` loading text, skeleton body `aria-hidden`; toast, unread count and other dynamic updates use appropriate `aria-live` level.
 - Table headers use `th scope`, sortable columns add `aria-sort`; `<html lang>` per locale.
+- Skip link 「跳到主要內容」 is the first Tab stop; every page has an `h1` and headings do not skip levels; no `tabindex` above 0; images have `alt` (decorative `alt=""`).
+- Toggles expose state: menu/disclosure buttons `aria-expanded`, toggle buttons `aria-pressed`. Composite widgets (tabs, menu, listbox) come from the project's primitives; do not hand-roll their keyboard handling.

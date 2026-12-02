@@ -67,11 +67,9 @@ No `ease-in` on UI: it delays the moment the user is watching. Built-in `ease-ou
 | Toast           | ~400ms    | `ease`     |
 | Marketing       | longer    | ease-out   |
 
-In this table and in B, C and D, "ease-out" and "ease-in-out" name the A5 curves (`var(--ease-out)`, `var(--ease-in-out)`), never the bare CSS keywords.
+In this table and in B, C and D, "ease-out" and "ease-in-out" name the A5 curves (`var(--ease-out)`, `var(--ease-in-out)`: the project token, else the A5 literal), never the bare CSS keywords.
 
 UI stays under 300ms; modals, drawers and toasts are the exceptions.
-
-In the table and the D recipes, `ease-out` / `ease-in-out` mean `var(--ease-out)` / `var(--ease-in-out)` (the project token or the A5 literal above), never the bare CSS keyword.
 
 Spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }`. Bounce 0.1–0.3 after a drag, 0 otherwise; smaller elements need more bounce to read the same. A spring that feels off usually needs more damping.
 
@@ -146,7 +144,7 @@ For two or more elements moving on one event. Cut moving parts and run the rest 
 
 **Interruption.** A re-trigger mid-sequence (hover out halfway, Next twice fast) stops in-flight animations first; never stack them. Chain only after everything settles: `await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished))`. Rapid switching must not leave two views mounted; keep keys stable and unique.
 
-**Idle loops.** First run ~2.5s after load, repeat every ~6s, pause during interaction, resume only after the reset finishes.
+**Idle loops.** First run ~2.5s after load, repeat every ~6s at most 2 times (ux-rules §12 5s rule), pause during interaction, resume only after the reset finishes.
 
 **Reduced motion** collapses choreography: no delays, no movement, opacity only, all at once. A step-by-step explanation jumps between its frames.
 

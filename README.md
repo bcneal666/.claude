@@ -70,14 +70,15 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 
 ## 🧩 Skills
 
-| Name                 | Purpose                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------- |
-| `now-push`           | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
-| `review-fix`         | Functional test + review loop for the current project, max 3 rounds; manual-only               |
-| `up-design`          | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
-| `up-rules`           | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
-| `up-seo`             | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
-| `vitest-test-writer` | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
+| Name                       | Purpose                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `now-push`                 | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
+| `review-fix`               | Functional test + review loop for the current project, max 3 rounds; manual-only               |
+| `stitch-extract-design-md` | Extract a design-system doc (DESIGN.md) from frontend source or a live URL                     |
+| `up-design`                | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
+| `up-rules`                 | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
+| `up-seo`                   | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
+| `vitest-test-writer`       | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
 
 **Pipelines**
 
@@ -158,7 +159,7 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 `cc-plugin-you-should-know` has no `extraKnownMarketplaces` entry because its marketplace ships with the CLI.
 
 > [!IMPORTANT]
-> `mindful-claude` is a function-hooks plugin. It needs `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1` (already set under `env` in `settings.json`) and Claude Code 2.1.269 or later.
+> `mindful-claude` is a function-hooks plugin and needs Claude Code 2.1.269 or later.
 
 <details>
 <summary><code>image-view</code> on terminals and Windows</summary>
