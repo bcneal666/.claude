@@ -95,7 +95,7 @@ Personal global Claude Code configuration shared across projects: skills, slash 
 - `--lng <code>` switches the message language (`zh` = Traditional Chinese, `ja`, …)
 - `--pr` also opens a PR, auto-creating a new branch when on the default branch
 - `--merge` implies `--pr`, waits for checks to pass (the required ones when branch protection sets any), squash-merges, deletes the branch locally and remotely, then returns to the default branch
-- Every run checks the GitHub repo description and updates it to match the language
+- Every run checks the GitHub repo description; when it is empty, in the wrong language or off-topic, it is rewritten as a one-sentence product summary
 - Self-contained: the commit format and the PR/merge steps ship in `skills/now-push/references/`
 
 </details>

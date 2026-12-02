@@ -6,4 +6,4 @@
   - language ≠ target language (`--lng`, default English)
   - content clearly mismatches actual repo purpose (judge from README.md first paragraph, this diff, top-level `git ls-files`; counts only when this change shifts project positioning or adds a major feature)
 - No update needed → report 「description 已同步，未改動」; do not change for change's sake
-- Update needed → generate new description: one sentence, ≤350 chars, no emoji, no trailing period in English, state what the project is/does; `gh repo edit --description "<new>"`; report old → new
+- Update needed → generate new description: one sentence, ≤350 chars, no emoji, no trailing period in English, briefly describe the product only (what it is, what users get); no tech stack, feature list, file/skill inventory or implementation detail; `gh repo edit --description "<new>"`; report old → new
