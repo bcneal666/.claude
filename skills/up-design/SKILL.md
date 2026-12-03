@@ -15,18 +15,18 @@ Order rationale: tuning animation on an unstable layout is wasted work, so **fix
 
 `<skill-dir>` = directory of this SKILL.md. Everything the run needs ships in this skill; read each file at the step that names it.
 
-| File                                | Read at                               | Purpose                                                              |
-| ----------------------------------- | ------------------------------------- | -------------------------------------------------------------------- |
-| `references/design-judgment.md`     | step 1.4                              | Judgment baseline for the whole run                                  |
-| `references/ux-rules.md`            | step 1.6                              | 13-section UX checklist (diagnostic baseline)                        |
-| `references/criteria.md`            | step 1.6                              | Static design criteria                                               |
-| `references/stress-mobile.md`       | step 2.5–2.7                          | Worst-case data, mobile fixes (`--m`), Sonner checks                 |
-| `references/motion-audit.md`        | step 2.8–2.11, 4.2                    | Performance, removal, audit of existing motion, missing motion       |
-| `references/motion-build.md`        | step 3.3                              | Implementing animation                                               |
-| `references/motion-review.md`       | step 4.1                              | Reviewing this run's animation                                       |
-| `references/rule-routing.md`        | step 5                                | Turning the user's corrections into lint / DESIGN.md / project skill |
-| `references/modern-web-guidance.md` | step 3, before platform-feature fixes | Search and retrieve current platform guides, report format           |
-| `assets/*-template.md`              | as named                              | Report, perf baseline, DESIGN.md, project skill skeletons            |
+| File                                | Read at                                | Purpose                                                              |
+| ----------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| `references/design-judgment.md`     | step 1.4                               | Judgment baseline for the whole run                                  |
+| `references/ux-rules.md`            | step 1.6                               | 13-section UX checklist (diagnostic baseline)                        |
+| `references/criteria.md`            | step 1.6                               | Static design criteria                                               |
+| `references/stress-mobile.md`       | step 2.5–2.7, screen verification, 4.3 | Worst-case data, mobile (`--m`), Sonner, layout shift + measurement  |
+| `references/motion-audit.md`        | step 2.8–2.11, 4.2                     | Performance, removal, audit of existing motion, missing motion       |
+| `references/motion-build.md`        | step 3.3                               | Implementing animation                                               |
+| `references/motion-review.md`       | step 4.1                               | Reviewing this run's animation                                       |
+| `references/rule-routing.md`        | step 5                                 | Turning the user's corrections into lint / DESIGN.md / project skill |
+| `references/modern-web-guidance.md` | step 3, before platform-feature fixes  | Search and retrieve current platform guides, report format           |
+| `assets/*-template.md`              | as named                               | Report, perf baseline, DESIGN.md, project skill skeletons            |
 
 Scripts use only Node.js 18+ built-ins; run on Windows and Linux from any directory inside the project. `scripts/scope.mjs` previews scope without creating files (`start_run.mjs` already includes its logic).
 
@@ -59,7 +59,7 @@ Natural-language equivalents count as arguments: 「全面檢查」 = `--full`, 
 5. Read existing project rules: lint config, `DESIGN.md`, `.claude/skills/design-*/`, `CLAUDE.md` / `AGENTS.md`, `.claude/rules/*.md`, design tokens (CSS variables, tailwind config). Follow them all run; on conflict with the references' defaults, project rules win because they are the user's explicit preference for this project.
 6. Read `references/ux-rules.md` and `references/criteria.md`. They are diagnostic baselines, not project rules (see Boundaries). Priority: project rules > ux-rules > modern-web-guidance > criteria and the other references; list conflicts in the report.
 
-**Screen verification** (step 2 baseline, step 4 final; same method so they compare): use the `agent-browser` CLI; run `agent-browser skills get core` once first for its current usage. Detect dev command and port (`package.json` scripts), start in background, open. Capture full-page at 375 / 768 / 1024 / 1440px with `prefers-reduced-motion: reduce` emulated (or wait for animation to stop) to avoid mid-animation shots. Also check 320px has no horizontal scroll (screenshot only on failure). At 375px open each overlay type the project has (Select, DropdownMenu, Dialog/AlertDialog, date, Popover, filter, notification, sidebar) and capture one each. Save screenshots to the scratchpad. Cannot start or overlay won't open → fall back to code only and mark affected items 「未驗證（無畫面）」. A "looks better" without screenshots is not a verified fix.
+**Screen verification** (step 2 baseline, step 4 final; same method so they compare): use the `agent-browser` CLI; run `agent-browser skills get core` once first for its current usage. Detect dev command and port (`package.json` scripts), start in background, open. Capture full-page at 375 / 768 / 1024 / 1440px with `prefers-reduced-motion: reduce` emulated (or wait for animation to stop) to avoid mid-animation shots. Also check 320px has no horizontal scroll (screenshot only on failure). Before the 375 and 1440 captures, read each in-scope route's layout shift score per `stress-mobile.md` §4 (unthrottled lower bound). At 375px open each overlay type the project has (Select, DropdownMenu, Dialog/AlertDialog, date, Popover, filter, notification, sidebar) and capture one each. Save screenshots to the scratchpad. Cannot start or overlay won't open → fall back to code only and mark affected items 「未驗證（無畫面）」. A "looks better" without screenshots is not a verified fix.
 
 **modern-web-guidance**: fixes writing HTML / CSS / client JS that uses a platform feature → first look up guides per `references/modern-web-guidance.md` (scope, skip cases, report section live there); carry key points into step 3 animation work.
 
@@ -82,7 +82,7 @@ Find problems only; edit no file. Survey everything before acting so fix order i
 
 3. **Static design**: score per `references/criteria.md`. "Auto-fix" items merge into 「穩定性」; "report-only" items (originality, visual hierarchy, color ratio, layout) go in the report's 「設計建議（未套用）」. A criterion conflicting with a project rule is not a gap; list it as a conflict in the report.
 4. **shadcn audit** (conditional): run only if the project root has `components.json` and `package.json` dependencies include `react`; otherwise note 「非 shadcn 專案，略過」. Run `npx -y @shadscan/cli --json` in the project root (do not `cd`), save output to the scratchpad, parse JSON regardless of exit code; command failure (offline, unsupported structure) → record reason and continue. Categories: foundation, interaction, states, accessibility, forms, production-polish. Do not use `--apply`, `setup`, `mcp`, and do not install its hook, skill or MCP: this step is read-only. Each item = one gap with rule id and `file:line`; critical/high → high priority, medium → medium, low → low; list duplicates of other diagnoses once; animation items merge into animation fixes.
-5. **Worst-case data** (`stress-mobile.md` §1): overflow, truncation, empty states, extreme data. Skip when no data-rendering component is in scope.
+5. **Worst-case data** (`stress-mobile.md` §1): overflow, truncation, empty states, extreme data. Skip when no data-rendering component is in scope. **Layout shift** (§4): content that moves unprompted (fonts, images, async data, button labels, banners, hydration).
 6. **Mobile** (`stress-mobile.md` §2): only when `mobile` is true.
 7. **Sonner** (`stress-mobile.md` §3): only when `uses_sonner` is true. shadcn/ui's toast component wraps Sonner, so shadcn projects usually qualify.
 8. **Performance** (`motion-audit.md` §A): measure and compare with `up-design/perf-baseline.md`.
@@ -104,7 +104,7 @@ Run right after the diagnosis sections are written; do not ask the user: they wa
 
 1. Review this run's animation per `references/motion-review.md` (skip when this run added or changed no animation): only animation added or changed this run, against ux-rules §7 and §12. Blocked → back to step 3, max 2 retries; still failing → list as unresolved. Do not lower the standard to pass: an honest 「未解決」 in the report beats a fake pass.
 2. Re-measure performance per `motion-audit.md` §A. Regression → list in report; no overall regression → update `up-design/perf-baseline.md` per `assets/perf-baseline-template.md` (first write creates it from the template), so the next run's baseline only improves.
-3. Screen acceptance: recapture per "Screen verification", compare with the step 2 baseline for layout regressions from this run. Regression → fix once and recapture; still regressing → unresolved, no further loop. shadscan items fixed → rerun the same command and compare score and remaining items. No screenshot capability → mark 「未驗證（無畫面）」.
+3. Screen acceptance: recapture per "Screen verification", compare with the step 2 baseline for layout regressions from this run. Regression → fix once and recapture; still regressing → unresolved, no further loop. Re-read the layout shift scores with the same method (`stress-mobile.md` §4); a higher score or a new moved element is a regression. shadscan items fixed → rerun the same command and compare score and remaining items. No screenshot capability → mark 「未驗證（無畫面）」.
 4. Project has lint or typecheck command → run each once. Fix errors caused by this run; pre-existing errors are not handled, only recorded in the report.
 
 ### 5. Distill rules

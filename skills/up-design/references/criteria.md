@@ -13,7 +13,7 @@ Auto-fix:
 
 - At most 2 font families; ≤3 weights; no faux bold / italic.
 - Body 16–20px, line-height 1.5–1.7, line length 45–75ch; headings line-height 1.0–1.25.
-- `font-display: swap`; tabular numbers for aligned digits.
+- `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout; tabular numbers for aligned digits.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
 - Each type-scale step ≥1.25×; headings scale fluidly with `clamp()`.
 - Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs).

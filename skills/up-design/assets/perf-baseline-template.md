@@ -11,9 +11,10 @@ Source report: reports/{{REPORT_FILE}}
 
 ## Metrics
 
-| Page / component | Metric                                             | Value | Notes |
-| ---------------- | -------------------------------------------------- | ----- | ----- |
-|                  | Dropped frames during animation                    |       |       |
-|                  | Longest frame (ms)                                 |       |       |
-|                  | Animations triggering layout                       |       |       |
-|                  | Animated properties other than transform / opacity |       |       |
+| Page / component | Metric                                               | Value | Notes |
+| ---------------- | ---------------------------------------------------- | ----- | ----- |
+|                  | Dropped frames during animation                      |       |       |
+|                  | Longest frame (ms)                                   |       |       |
+|                  | Animations triggering layout                         |       |       |
+|                  | Animated properties other than transform / opacity   |       |       |
+|                  | Layout shift score on load (unthrottled lower bound) |       |       |

@@ -1,9 +1,9 @@
-# Stress, mobile and toast checks
+# Stress, mobile, toast and layout-shift checks
 
 This file is for DIAGNOSIS only: list each finding with `file:line` and its fix; edit nothing.
 Fixing mid-diagnosis breaks the fix order up-design relies on (stability → removal → performance → motion); fixes are applied in step 3.
 
-Serves Diagnose steps 2.5–2.7. A skipped section gets one line in the report saying why. A finding that repeats a step 2.2 ux-rules gap is listed once, under that section.
+Serves Diagnose steps 2.5–2.7 (§4 also measures at Screen verification and step 4.3). A skipped section gets one line in the report saying why. A finding that repeats a step 2.2 ux-rules gap is listed once, under that section.
 
 ## 1. Worst-case data stress (step 2.5)
 
@@ -91,3 +91,93 @@ shadcn/ui's toast wraps Sonner, so Toaster props may sit in that wrapper. Grep `
 - **Durations.** Check against ux-rules §9: no hardcoded values, error and undo toasts last longer, the result also shows on the page. `duration: Infinity` needs `closeButton` or an action.
 - **Close callbacks.** `onDismiss` fires on close button, swipe and `toast.dismiss()`; `onAutoClose` on timeout. An undo commit or cleanup in only one of them misses the other path.
 - **Minor.** `containerAriaLabel` defaults to English `'Notifications'`; set it in the UI language. Gray success and error is the default; `richColors` only if the design wants color.
+
+## 4. Layout shift (step 2.5; measured at Screen verification)
+
+Skip when no UI file is in scope.
+
+Content that moves when the user did not move it. Fix the cause: make the final size known before the content arrives (reserved space, explicit dimensions, matched font metrics, fixed-width numbers, a same-size skeleton). Never hide, fade or delay content to mask a jump: a fade on moving content is a slower jump, and a `min-height: 100vh` wrapper hides it.
+
+- **Expected is not a shift.** Movement the user just asked for (opening an accordion, adding an item) is the UI responding. Data arriving, a font swapping, a banner appearing, or a result landing a second after the click is a shift.
+- **Find the cause, not the mover.** The moved element is usually pushed by something above or beside it that changed size. Group by cause: twelve shifted rows are often one `<Avatar>` without dimensions, fixed once in the shared component.
+- **Severity.** Mis-tap (a tappable element moves) = high, Jump (visible content moves unprompted) = medium, Jitter (small or repeated: a digit changes width, a 1px hover border) = low.
+- **Covered elsewhere; record there.** Image and video dimensions, skeleton matching real content, keeping old content, "N 筆新資料" (ux-rules §9); `scrollbar-gutter`, `svh`/`dvh`, `scroll-margin` (ux-rules §8, §2 above); `tabular-nums` (§1); animated layout properties (motion-audit §A).
+
+| You see                                                                            | Cause                                                                | Fix                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text reflows once early in the load                                                | Web font swaps over a fallback with other metrics                    | Fallback `@font-face` with `size-adjust` + `ascent/descent/line-gap-override`, generated from the font files, never guessed (see below)                                                               |
+| Headings or bold/italic jump apart from body                                       | Late display font; synthesized weights swap                          | Preload the 1–2 fonts used above the fold; one variable file for all weights                                                                                                                          |
+| Icons show as letters or squares, then pop                                         | Icon font                                                            | Inline SVG with `width`/`height`                                                                                                                                                                      |
+| Inline SVG huge, then shrinks                                                      | No `width`/`height`: 300×150 or full width until CSS                 | `width` and `height` attributes on every inline SVG                                                                                                                                                   |
+| Avatar slot 0×0, then 32×32                                                        | Size only on the loaded `<img>`                                      | Size the wrapper; the initials or icon fallback fills the same box                                                                                                                                    |
+| `fill` image collapses                                                             | Parent has no size                                                   | Explicit size or `aspect-ratio` on the parent                                                                                                                                                         |
+| Embed or carousel grows in steps                                                   | Late script injects content; slides differ in height                 | Wrapper `min-height` at the typical rendered height; carousel at the tallest slide or `aspect-ratio`                                                                                                  |
+| User or CMS images jump                                                            | Dimensions unknown at render                                         | Store width and height at upload: schema change → 「未解決」                                                                                                                                          |
+| Block appears between existing ones                                                | Conditional section ("3 pending invites", upsell)                    | Reserve its space, move it where it pushes nothing (end of page, overlay), or render it on the server                                                                                                 |
+| Filter, sort or page collapses the list                                            | Data cleared while refetching                                        | Keep previous data with a quiet pending indicator (TanStack Query `placeholderData: keepPreviousData`, SWR `keepPreviousData`)                                                                        |
+| Content pops in from nothing                                                       | `Suspense fallback={null}`; lazy chunk, no fallback                  | Fallback at the content's size; do not lazy-load above the fold                                                                                                                                       |
+| Table columns re-flow as rows arrive                                               | Auto table layout                                                    | `table-layout: fixed` with explicit column widths                                                                                                                                                     |
+| Rows change size when the skeleton is replaced                                     | Bar sized to `font-size`; fixed 3 rows; optional line missing        | Bars inside a box of the full `line-height`; row count from page size; every line the typical item has; render the real component in a loading state (`<Row loading />`) so the skeleton cannot drift |
+| Button resizes: Save → Saving…, Copy → 已複製, spinner                             | Width comes from the current label                                   | `display: inline-grid`, every label in `grid-area: 1 / 1`, inactive ones `visibility: hidden`; the spinner shares that cell or sits inside the widest label's width (ux-rules §9)                     |
+| Tab or link shifts on hover or select                                              | Bold is wider; border exists only in that state                      | Hidden bold copy (see below); transparent border in every state, or `box-shadow`/`outline`                                                                                                            |
+| Count 9 → 10, "9m" → "10m" pushes neighbors                                        | The string grows; a count renders only once loaded                   | `min-width` in `ch` for the realistic maximum, or put it where growth pushes nothing; reserve the count's width                                                                                       |
+| Submit button moves down when an error appears                                     | Error rendered into the flow under the input                         | Reserve one line per input, or a summary above the form                                                                                                                                               |
+| "Saved" or "Copied" label next to a button                                         | Inline status inserted in the flow                                   | Reserve its space, or tooltip or toast; toasts are always fixed overlays                                                                                                                              |
+| Page shifts ~15px when a dialog opens                                              | Scroll lock removes the scrollbar                                    | `scrollbar-gutter: stable` (ux-rules §8), or `padding-right` equal to the scrollbar width, fixed headers included                                                                                     |
+| Cookie, announcement or "new version" bar pushes the page; chat or feedback widget | Inserted in the flow after load                                      | Render on the server so it is there at first paint, or a fixed overlay                                                                                                                                |
+| Ad slot collapses or resizes                                                       | Size unknown until filled                                            | `min-height` for the most common size; never collapse an empty slot after load; do not move or disguise ad blocks                                                                                     |
+| Sticky header changes height                                                       | Shrinks or grows on scroll                                           | Constant in-flow height; scale its contents with `transform`                                                                                                                                          |
+| Header shows "Sign in", then the avatar                                            | Auth read only on the client                                         | Placeholder at the signed-in layout's size; reading the session on the server is structural → 「未解決」                                                                                              |
+| Sidebar or theme-dependent layout swaps                                            | State in `localStorage`; theme resolved on the client                | Cookie for the state (server read → 「未解決」); blocking inline script in `<head>` sets `data-theme` before paint                                                                                    |
+| Mobile layout, then desktop; component appears late                                | `useMediaQuery` default on the server; `if (!mounted) return null`   | CSS media queries for layout, JS only for behavior; render the same size, not nothing                                                                                                                 |
+| Dates or numbers change length; unstyled flash                                     | Locale or time zone differs server vs client; CSS arrives after HTML | Pass locale and time zone to the server, or a fixed-width placeholder; critical CSS in `<head>`                                                                                                       |
+| Content being read moves when something loads above                                | Items, images or ads inserted above the viewport                     | Do not insert above the reader ("N 筆新資料" pill, ux-rules §9); `overflow-anchor` is not supported everywhere (check Safari)                                                                         |
+| Loading older messages jumps the view                                              | Prepended without keeping position                                   | Measure `scrollHeight` before inserting, add the difference to `scrollTop` after                                                                                                                      |
+| Back navigation restores the wrong position                                        | List not loaded yet when restored                                    | Restore after the data is ready, or cache the list                                                                                                                                                    |
+
+Hidden bold copy for tabs and nav links: `.tab::after { content: attr(data-text); font-weight: 600; visibility: hidden; display: block; height: 0; overflow: hidden; }`. Matched fallback: `@font-face { font-family: "X Fallback"; src: local("Arial"); size-adjust: …; ascent-override: …; descent-override: …; line-gap-override: …; }`, then `font-family: X, "X Fallback", system-ui`; a framework font loader does this itself, a generator tool is a new dependency → 「未解決」.
+
+**Check after load** (grep plus screenshots; each item on every surface that has it): a form submitted with errors; every button whose label changes; counters, timers, prices and relative times updating; hover on every link and tab; every dialog and menu opened with scrollbars always visible (overlay scrollbars hide the bug); the end of every infinite list; toast, banner and cookie notice.
+
+**Measure** (runtime, before the 375 and 1440 baseline screenshots, and again at step 4.3):
+
+1. Per in-scope route and width: open it, wait 3s, run the snippet below via the browser tool's JS-evaluate command (entries are buffered).
+2. `score` is the sum of shifts not caused by input; `moved` names each element with its y before→after. Record per route and width in the report's 「畫面驗收」; after step 4.3, with no regression, update the layout shift row in `up-design/perf-baseline.md`.
+3. No network throttling: every number is an unthrottled lower bound, so a 0 is not a pass on a slow connection; keep the code findings.
+4. The API misses `transform` movement, cross-origin iframes, an element that grows without moving anything, anything off-screen, and text changing width in place. Those come from the screenshots and code.
+5. Regression at 4.3: a higher score, or a new moved element. No browser → 「未驗證（無畫面）」.
+
+```js
+new Promise((r) => {
+  const got = [];
+  const o = new PerformanceObserver((l) => got.push(...l.getEntries()));
+  o.observe({ type: "layout-shift", buffered: true });
+  setTimeout(() => {
+    o.disconnect();
+    const live = got.filter((e) => !e.hadRecentInput);
+    r(
+      JSON.stringify({
+        score: +live.reduce((a, e) => a + e.value, 0).toFixed(4),
+        shifts: live.map((e) => ({
+          t: Math.round(e.startTime),
+          v: +e.value.toFixed(4),
+          moved: (e.sources || []).map((s) =>
+            s.node
+              ? s.node.nodeName.toLowerCase() +
+                (s.node.className
+                  ? "." + String(s.node.className).split(" ")[0]
+                  : "") +
+                " y " +
+                s.previousRect.y +
+                "→" +
+                s.currentRect.y
+              : "removed",
+          ),
+        })),
+      }),
+    );
+  }, 200);
+});
+```
+
+**Report.** One row per cause, worst first: severity, where (route and width), what moved and by how much, cause, fix with `file:line`, verified or inferred. CSS-level and component-level fixes go to 「穩定性」; server, schema, generator-tool and new-component fixes go to 「未解決」 with the suggested approach.

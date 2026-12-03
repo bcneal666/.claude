@@ -30,7 +30,7 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 | ---------------------------- | ------------- | ----------------------------------------------------------------------------- |
 | `references/targets.md`      | Step 1        | Which files are compressed, translated, synced or written (lint configs)      |
 | `references/stale-audit.md`  | Step 3        | Stale-instruction audit: patterns, keep list, report and hunk format          |
-| `references/rule-routing.md` | Step 5        | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
+| `references/rule-routing.md` | Steps 1, 4, 5 | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
 | `references/compression.md`  | Steps 6 and 7 | Terse style rules, language, verbatim list, do-not-compress, readback checks  |
 | `references/readme.md`       | Step 8        | README sync, inventory / structure / scripts sync, style guide                |
 

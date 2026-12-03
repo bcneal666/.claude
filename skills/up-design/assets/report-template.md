@@ -59,6 +59,7 @@ Sonner：{{SONNER}}
 ### 畫面驗收
 
 <!-- Baseline (diagnosis phase) vs final screenshots: 375 / 768 / 1024 / 1440, 320px reflow, overlays. Regressions or not, unverified items.
+     Layout shift score per route and width, before → after, with new or remaining moved elements (stress-mobile §4; unthrottled lower bound).
      shadscan: score before → after (or reason skipped). Cannot capture → write 「未驗證（無畫面）」. -->
 
 ## 未解決

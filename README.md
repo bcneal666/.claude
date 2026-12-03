@@ -62,7 +62,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 
 **Pipelines**
 
-- `/up-design [--full] [--m]`: one UI pass — diagnose (screenshots at 375/768/1024/1440, UX rules, static design criteria, motion and performance audits) → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/`; no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
+- `/up-design [--full] [--m]`: one UI pass — diagnose (screenshots at 375/768/1024/1440, UX rules, static design criteria, layout-shift measurement, motion and performance audits) → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/`; no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
 - `/up-seo [url] [@path ...]`: AI-search visibility → technical and on-page audit → programmatic opportunities, with one shared context and you pick fixes after each stage; self-contained, the guidance ships in `skills/up-seo/references/`; details: `skills/up-seo/SKILL.md`
 
 <details>
@@ -87,7 +87,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Managed skills (global reads `~/.agents/.skill-lock.json`; project reads `<project root>/skills-lock.json`) are updated one by one with `npx skills update`
 - Unmanaged skills have their upstream inferred and are reinstalled after confirmation
 - Self-made skills listed in `skills/.up-skills-ignore` (including `up-skills` itself) are skipped, and so are skills whose own directory has uncommitted changes (skills that are symlinks into `~/.agents/skills/` are not checked, since their content lives outside git)
-- Both modes report plugin version status; global mode also reports cloud-synced skills and CLI version status
+- Both modes refresh marketplaces and update enabled user-scope plugins (restart needed); global mode also reports cloud-synced skills and CLI version status
 - Self-contained: the plugin layer and report format ship in `skills/up-skills/references/`; test cases in `skills/up-skills/evals/`
 
 </details>

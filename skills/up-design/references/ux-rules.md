@@ -150,7 +150,7 @@ Every click gets an immediate reaction.
 - Content areas use skeleton, not full-page spinner. Skeleton layout matches real content (tables keep real header, mobile uses card skeleton) to avoid layout jump on arrival.
 - Switch to skeleton only after loading exceeds 200ms, keeping old content meanwhile (no CSS `delay-*`: old content already unmounted shows blank); once skeleton appears, keep it ≥ 400ms.
 - Surroundings stay usable: toolbar, search box not unmounted; controls that trigger more requests (pagination buttons) disabled while loading, preventing rapid clicks.
-- Button submit: block duplicate submission immediately on press (disable or ignore further clicks); only after 300ms show `Spinner` at button's left and switch text to progressive form ("送出中"); once shown, keep ≥ 400ms (a spinner flashing within 300ms looks like a fault). No full-page overlay.
+- Button submit: block duplicate submission immediately on press (disable or ignore further clicks); only after 300ms show `Spinner` at button's left and switch text to progressive form ("送出中"); once shown, keep ≥ 400ms (a spinner flashing within 300ms looks like a fault). The button's width does not change between states (stack all labels in one grid cell, or reserve the widest). No full-page overlay.
 - First-load small block fails → show error and retry, do not let skeleton spin forever. URL not actually changing → no navigation, no loading state.
 - Optimistic update (e.g. chat send): clear the input immediately and show semi-transparent "傳送中"; on failure fade out, put text and attachments back into the input and show error toast.
 - Work of known size (upload, import, export) shows determinate progress (percentage or n/N); indeterminate only when the size is unknown.
@@ -161,7 +161,7 @@ Every click gets an immediate reaction.
 - Expected successes already visible in place (row updated, switch flipped) get no toast; toast is for results outside the user's view, background jobs, undo, and every failure.
 - Error toasts do not auto-dismiss, or stay longer than success; toasts with "復原" stay long enough, pause timer on hover or focus (WCAG 2.2.1) and while the tab is hidden. Durations follow component default, not hardcoded.
 - After "復原" the restored item reappears in place and is scrolled into view.
-- Copy button: click swaps icon to check mark and text to "已複製", reverts after ~2 seconds.
+- Copy button: click swaps icon to check mark and text to "已複製", reverts after ~2 seconds; the button keeps its width across both states.
 
 **Errors and exceptions**
 

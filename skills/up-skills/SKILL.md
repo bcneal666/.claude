@@ -1,6 +1,6 @@
 ---
 name: up-skills
-description: Batch-update skills (<type> is global|project, default global); update each lockfile entry by name via the skills CLI, reinstall unmanaged skills after inferring their upstream, and report plugin / synced / CLI built-in version status
+description: Batch-update skills (<type> is global|project, default global); update each lockfile entry by name via the skills CLI, reinstall unmanaged skills after inferring their upstream, update plugins, and report synced / CLI built-in version status
 argument-hint: "[<type>]"
 disable-model-invocation: true
 ---
