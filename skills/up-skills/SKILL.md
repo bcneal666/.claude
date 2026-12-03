@@ -76,7 +76,7 @@ npx skills update <name1> <name2> ... -p -y    # project
 
 Single skill update fails (non-zero exit) → record failure and stderr summary, **continue with the rest**; do not abort overall flow. stdout containing `cannot be updated automatically` / `installed before skillPath tracking` or similar (common in `project` mode for old records missing `skillPath`) → excerpt into notes column, count as 「失敗」 or 「已略過」; not a command error itself.
 
-`project` mode note: CLI reinstalls such records without `-a`, so agent distribution may change (other agent directories added or removed); known CLI behavior, not controllable by this command; add a remark in report.
+`project` mode note: CLI reinstalls such records without `-a`, so agent distribution may change (other agent directories added or removed); known CLI behavior, not controllable by this skill; add a remark in report.
 
 ### 6. Update class B
 

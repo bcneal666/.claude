@@ -15,7 +15,7 @@ Turn the user's design corrections into rules the next agent will read: a **lint
 
 ## 1. Principles
 
-Every correction the user makes is taste the agent lacked. Unwritten, the next session repeats the mistake. This step only writes rules; it never changes component code (lint fixes of in-scope files are the exception, see the table).
+Every correction the user makes is taste the agent lacked. Unwritten, the next session repeats the mistake. This step only writes rules; it never changes component code (lint fixes of in-scope files are the exception, see the table in section 7).
 
 1. **Write only the user's taste.** A rule must trace to something the user said, edited or confirmed. A rule the agent thinks is "good practice" is not written, even when it comes from a review block or a problem that recurred this run: that is the agent's taste, and the user is the one correcting it. List such candidates in 「建議規則（未寫入）」 with suggested location and content; the user adopts them later.
 2. **Never invent a why.** The user's reason goes in their words. With none, write your best candidate marked `*推論*` and list it in the report for later confirmation. A wrong why is worse than none: the next agent extends the reasoning to cases it does not fit.

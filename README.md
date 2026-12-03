@@ -76,7 +76,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - `--pr` also opens a PR, auto-creating a new branch when on the default branch
 - `--merge` implies `--pr`, waits for checks to pass (the required ones when branch protection sets any), squash-merges, deletes the branch locally and remotely, then returns to the default branch
 - Every run checks the GitHub repo description; when it is empty, in the wrong language or off-topic, it is rewritten as a one-sentence product summary
-- Self-contained: the commit format and the PR/merge steps ship in `skills/now-push/references/`
+- Self-contained: the commit format, the PR/merge steps and the repo-description rule ship in `skills/now-push/references/`
 
 </details>
 
@@ -87,7 +87,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Managed skills (global reads `~/.agents/.skill-lock.json`; project reads `<project root>/skills-lock.json`) are updated one by one with `npx skills update`
 - Unmanaged skills have their upstream inferred and are reinstalled after confirmation
 - Self-made skills listed in `skills/.up-skills-ignore` (including `up-skills` itself) are skipped, and so are skills whose own directory has uncommitted changes (skills that are symlinks into `~/.agents/skills/` are not checked, since their content lives outside git)
-- Global mode also reports plugin, cloud-synced skills and CLI version status
+- Both modes report plugin version status; global mode also reports cloud-synced skills and CLI version status
 - Self-contained: the plugin layer and report format ship in `skills/up-skills/references/`; test cases in `skills/up-skills/evals/`
 
 </details>
@@ -189,7 +189,7 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 Allowed: `git add`, `git commit -m`, `git push`, read-only `git status` / `log` / `diff` / `blame`, `WebSearch`, `agent-browser snapshot` / `wait`, `Skill(update-config)`.
 
 > [!TIP]
-> `git add` / `commit` / `push` are listed with both `Bash(...)` and `PowerShell(...)` prefixes. On Windows, PowerShell is a separate permission namespace and does not inherit `Bash(...)` rules.
+> The `git` commands above (`add` / `commit` / `push`, `status` / `log` / `diff` / `blame`) are listed with both `Bash(...)` and `PowerShell(...)` prefixes. On Windows, PowerShell is a separate permission namespace and does not inherit `Bash(...)` rules.
 
 <details>
 <summary>agent-browser cleanup via <code>env</code></summary>
