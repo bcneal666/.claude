@@ -52,7 +52,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 | Name                       | Purpose                                                                                        |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | `now-push`                 | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
-| `review-fix`               | Functional test + review loop for the current project, max 3 rounds; manual-only               |
+| `review-fix`               | Test and review uncommitted changes (`--full`: whole project), max 3 rounds; manual-only       |
 | `stitch-extract-design-md` | Extract a design-system doc (DESIGN.md) from frontend source or a live URL                     |
 | `up-design`                | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
 | `up-rules`                 | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
@@ -113,7 +113,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Third-party skills are installed with `npx skills add --copy`, so each is a real directory in `skills/` that syncs across devices via git; `/up-skills` still updates them in place from upstream
 - The update source list lives in `~/.agents/.skill-lock.json`, outside this repo; on a new device, run `npx skills add <owner/repo> -s <skill> -g -y -a claude-code --copy` once per skill to register it
 - `up-design` writes the user's design corrections into `DESIGN.md` / lint itself (rule-writing guidance: `skills/up-design/references/rule-routing.md`)
-- `/review-fix [low|medium|high|xhigh|max]` auto-detects the dev server, runs the project's `.claude/review-fix/` checks (or throwaway scripts built on `scripts/lib.mjs`) plus its `typecheck`/`lint`/`test` scripts, then `/code-review` (default `high`) and fixes until it converges; `ultra` is billed and user-triggered, so it only tells you to run `/code-review ultra` yourself
+- `/review-fix [low|medium|high|xhigh|max] [--full]` auto-detects the dev server, runs the project's `.claude/review-fix/` checks (or throwaway scripts built on `scripts/lib.mjs`) plus its `typecheck`/`lint`/`test` scripts, then `/code-review` (default `high`) and fixes until it converges; `ultra` is billed and user-triggered, so it only tells you to run `/code-review ultra` yourself; by default only uncommitted changes are tested and reviewed, `--full` covers the whole project (committed code too, reviewed file by file) and fixes confirmed existing problems
 
 ## 🤖 Subagents
 
