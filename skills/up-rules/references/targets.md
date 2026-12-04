@@ -38,12 +38,12 @@ Only when project root has `./up-design/` directory; absent → skip all of this
 - `reports/*.md` are history: no step 2 fact correction, no deleting, no merging reports; compress prose only.
 - Never chunk into `rules/` (step 5).
 
-### Language-only targets (translate to `--lng`, never compress, never audit)
+### Language-only targets (translate to `--lng`, never compress; not in the 3a prompt audit, `hooks/` and `agents/` are in the 3b harness audit)
 
 - `./.claude/agents/**/*.md` (this repo → `./agents/**/*.md`): body prose and frontmatter `description` follow `--lng`; other frontmatter keys (`name`, `tools`, `model`, `skills`, …) verbatim. `description` drives auto-delegation → keep meaning of trigger phrases (e.g. "Use proactively …"); tool, skill, agent names verbatim
 - `./.claude/hooks/**` (this repo → `./hooks/**`): translate comments only; code, string literals, identifiers, log/output strings untouched
 - Command `description` (frontmatter of compression-target commands): follows `--lng`; flags (`--lng`, `--pr`, …), paths, command/skill names inside it verbatim. Translate only, never compress—`description` drives slash command triggering and list display
-- Language already equals `--lng` → no change; do not touch for change's sake. Not in step 3 audit scope, no terse compression, no fact edits
+- Language already equals `--lng` → no change; do not touch for change's sake. Not in step 3a audit scope (step 3b harness audit reads `hooks/**` and `agents/**`), no terse compression, no fact edits
 
 ### Lint configs (write target, step 5 only)
 

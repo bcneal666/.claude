@@ -1,6 +1,6 @@
 ---
 name: up-rules
-description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / REVIEW.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts); with `--audit` first audit stale instructions; `--lng` sets the language of all file content (default English)
+description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / REVIEW.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts); with `--audit` first audit stale instructions and the hooks/subagents harness; `--lng` sets the language of all file content (default English)
 argument-hint: "[--audit] [--lng <zh|ja|...>]"
 disable-model-invocation: true
 ---
@@ -26,13 +26,14 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 
 `<skill-dir>` = directory of this SKILL.md. Everything the run needs ships here; read each file at the step that names it.
 
-| File                         | Read at       | Purpose                                                                       |
-| ---------------------------- | ------------- | ----------------------------------------------------------------------------- |
-| `references/targets.md`      | Step 1        | Which files are compressed, translated, synced or written (lint configs)      |
-| `references/stale-audit.md`  | Step 3        | Stale-instruction audit: patterns, keep list, report and hunk format          |
-| `references/rule-routing.md` | Steps 1, 4, 5 | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
-| `references/compression.md`  | Steps 6 and 7 | Terse style rules, language, verbatim list, do-not-compress, readback checks  |
-| `references/readme.md`       | Step 8        | README sync, inventory / structure / scripts sync, style guide                |
+| File                          | Read at       | Purpose                                                                       |
+| ----------------------------- | ------------- | ----------------------------------------------------------------------------- |
+| `references/targets.md`       | Step 1        | Which files are compressed, translated, synced or written (lint configs)      |
+| `references/stale-audit.md`   | Step 3        | Stale-instruction audit: patterns, keep list, report and hunk format          |
+| `references/harness-audit.md` | Step 3        | Harness audit of hooks and subagents: patterns, keep list, report format      |
+| `references/rule-routing.md`  | Steps 1, 4, 5 | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
+| `references/compression.md`   | Steps 6 and 7 | Terse style rules, language, verbatim list, do-not-compress, readback checks  |
+| `references/readme.md`        | Step 8        | README sync, inventory / structure / scripts sync, style guide                |
 
 ## Flow
 
@@ -54,17 +55,18 @@ Fix facts only; add no behavior rules.
 - No correction needed → state 「CLAUDE.md 事實已同步，未改動」; do not change for change's sake.
 - Record each correction (before→after, basis) for step 9 report.
 
-### 3. Stale-instruction audit (when `--audit`)
+### 3. Stale-instruction and harness audit (when `--audit`)
 
 `$ARGUMENTS` lacks `--audit` → skip this step, do not mention it, flow as if step absent.
 
 Has `--audit` →
 
-- Read `references/stale-audit.md` and run it, scope limited to compression-target files gathered in step 1, incl. self-made skill files, `DESIGN.md` and `design-*` skill files (excl. `up-design/**`—history and measurements, not instructions; README.md, other `skills/`, `agents/`, `settings.json`).
-- After getting audit report and proposed hunks, **pause**; list findings, ask user to pick hunks to apply one by one; this skill is interactive.
+- **3a prompt part**: read `references/stale-audit.md` and run it, scope limited to compression-target files gathered in step 1, incl. self-made skill files, `DESIGN.md` and `design-*` skill files (excl. `up-design/**`—history and measurements, not instructions; README.md, other `skills/`, `agents/`, `settings.json`).
+- **3b harness part**: read `references/harness-audit.md` and run it, scope per its § 1 (`hooks/**`, `agents/**`, `jq '.hooks'` of `settings.json`, plus delegation/verification/autonomy lines in the 3a files). A line both parts match is reported once, under 3a.
+- After getting both reports and proposed hunks, **pause once**; list findings from both parts, ask user to pick hunks to apply one by one; this skill is interactive.
 - Selected hunks → apply to files; unselected stay in report only, not applied.
-- Low-confidence/`flag` items report only, not offered as selectable hunks.
-- Applied result folds into step 4 instruction-list baseline—deleted semantics **not** listed, so step 7 verification does not misjudge loss.
+- Low-confidence/`flag` items report only, not offered as selectable hunks. `settings.json` is never edited: a finding there is `flag` with the proposed change written out.
+- Applied 3a result folds into step 4 instruction-list baseline—deleted semantics **not** listed, so step 7 verification does not misjudge loss. Applied 3b hunks (hooks, agents) are not compression targets: not in step 4 baseline, not compressed in step 6.
 
 ### 4. Build instruction list (before compression)
 
@@ -115,7 +117,7 @@ Read `references/readme.md` and follow it. Check project-root `./README.md` ever
 Write files directly with Edit/Write, **no** automatic git commit; leave to `/now-push` or user. Report:
 
 - Fact correction list (step 2): each before→after and basis
-- Stale-instruction audit (step 3, when `--audit`): findings count/confidence distribution, applied hunk list, unapplied (incl. low-confidence/`flag`) items; not run → write 「未加 `--audit`，略過」
+- Stale-instruction and harness audit (step 3, when `--audit`): per part (prompt 3a / harness 3b) findings count/confidence distribution, applied hunk list, unapplied (incl. low-confidence/`flag`) items; harness part also lists the manual checks its hunks call for; not run → write 「未加 `--audit`，略過」
 - Rule routing (step 5):
   - Lint: rule → config file, lint rule name, severity, violations in existing code (count), lint run result; suggested configs not written (marked 「未驗證」) with reason; lint-command line added to CLAUDE.md or not
   - Chunking: source section → target file, `paths`, glob match count; or 「無分塊需求」 + reason; skill/command conversion suggestions
@@ -135,16 +137,16 @@ Write files directly with Edit/Write, **no** automatic git commit; leave to `/no
 Self-made skills `skills/up-rules/`, `skills/up-skills/` and `skills/now-push/` themselves are in compression scope:
 
 - `skills/now-push/references/commit-format.md` nearly whole file verbatim (commit format template, allowed-type list, ✅/❌ good/bad examples, `Co-Authored-By` trailer)—touch only prose around template, little room; do not force template changes for ratio.
-- `skills/up-rules/references/stale-audit.md` Before/After tables and signal regexes are quoted examples—verbatim.
+- `skills/up-rules/references/stale-audit.md` Before/After tables and signal regexes are quoted examples—verbatim; same for the tables and Signals lines of `skills/up-rules/references/harness-audit.md`.
 - When compressing itself, rewrite must still pass "Step 7: verify no loss" item by item.
 
 ## Prohibited
 
-- Do not add rules or features not already present—applies to compression-target files only; README is supplementary, exempt. Fact correction (step 2), chunk moving and lint moving (step 5) not additions, only fix and move, semantics unchanged; the one lint-command line step 5 adds to CLAUDE.md is exempt; hunks user selected under `--audit` (step 3) exempt, user-authorized semantic change.
+- Do not add rules or features not already present—applies to compression-target files only; README is supplementary, exempt. Fact correction (step 2), chunk moving and lint moving (step 5) not additions, only fix and move, semantics unchanged; the one lint-command line step 5 adds to CLAUDE.md is exempt; hunks user selected under `--audit` (step 3, both parts) exempt, user-authorized semantic change.
 - Do not delete a rule because it is "too long"—drop filler only, never semantics; a sentence deleted because a verified lint rule now carries it is a move, not a deletion; hunks user selected under `--audit` exempt.
 - Do not over-cut for ratio; prefer conservative over losing instructions. Terse style is style ceiling, not compression-rate metric.
 - Compression (step 6) must not reintroduce stale patterns `--audit` removed (all-caps emphasis MUST/CRITICAL, pressure tone, decorative step scripts).
 - Do not converse or report in terse style—skill changes file content only; conversation and report stay normal Traditional Chinese, not following `--lng`.
 - Translation must not change semantics: no rules added or removed, no negation or qualifier weakened; ambiguous spot → keep original and flag warning in report, do not guess.
 - Do not compress so hard it needs rereading twice—AI comprehension cost is cost.
-- Do not install lint tools, plugins or any dependency, and do not edit source code to fix lint violations: this skill changes rule files and lint configs only.
+- Do not install lint tools, plugins or any dependency, and do not edit source code to fix lint violations: this skill changes rule files and lint configs only. Sole exception: hunks the user selected from the step 3b harness audit may edit `hooks/**` and `agents/**`; `settings.json` is never edited.

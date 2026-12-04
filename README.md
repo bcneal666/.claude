@@ -99,7 +99,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - `--lng <code>` sets the language of everything written, including `agents/` prose, `hooks/` comments, command descriptions and lint messages (`zh` = Traditional Chinese, `ja`; absent = English); content in a different language is translated
 - Flow, in order:
   1. Fact-check `CLAUDE.md`
-  2. With `--audit`: audit for stale instructions, then pick findings to apply
+  2. With `--audit`: audit for stale instructions and the harness (hooks and subagents), then pick findings to apply; `settings.json` is flagged, never edited
   3. Route each rule to the cheapest place that still enforces it: a lint rule in the project's existing linter (the reason goes in the lint message), then `rules/<topic>.md` loaded on demand via `paths`, then `CLAUDE.md`
   4. Compress `CLAUDE.md`, `REVIEW.md` (if present), `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files, `DESIGN.md` and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics, except hunks applied via `--audit`)
   5. Check and sync this README: inventory tables (added, removed and updated items; plugin versions go in the report only), the directory tree and the Scripts table
@@ -204,9 +204,9 @@ Allowed: `git add`, `git commit -m`, `git push`, read-only `git status` / `log` 
 
 ## 🛠️ Maintenance
 
-| Situation             | What to do                                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| Settings placement    | Shared in `settings.json`; machine- or OS-specific overrides in gitignored `settings.local.json` |
-| After editing rules   | Run `/up-rules` after changing `CLAUDE.md` or a self-made skill                                  |
-| Suspect stale wording | Add `--audit` to audit first (for example emphatic tone aimed at older models)                   |
-| Ship it               | Push with `/now-push` once changes are done and confirmed                                        |
+| Situation             | What to do                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Settings placement    | Shared in `settings.json`; machine- or OS-specific overrides in gitignored `settings.local.json`       |
+| After editing rules   | Run `/up-rules` after changing `CLAUDE.md` or a self-made skill                                        |
+| Suspect stale wording | Add `--audit` to audit first (emphatic tone aimed at older models, hooks and subagents tuned for them) |
+| Ship it               | Push with `/now-push` once changes are done and confirmed                                              |
