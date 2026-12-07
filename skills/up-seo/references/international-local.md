@@ -68,6 +68,7 @@ Grep `LocaleSwitcher|LanguageSelect|setLocale|router.push|<select`.
 Locale pages with untranslated main content count as duplicates, and Google's helpfulness signal is site-wide, so many thin ones drag down strong pages. Machine translation isn't spam in itself; scaled low-value translation can be.
 
 - Signals: only nav and footer translated; keys missing and filled by `fallbackLocale`/`fallbackLng`; identical body files across locale folders (`diff -rq content/en content/de`); `generateStaticParams`/`getStaticPaths` emitting every locale for content that exists in one.
+- Word-count thin checks (technical-onpage.md §2) count CJK locales with `Intl.Segmenter`, not whitespace.
 - Fix: translate, or stop generating that locale's route and drop it from hreflang and sitemap. Noindex and cross-language canonicals contradict hreflang, so they are not fixes. (high) at volume, (medium) for a few pages
 
 ### 1.7 Locale sitemap

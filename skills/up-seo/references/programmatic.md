@@ -74,6 +74,7 @@ Any fail → NO-GO for that candidate. Each unknown → say what would resolve i
 Build these into the template; they ship with the pilot, not after.
 
 - **Content gate in code.** One function (e.g. `isPublishable(row)`) with explicit rules: required fields present, no placeholder values, at least N data-driven sections non-empty and differing between rows (house heuristic: three). Under AdSense policy a failing row is not rendered (404): the policy bans thin pages, not only indexed ones, and a noindexed page still serves ads. Without that policy, `noindex, follow` plus sitemap exclusion is acceptable.
+- **Freshness in the data.** Comparison and profile rows carry `last_verified` and a source per fact (pricing, features). The gate fails a row older than 3–6 months, and price tables show an "as of" date, so the "stale data" no-go is testable in code.
 - **Noindex for weak variants.** `noindex, follow` for distinct pages useful to visitors but without search demand (a tiny category); keep them out of the sitemap.
 - **Canonical.** Absolute self-referencing canonical on every page. One URL per entity: normalize case, trailing slash and synonyms (`nyc` vs `new-york-city`) and 301 the rest; comparisons use one order (alphabetical) and 301 the reverse; sort, filter and tracking params canonicalize to the clean URL; `?page=N` stays self-canonical.
 - **Metadata.** Unique title, description and H1 built from data fields, not only the variable. Structured data only for what the page visibly shows.

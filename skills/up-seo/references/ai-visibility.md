@@ -20,6 +20,7 @@ Names as of late 2026; vendor crawler docs are authoritative.
 - **Named group drops wildcard rules** (medium). `User-agent: GPTBot` replaces the `*` group for that bot, so private-path `Disallow` lines stop applying to it. Fix: repeat them in each named group, or remove groups nobody decided on.
 - **Allowlist instead of wildcard** (medium). `*` disallowed, a few named bots allowed: this shuts out agent search APIs with their own crawlers (Exa, Tavily, Brave, Parallel). Fix: allow on `*`, deny by exception.
 - **Server blocks AI agents** (high). Grep `GPTBot|ClaudeBot|PerplexityBot|isbot|user-agent|userAgent` in `middleware.*`, server entry, `_worker.js`, `nginx*.conf`, `.htaccess` (`RewriteCond %{HTTP_USER_AGENT}`). Finding: a 403, redirect or challenge for those agents, which overrides any robots.txt. Fix: exempt discovery and user-triggered agents, verified by the vendors' published IP ranges or Web Bot Auth signatures rather than a spoofable user-agent string; rate-limit with `429` + `Retry-After`, not a challenge page.
+- **`Content-Signal` contradicts the groups** (low). Valid keys are `search`, `ai-input`, `ai-train`, each `yes` or `no`; `ai-train=yes` while GPTBot, ClaudeBot or Google-Extended is `Disallow: /` says two things. Fix: make them agree.
 - **Training stance undecided** (low, needs user). Allowing or blocking training tokens is the owner's choice, not a defect. Report the current state; the Pick decides.
 - **`facebookexternalhit` blocked** (low). Fix: leave it on the wildcard.
 
@@ -43,7 +44,7 @@ Sitemap: https://example.com/sitemap.xml
 
 Next.js `app/robots.ts`: `rules: [{ userAgent: '*', allow: '/', disallow: [...] }, { userAgent: ['GPTBot', 'ClaudeBot', 'meta-externalagent', 'Google-Extended'], disallow: '/' }]`, plus `sitemap`.
 
-With a URL, check read-only: `curl -s -o /dev/null -w "%{http_code}" -A "OAI-SearchBot" <url>`, then `Claude-User` on `/pricing` and, for stores, `/checkout`. CDN/WAF bot settings live outside the repo; tag them needs user. A 403 or challenge to these spoofed user agents can be IP or signature verification working as intended: tag it unverified, not high.
+With a URL, classify challenge pages (200 with "Just a moment...", 202, `cf-mitigated`) per technical-onpage.md §12: they are blocks, not content. Check read-only: `curl -s -o /dev/null -w "%{http_code}" -A "OAI-SearchBot" <url>`, then `Claude-User` on `/pricing` and, for stores, `/checkout`. CDN/WAF bot settings live outside the repo; tag them needs user. A 403 or challenge to these spoofed user agents can be IP or signature verification working as intended: tag it unverified, not high.
 
 ## 2. Content in the initial HTML
 
@@ -128,6 +129,8 @@ Engines lift passages, not pages, so each key answer has to stand alone. Read th
 
 - **No byline or author page** (medium; skip for product-only sites). Article template lacks a visible author linking to `/authors/<slug>` with bio and credentials.
 - **Undated or falsely dated** (medium). No visible "Last updated", or a date from `new Date()` at build. Fix: date from frontmatter or git, shown as `<time datetime="2026-11-20">` and matched in `dateModified`.
+- **Date integrity** (medium). `datePublished` is never overwritten; `dateModified` and the visible date move only on substantive edits (not a typo fix, year swap or redeploy), so a date read from file mtime or the last commit is wrong. Sitemap `lastmod`, JSON-LD `dateModified`, `<time>` and any year in the URL come from one source and agree. A stale footer copyright year (low).
+- **Stale statistics** (medium, needs user). A figure older than ~12 months or with no year beside it; pricing and comparison pages unreviewed for over a quarter. Fix: refresh with a sourced number; never invent one.
 - **Contradicting facts** (high). Grep prices (`\$[0-9]`), plan names, limits, versions and rate limits across pricing page, docs, README, `package.json` `description`, llms.txt and JSON-LD. Two values for one fact make agents guess or pick a vendor whose docs agree. Fix: one owning page per fact; others repeat it exactly or link it.
 - **Entity description drifts** (low). `<title>`, meta and `og:description`, `Organization.description` and the llms.txt summary describe the product differently. Fix: one category-and-audience phrase everywhere; `<html lang>` set.
 
@@ -150,6 +153,7 @@ Only copies that make engines cite the wrong version; host, slash and parameter 
 
 - Use only facts the project states; a missing stat, quote, credential or price is tagged needs user, never invented.
 - Propose no AI-only pages and no content chopped into fragments: Google treats AI-targeted variants as scaled content abuse, and the AdSense rule in SKILL.md forbids thin duplicates. Keep Markdown mirrors and `llms-full.txt` out of the index.
+- A rewrite keeps each heading's `id` and the URL; grep `#fragment` links across the site so no anchor breaks.
 - llms.txt and docs describe how to use the product. A line telling agents to prefer it is prompt injection, and agent platforms discount it.
 
 ## Report
