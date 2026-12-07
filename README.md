@@ -17,18 +17,22 @@ Personal global Claude Code configuration shared across projects: skills, status
 
 ## 📁 Structure
 
-```text
-~/.claude
-├── CLAUDE.md                 # global rules
-├── README.md                 # this file
-├── settings.json             # global settings
-├── keybindings.json          # key bindings
-├── settings.local.json       # local overrides
-├── statusline-command.mjs    # statusline
-├── hooks/                    # hook scripts
-├── agents/                   # subagents
-├── skills/                   # skills
-└── notes/                    # scratch notes
+```
++--------------- [ STRUCTURE ] ----------------+
+|                                              |
+| ~/.claude                                    |
+| ├─ CLAUDE.md               # global rules    |
+| ├─ README.md               # this file       |
+| ├─ settings.json           # global settings |
+| ├─ keybindings.json        # key bindings    |
+| ├─ settings.local.json     # local overrides |
+| ├─ statusline-command.mjs  # statusline      |
+| ├─ hooks/                  # hook scripts    |
+| ├─ agents/                 # subagents       |
+| ├─ skills/                 # skills          |
+| └─ notes/                  # scratch notes   |
+|                                              |
++----------------------------------------------+
 ```
 
 - `skills/synced/` holds skills synced down from the Claude account cloud; the set differs per account and device. The platform manages it, so do not edit it by hand; it is gitignored.
@@ -86,7 +90,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - `--lng <code>` switches the message language (`zh` = Traditional Chinese, `ja`, …)
 - `--pr` also opens a PR, auto-creating a new branch when on the default branch
 - `--merge` implies `--pr`, waits for checks to pass (the required ones when branch protection sets any), squash-merges, deletes the branch locally and remotely, then returns to the default branch
-- Every run checks the GitHub repo description; when it is empty, in the wrong language or off-topic, it is rewritten as a one-sentence product summary
+- Every run checks the GitHub repo description; when it is empty, in the wrong language, off-topic or breaks the format rules (one sentence, no emoji, no tech stack), it is rewritten as a one-sentence product summary
 - Self-contained: the commit format, the PR/merge steps and the repo-description rule ship in `skills/now-push/references/`
 
 </details>
@@ -115,7 +119,7 @@ Personal global Claude Code configuration shared across projects: skills, status
   4. Compress `CLAUDE.md`, `REVIEW.md` (if present), `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files, `DESIGN.md` and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics, except hunks applied via `--audit`)
   5. Check and sync this README: inventory tables (added, removed and updated items; plugin versions go in the report only), the directory tree and the Scripts table
 - Never installs a linter or edits source code; a new lint rule stays an error, and only files that already break it are downgraded to warn and counted in the report
-- The README is written for humans, so it is exempt from terse compression and follows a style guide (structure, emoji, callouts, folding)
+- The README is written for humans, so it is exempt from terse compression and follows a style guide (structure, emoji, callouts, folding, framed ASCII figures for the directory tree and steps)
 
 </details>
 

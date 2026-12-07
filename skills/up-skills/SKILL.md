@@ -124,4 +124,4 @@ After step 10, print the report per `references/report.md`: one table (`skill | 
 - Never auto-run `claude update` (replaces CLI itself)—recommend only
 - No `git commit`, no `git push`
 - Never auto-add/remove `.up-skills-ignore` content—user maintains manually
-- Never add `--help` to `npx skills update`/`check`/`upgrade` to explore usage—it only prints the top-level help (verified on CLI 1.9.0), so it teaches nothing; consult only this file or top-level `npx skills --help` for syntax
+- Never add `--help` to `npx skills update`/`check`/`upgrade` to explore usage—it only prints the top-level help, so it teaches nothing; consult only this file or top-level `npx skills --help` for syntax

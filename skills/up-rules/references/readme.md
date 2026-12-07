@@ -2,7 +2,7 @@
 
 Check project-root `./README.md` every run: inventory sync, structure sync and scripts sync all run every time.
 
-**Exists** → read, compare refined rule files and actual directory structure, decide whether update needed: rule-file sections added/removed (incl. step-5 new `rules/*.md`) should reflect in README; command / skill / path / setting mentioned in README no longer exists or renamed. README language ≠ `--lng` language also counts as needs update; translate whole file to target (code blocks, paths, commands, proper nouns not translated). README violating any "Style guide" rule below also counts as needs update (paragraph length, table-vs-list choice, table alignment, emoji, bare URLs, history wording, length and depth budget, figures). Inventory mismatch (below) also counts. Restyle and trim to essentials; never add or alter facts—trimming detail is not a fact change. No update needed → state 「README 已同步，未改動」; do not change for change's sake.
+**Exists** → read, compare refined rule files and actual directory structure, decide whether update needed: rule-file sections added/removed (incl. step-5 new `rules/*.md`) should reflect in README; command / skill / path / setting mentioned in README no longer exists or renamed. README language ≠ `--lng` language also counts as needs update; translate whole file to target (code blocks, paths, commands, proper nouns not translated). README violating any "Style guide" rule below also counts as needs update (paragraph length, table-vs-list choice, table alignment, emoji, bare URLs, history wording, length and depth budget, framed-figure format). Inventory mismatch (below) also counts. Restyle and trim to essentials; never add or alter facts—trimming detail is not a fact change. No update needed → state 「README 已同步，未改動」; do not change for change's sake.
 
 **Missing** → create, same judgment for content, structured per Style guide; project-specific sections: directory tree per "Structure sync" (runtime artifacts noted as gitignored), inventory sections from "Inventory sync", Scripts section when a source exists, key settings, maintenance conventions.
 
@@ -34,10 +34,10 @@ Run every time, whether README exists or not. Compare what actually exists with 
 
 Run every time. Source = tracked top-level entries of the project (not a git repo → top-level directory listing minus `.git`, `node_modules`, build output). Skip tool-config dotfiles (`.gitignore`, `.gitattributes`, `.prettierrc*`, `.editorconfig`), lockfiles and backup files (`*.bak*`, `*~`).
 
-- README has no `📁 Structure` → add one, `text` tree per "Markdown features".
+- README has no `📁 Structure` → add one, framed `[ STRUCTURE ]` tree per "Framed figures".
 - README has one → adjust the tree:
   - Entry that is neither tracked nor matched by `.gitignore` → delete. A gitignored entry that exists only on some machines (e.g. `settings.local.json`) stays, so the tree does not flip between devices.
-  - Tracked top-level entry missing from the tree → add, `#` comment ≤3 words taken from its content.
+  - Tracked top-level entry missing from the tree → add, comment ≤3 words taken from its content; re-pad the whole frame afterwards.
   - Deeper entries the README hand-wrote stay while they exist; never expand deeper levels automatically.
 - Report added/removed entries, or 「結構已同步」.
 
@@ -117,9 +117,33 @@ README is exempt from all terse style rules in step 6 (incl. fragment sentences 
 
 - GitHub callouts (`> [!NOTE]` etc.): ≤1 per section, never nested
 - Long reference (full lists, platform workarounds) → `<details><summary>…</summary>` with a blank line after `</summary>`, else inner Markdown does not render
-- Directory tree → plain `text` code block with `├──` / `└──` (allowed exception to no-ASCII-figure rule); `# comment` ≤3 words, line ≤80 cols; longer detail → bullets under tree
-- Flows of 3+ steps → numbered list; checklist → `- [ ]` task list
-- No figures: no Mermaid, SVG or framed ASCII
-- Not translated under `--lng`: callout keywords, emoji, paths in directory tree
+- Directory tree → framed `[ STRUCTURE ]` figure per "Framed figures"; comment ≤3 words; longer detail → bullets under the frame
+- Flows of 3+ steps → framed `[ STEPS ]` figure; checklist → framed `[ CHECK ]` figure
+- No Mermaid or SVG; ASCII figures only as "Framed figures"
+- Not translated under `--lng`: callout keywords, emoji, frame titles, paths in directory tree
 
-**Self-check before writing**: skim headings + first line of each section; reader must learn what it is, how to start, where things live within 30 seconds. Then mechanical checks: every table's `|` aligned (full-width = 2) with consistent same-kind headers; line count within budget; zero history-wording hits (grep the words in "Current state only"); zero `mermaid` / framed-figure hits; zero bare URLs outside code (every `http(s)://` preceded by `(` or `<`); inventory categories match actual files; tree top-level entries match "Structure sync"; Scripts table matches its sources.
+**Framed figures** (plain-text figures that render in any GitHub README; no renderer needed):
+
+- Fence: bare ` ``` ` with no language tag
+- Shape, every line the same display width W (CJK/full-width chars and emoji count 2), 40 ≤ W ≤ 80:
+  - top: `+` + dashes + `[ TITLE ]` centered with one space each side + dashes + `+`
+  - one blank row `|` + spaces + `|`, content rows `| <content padded> |`, one blank row
+  - bottom: `+` + dashes + `+`
+- TITLE: 1–2 uppercase English words, always English. Allowed set only: `STRUCTURE` (tree: `├─` `└─` `│`, comment aligned on the same row), `STEPS` (`1.` `2.` …), `CHECK` (`[x]` / `[ ]`), `WARNING` (real hazards only; ordinary notes stay `> [!NOTE]` callouts). Never invent other frames
+- No link, URL or clickable text inside a frame (move it to a bullet under the frame); ≤2 frames per section
+- Not framed: inventory / scripts / hooks tables (stay GFM tables), Quick start (stays a plain `bash` code block so it copies cleanly)
+- Example:
+
+````text
+```
++----------------- [ STRUCTURE ] -----------------+
+|                                                 |
+| .claude                                         |
+| ├─ skills     # Custom skills                   |
+| └─ settings   # Harness config                  |
+|                                                 |
++-------------------------------------------------+
+```
+````
+
+**Self-check before writing**: skim headings + first line of each section; reader must learn what it is, how to start, where things live within 30 seconds. Then mechanical checks: every table's `|` aligned (full-width = 2) with consistent same-kind headers; line count within budget; zero history-wording hits (grep the words in "Current state only"); zero `mermaid` hits; every frame has equal-width lines, an allowed TITLE and no URL inside; zero bare URLs outside code (every `http(s)://` preceded by `(` or `<`); inventory categories match actual files; tree top-level entries match "Structure sync"; Scripts table matches its sources.
