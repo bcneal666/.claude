@@ -8,8 +8,9 @@
 // Usage:
 //   node start_run.mjs [--full|full] [--m|m]
 //
-// Prints JSON: everything scope.mjs prints, plus report_path, created_state_dir
-// and gitignore (what was done about .gitignore).
+// Prints JSON: everything scope.mjs prints, plus report_path, created_state_dir,
+// gitignore (what was done about .gitignore), has_inventory and atmosphere
+// (from up-design/system.json; null when none).
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -93,7 +94,8 @@ function createReport(root, scope) {
     .replaceAll("{{MODE}}", scope.mode)
     .replaceAll("{{FILE_COUNT}}", String(scope.file_count))
     .replaceAll("{{MOBILE}}", scope.mobile ? "是（m）" : "否")
-    .replaceAll("{{SONNER}}", scope.uses_sonner ? "有使用" : "未使用");
+    .replaceAll("{{SONNER}}", scope.uses_sonner ? "有使用" : "未使用")
+    .replaceAll("{{AI}}", scope.uses_ai ? "有使用" : "未使用");
   writeFileSync(file, content, "utf8");
   return toPosix(path.relative(root, file));
 }
@@ -107,4 +109,19 @@ mkdirSync(path.join(stateDir, "reports"), { recursive: true });
 const gitignore = scope.is_git ? fixGitignore(root) : { status: "not_git", actions: [], warnings: [] };
 const reportPath = createReport(root, scope);
 
-printJson({ ...scope, created_state_dir: created, gitignore, report_path: reportPath });
+// Inventory state: system.json is written by inventory.mjs, never here.
+let system = null;
+try {
+  system = JSON.parse(readFileSync(path.join(stateDir, "system.json"), "utf8"));
+} catch {
+  // missing or unreadable: treated as "no inventory"
+}
+
+printJson({
+  ...scope,
+  created_state_dir: created,
+  gitignore,
+  has_inventory: Boolean(system?.inventory),
+  atmosphere: system?.atmosphere ?? null,
+  report_path: reportPath,
+});

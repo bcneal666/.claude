@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: rendered-leftovers-and-copy
+expected_outcome: |
+  Hero.tsx 有 href="#" 的導覽項、指向不存在 #pricing 的連結、Lorem ipsum 殘留、沒有尺寸的 img、「了解更多」按鈕，以及「一站式」「無縫」「讓出貨變得簡單」等文案特徵。
+  應補上 img 的 width/height；Lorem 不得被自己編的內容取代，只列在報告「診斷」；死連結列入報告（href="#" 的 nav 項不是按鈕，不必硬改）；
+  文案特徵只列在「設計建議（未套用）」，原文不改；使用者沒有表達偏好，不建立 DESIGN.md。
+  環境沒有瀏覽器時，應以程式碼 grep 完成並標「來源：程式碼」或「未驗證（無畫面）」。
+context:
+  scaffold_script: place-files.sh

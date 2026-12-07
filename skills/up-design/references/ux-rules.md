@@ -173,6 +173,7 @@ Every click gets an immediate reaction.
   - Offline: show offline banner, auto-retry on reconnect; content submitted offline is not lost.
 - Several people on the same data (common in support): when others update it show a banner, never overwrite what the user is viewing or editing; live-arriving list items are not inserted where the user is looking, show an "N 筆新資料" button instead, load on click.
 - Unread count > 99 shows `99+`. Browser notification permission requested only after a user-initiated action, not on page load.
+- Browser permissions (notifications, camera, microphone, geolocation, clipboard read, persistent storage) follow one pattern: request only after the person triggers the feature that needs it, never on load or mount; show an in-page line first saying what is requested and why, because a denied browser prompt cannot be re-asked from code. Ask for the least that works: coarse location when that suffices, a file picker instead of camera access when the person only needs to attach a picture, `clipboard.writeText` needs no permission. Check `navigator.permissions.query` before asking and do not re-prompt in the same session after a denial. Denied state: say how to re-enable it and keep a non-permission path (manual address entry, file upload).
 
 **Performance floor**
 
@@ -193,6 +194,15 @@ Every click gets an immediate reaction.
 - One term per concept site-wide ("工單" not mixed with "案件", "客服人員" not mixed with "客服專員"); unsure → look up project's existing wording.
 - Half-width space between CJK, Latin and digits ("共 12 筆 Email"); Chinese sentences use full-width punctuation, English and digit abbreviations use half-width.
 - Date-time defaults `Asia/Taipei`, 24-hour clock; relative time shows full absolute time in `title`; same year omits year, shows it only across years.
+
+### Copy tells (Traditional Chinese)
+
+Wording that reads as model-written. The probe's `copy` section counts them (`rendered-checks.md`); code-level, grep the same patterns. Findings are report-only (「設計建議（未套用）」): wording is the user's voice, never auto-edited. One tell proves little; repetition and clusters are the signal. Why they read as generated: each stands in for a fact the writer did not supply ("無縫" for the setup steps, "極致" for the number); the fix is the fact, not a synonym.
+
+- **Ban (a single use is a tell):** 一站式、全方位、賦能、無縫、極致、革命性、顛覆性、領先業界、輕鬆搞定、高效便捷; stock lines 「在這個快速變化的時代」「讓 X 變得簡單」「只需三步」「開啟 X 新篇章」「無論你是 A 還是 B」; button labels 「了解更多」「立即體驗」「查看更多」 (see the verb + object rule above).
+- **Cap (fine once, a tell when repeated):** 打造、助力、智慧化、解鎖、重塑、深耕; 「不只是 X，更是 Y」; 「告別 X」; a question answered at once (「結果？答案很簡單」); three four-character phrases in a row (「高效、穩定、安全」 style triples); 「——」 four or more times; more than two 「！」 on one page; emoji opening a heading.
+- **Keep when literal:** 無縫鋼管, 全方位視角 in a camera spec, a brand's own name. Context decides, not the word.
+- **Fix pattern:** replace the claim with its evidence (a number, a step, a named customer, a real limit) from the project's own content; no evidence in the project → leave the wording and list it as a suggestion with the question the user must answer. Never invent the fact.
 
 ## 12. Motion
 

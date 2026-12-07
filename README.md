@@ -62,8 +62,19 @@ Personal global Claude Code configuration shared across projects: skills, status
 
 **Pipelines**
 
-- `/up-design [--full] [--m]`: one UI pass — diagnose (screenshots at 375/768/1024/1440, UX rules, static design criteria, layout-shift measurement, motion and performance audits) → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/`; no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
+- `/up-design [--full] [--m]`: one UI pass — diagnose → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/` (reports, perf baseline, `system.json` inventory); no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
 - `/up-seo [url] [@path ...]`: AI-search visibility → technical and on-page audit → programmatic opportunities, with one shared context and you pick fixes after each stage; self-contained, the guidance ships in `skills/up-seo/references/`; details: `skills/up-seo/SKILL.md`
+
+<details>
+<summary><code>/up-design</code> checks</summary>
+
+- Screenshots at 375/768/1024/1440, UX rules, static design criteria, layout-shift measurement, motion and performance audits
+- System inventory and drift check against the project's own tokens; atmosphere dials (density, variance, motion) that never excuse motion removal
+- Rendered-page probe: button and link consistency, contrast, leftover content, dead links, resource budget, Chinese copy tells
+- Conditional AI-feature UX checks, permission-in-context rule, a screen-job and specificity test for suggestions
+- A 保留 list of what must not change, so a fix does not flatten what works
+
+</details>
 
 <details>
 <summary><code>/now-push</code> details</summary>
@@ -174,7 +185,7 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 | Item           | Details                                                                                                          |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Model          | `model` is `opusplan` (Opus in plan mode, Sonnet when executing)                                                 |
-| Effort         | `modelSettings`: Opus `xhigh`, Sonnet `high`; `opusplan` uses Sonnet entry for both phases (plan runs `high`)    |
+| Effort         | `effortLevel` and `modelSettings` for Opus and Sonnet are all `medium`; `autoCompactWindow` is `auto`            |
 | Subagent model | `env` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` as a fallback; custom agents pin their own `model`, which wins    |
 | Output         | `outputStyle` is `Concise`; `language` is `Traditional Chinese (Taiwan)`                                         |
 | Start mode     | `permissions.defaultMode` is `plan`                                                                              |

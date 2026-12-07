@@ -7,7 +7,7 @@ Source report: reports/{{REPORT_FILE}}
 
 ## Measurement method
 
-<!-- e.g. Chrome DevTools Performance, CPU 4x slowdown, page /dashboard -->
+<!-- e.g. Chrome DevTools Performance, CPU 4x slowdown, page /dashboard. Add the build type (dev server or production build): resource bytes are recorded and compared only within the same type. -->
 
 ## Metrics
 
@@ -18,3 +18,8 @@ Source report: reports/{{REPORT_FILE}}
 |                  | Animations triggering layout                         |       |       |
 |                  | Animated properties other than transform / opacity   |       |       |
 |                  | Layout shift score on load (unthrottled lower bound) |       |       |
+|                  | Requests (count)                                     |       |       |
+|                  | Font files / font families                           |       |       |
+|                  | Oversized images (natural > 2.2× shown)              |       |       |
+|                  | Images without width/height or aspect-ratio          |       |       |
+|                  | Transfer KiB: JS / CSS / images (production build only) |    |       |

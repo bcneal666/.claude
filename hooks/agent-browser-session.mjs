@@ -37,7 +37,17 @@ function main() {
 
   if (input.hook_event_name === "SessionStart") {
     const envFile = process.env.CLAUDE_ENV_FILE;
-    if (envFile) appendFileSync(envFile, `export AGENT_BROWSER_SESSION=${name}\n`);
+    if (envFile) {
+      // SessionStart also fires on resume / clear / compact: append once, not per run
+      const line = `export AGENT_BROWSER_SESSION=${name}\n`;
+      let existing = "";
+      try {
+        existing = readFileSync(envFile, "utf8");
+      } catch {
+        /* no env file content yet */
+      }
+      if (!existing.includes(line)) appendFileSync(envFile, line);
+    }
   } else if (input.hook_event_name === "SessionEnd") {
     spawnSync("agent-browser", ["close", "--session", name], {
       stdio: "ignore",

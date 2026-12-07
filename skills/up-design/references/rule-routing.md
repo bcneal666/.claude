@@ -87,6 +87,8 @@ Each rule: the rule in bold, a `Why:` line, a comment with date and source.
 - Why given by the user → use their words; otherwise write the most plausible guess and start it with `*推論*`
 - The comment records date and the user's exact words (or the edit made), so a later conflict shows which rule is newer and what the user actually said
 
+**Atmosphere.** A density / variance / motion value (1–10) or a spacing / radius / type scale the user states goes in a `## Atmosphere` section at the top of DESIGN.md, e.g. `- **density 7, variance 2, motion 3.** Why: internal admin tool, used all day.` Only the user's stated values; an inferred value in `up-design/system.json` is never copied here. See `system-drift.md` §4.
+
 ## 5. Project skill format
 
 Path: `.claude/skills/design-<section>/SKILL.md`, e.g. `.claude/skills/design-motion/SKILL.md`. Skeleton in `assets/project-skill-template.md`.

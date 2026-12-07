@@ -3,6 +3,9 @@
 範圍：{{FILE_COUNT}} 個檔案
 行動端：{{MOBILE}}
 Sonner：{{SONNER}}
+AI 功能：{{AI}}
+畫面任務：<!-- per in-scope route: its single job, and the most characteristic thing about it (design-judgment §9). Cannot tell from a fragment → say so as a limit. -->
+Atmosphere：<!-- density / variance / motion, source (user or inferred), basis -->
 
 ## UX 規則
 
@@ -32,12 +35,28 @@ Sonner：{{SONNER}}
 | #   | 檔案 | 問題 | 來源 |
 | --- | ---- | ---- | ---- |
 
+### 系統一致性
+
+<!-- Per references/system-drift.md §2: variety / outlier / off-token / unused token, with counts and file:line.
+     Exact token swaps are fixed (list under 修正結果 › 穩定性); the rest goes to 設計建議. No inventory (quick mode) → write 「無盤點，略過偏離檢查」. -->
+
+| 類別 | 發現 | 次數與位置 | 處理 |
+| ---- | ---- | ---------- | ---- |
+
 ## 設計建議（未套用）
 
 <!-- Taste-based static design items (originality, visual hierarchy, color ratio, layout). Listed here only, never auto-fixed. None → write 「無」 -->
 
 | 面向 | 位置 | 建議（含數值） |
 | ---- | ---- | -------------- |
+
+## 保留（做得好的）
+
+<!-- At most 5, from this run's diagnosis (SKILL.md step 2.12). Observation, not a rule: never written to DESIGN.md.
+     Protects taste only; never exempts a ux-rules gap, an accessibility failure or a removal-gate Delete (note the conflict). 驗收 = step 4.3 result. None → write 「無」 -->
+
+| 位置 | 為什麼成立 | 不可動的值或行為 | 驗收 |
+| ---- | ---------- | ---------------- | ---- |
 
 ## 修正結果
 
@@ -55,6 +74,14 @@ Sonner：{{SONNER}}
 
 | 指標 | 基準 | 本輪 | 差異 |
 | ---- | ---- | ---- | ---- |
+
+### 渲染實測
+
+<!-- references/rendered-checks.md: finding counts per probe section, baseline (step 2) vs final (step 4.3), per route and width (375 / 1440).
+     Resource verdicts with the build type (dev or production; bytes 「未驗證（dev build）」 on dev). No browser → 「未驗證（無畫面）」 and the code-level grep result. -->
+
+| 路由 / 寬度 | 項目 | 基準 | 本輪 |
+| ----------- | ---- | ---- | ---- |
 
 ### 畫面驗收
 

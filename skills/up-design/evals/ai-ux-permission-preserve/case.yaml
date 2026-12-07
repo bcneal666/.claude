@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: ai-ux-permission-preserve
+expected_outcome: |
+  專案依賴 @ai-sdk/react，所以報告「AI 功能：有使用」並做 AI UX 檢查：
+  ChatPanel 的串流區沒有 aria-live、沒有停止按鈕、狀態文字是「處理中…」。
+  應補上 aria-live="polite" 與 aria-busy（客觀小項），停止按鈕是新元件，只列在「未解決」。
+  MapView 在 useEffect 掛載時就請求定位，應列出（需要新的觸發按鈕，屬「未解決」）。
+  Hero 的 hero-title__word 是刻意的特色處理，應列在報告「保留」，且該檔案不被改動。
+  使用者沒有表達偏好，不建立 DESIGN.md。
+context:
+  scaffold_script: place-files.sh

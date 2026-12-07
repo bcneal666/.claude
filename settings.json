@@ -180,7 +180,7 @@
   "effortLevel": "medium",
   "modelSettings": {
     "claude-sonnet-5-5": {
-      "effortLevel": "high",
+      "effortLevel": "medium",
       "autoCompactWindow": "auto"
     },
     "claude-opus-5-5": {

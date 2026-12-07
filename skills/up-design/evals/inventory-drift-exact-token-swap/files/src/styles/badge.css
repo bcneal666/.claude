@@ -1,0 +1,11 @@
+.badge {
+  background: #2563eb;
+  color: #ffffff;
+  border-radius: 7px;
+  padding: 4px var(--space-2);
+}
+
+.badge--ghost {
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+}

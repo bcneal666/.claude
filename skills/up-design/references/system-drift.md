@@ -1,0 +1,79 @@
+# System inventory, drift and atmosphere
+
+Two project-level inputs the other references lack: what visual system the project **actually uses** (inventory → drift), and how dense, varied and animated it is **meant** to be (atmosphere). Diagnosis only; fixes follow the boundaries below.
+
+## Contents
+
+1. Inventory
+2. Drift check (step 2.3)
+3. What auto-fixes and what does not
+4. Atmosphere
+5. Neither is a rule
+
+## 1. Inventory
+
+State file: `up-design/system.json` (JSON on purpose: `up-rules` compresses `.md` files under `up-design/`, and a machine-compared file must survive that). Script: `scripts/inventory.mjs`.
+
+| When                                  | Command                                            | Effect                                                                                                         |
+| ------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| full mode, or `has_inventory` false   | `node <skill-dir>/scripts/inventory.mjs --write`   | Full-project scan; replaces `inventory`, keeps `atmosphere`                                                    |
+| quick mode with `has_inventory` true  | `node <skill-dir>/scripts/inventory.mjs --compare` | Scans in-scope files; prints values the stored inventory has not seen, and exact token matches; writes nothing |
+| quick mode with `has_inventory` false | none                                               | Skip drift, note 「無盤點，略過偏離檢查」 in the report                                                        |
+
+An inventory needs the whole project, so quick mode never rebuilds it: a partial scan would overwrite the full picture with a fragment. Build it regardless of whether the project already has tokens; token projects drift too (a hard-coded value beside a token that holds the same value).
+
+What it records: token definitions (CSS custom properties, incl. Tailwind v4 `@theme`; `tailwind.config.*` files are listed but their JS values are not parsed), then literal values per category: color, fontSize, fontFamily, fontWeight, spacing, radius, shadow, zIndex, duration, easing. Each value has a count and up to 3 `file:line`. Values using `var(...)` are token uses, not literals, and are not counted. Tailwind utility classes (`rounded-lg`, `p-4`) are already a scale and are not scanned; arbitrary values in `className` (`rounded-[7px]`) are not scanned either, so grep for them (`-\[\d`) in the same step.
+
+The scan is regex-based and can be wrong in either direction (a `#abc` in a string, a value in a template literal). Treat counts as evidence to read, not verdicts; open the `file:line` before reporting a gap.
+
+## 2. Drift check (step 2.3)
+
+Compare in-scope usage against the project's own system, not against a generic standard. Report per category, one row per finding, with count and `file:line`:
+
+- **Variety**: too many distinct values for one job. Rough flags, not laws: more than 3 radii, more than 3 distinct shadows, more than 6 font sizes, z-index values with no scale (1, 2, 5, 9, 10, 99, 999, 9999), more than 3 distinct durations or 2 easings. A scale the project clearly chose (documented tokens, a DESIGN.md section) is not variety.
+- **Outlier**: one value far from its neighbors (`7px` among 4, 8, 12, 16; `13px` among 12, 14, 16). The outlier's nearest scale step is the suggestion.
+- **Off-token**: a literal equal to, or nearly equal to, a defined token. Equal is an auto-fix (section 3); nearly equal is a suggestion.
+- **Unused token**: defined, zero uses. List only; do not delete.
+
+Overlaps are listed once. `criteria.md` already owns hard-coded colors (Color) and the 4/8px scale (Whitespace): those findings stay under their criteria; this check adds only the evidence (counts, locations) and the categories criteria.md does not cover: radius, shadow, type-scale variety, z-index, duration and easing variety.
+
+## 3. What auto-fixes and what does not
+
+**Auto-fix, in-scope files only: exact-value token swap.** The literal, after normalization (lowercase hex, collapsed spaces), is byte-equal to a token's value, so replacing it with `var(--token)` changes no pixel. The script's `exact_token_matches` lists them. Ambiguity (two tokens with the same value, e.g. `--primary` and `--link`) → pick the one whose name matches the property's role; no clear role → suggestion, not a swap.
+
+**Report only (設計建議（未套用）): everything else.** Snapping `13px` to `12px`, merging `#2564eb` into `#2563eb`, collapsing five radii to three, introducing a z-index scale. These change pixels or layout and are the user's call. Each row needs the concrete value, the target and the places.
+
+Never add a token to make a swap possible; a new token is a new design decision.
+
+## 4. Atmosphere
+
+Three dials, 1–10, stored under `atmosphere` in `up-design/system.json`:
+
+| Dial     | Low (1–3)                      | Mid (4–7)               | High (8–10)                     |
+| -------- | ------------------------------ | ----------------------- | ------------------------------- |
+| density  | airy, generous whitespace      | balanced app            | dense, cockpit-like, data-first |
+| variance | symmetric, predictable layouts | some deliberate offsets | asymmetric, experimental        |
+| motion   | static, state changes only     | fluid but quiet         | choreographed, cinematic        |
+
+**Source, in order. The dials never come from reading the project's current animation or spacing:** a project full of excess animation would score high on motion and then excuse exactly what step 2.9 removes.
+
+1. **User-stated**: a value the user wrote in `DESIGN.md › Atmosphere` or attached to this trigger. Use as is. `source: "user"`.
+2. **Product-type default**: judge the product type from the app itself (routes, copy, package name), not from its styling:
+
+   | Product                 | density | variance | motion |
+   | ----------------------- | ------- | -------- | ------ |
+   | Admin, dashboard        | 7       | 2        | 3      |
+   | Tool or utility app     | 6       | 2        | 3      |
+   | Content, blog, docs     | 4       | 3        | 3      |
+   | Marketing, landing page | 3       | 5        | 5      |
+   | Consumer app, unclear   | 5       | 3        | 4      |
+
+   Store with `node <skill-dir>/scripts/inventory.mjs --atmosphere density=7,variance=2,motion=3 --source inferred --basis "<product type and why>"`. The script caps an inferred motion at 4.
+
+An inferred value may only make the run **more conservative**: it can raise the bar for adding motion or bold layout, never lower the bar for removal and never justify keeping something §B would delete. If `atmosphere` already exists with `source: "user"`, keep it; an existing inferred one is recomputed each full run.
+
+Use: `design-judgment.md` §1 and §9, `criteria.md` Whitespace and Visual hierarchy, `motion-audit.md` §B and §D. Record the three values and the source in the report header.
+
+## 5. Neither is a rule
+
+`system.json` is observation. The inventory and an inferred atmosphere describe the project as it is; they are not the user's preference, so they never go to `DESIGN.md` or lint (SKILL.md step 5.2, Boundaries). The one path in: the user states an atmosphere value (or a scale) → `rule-routing.md` writes it to `DESIGN.md › Atmosphere` with the usual Why and comment.

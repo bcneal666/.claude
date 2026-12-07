@@ -13,6 +13,8 @@ Decide in order; stop at the first "no".
 
 Match motion to the product (work tool: crisp and fast; playful consumer app: softer) and keep one mood app-wide; mixed styles read as unfinished.
 
+**Atmosphere motion dial** (`system-drift.md` §4; user-stated or product-type default, never read from the current animation): at ≤3, adding motion needs a clearer purpose: keep to feedback and state changes, no entrances, no delight outside the rare tier. It only raises the bar for adding; it never lowers the bar for removal.
+
 ## 2. Easing and duration
 
 Concrete curves and durations: `motion-audit.md` §C (diagnosis), `motion-build.md` A5 (implementation), `motion-review.md` 3.2–3.3 (verification). Principles:
@@ -73,6 +75,10 @@ See `motion-audit.md` §A and `motion-review.md` 3.7.
 
 ## 9. Static design: intent over template
 
+**Screen job.** For each in-scope route write one sentence: the screen's single job, and the most characteristic thing about it, from its code, screenshots and copy (the report's 「畫面任務」). Originality and hierarchy are judged against it. A fragment or wireframe that cannot show it → record that as a limit, not a gap; a screen whose job cannot be stated in one sentence is itself a hierarchy finding.
+
+**Specificity test** for every report-only item before it goes in the report: would the same sentence fit an unrelated product? Then it is a default, not a diagnosis. Rewrite it around this product's own element, content and value, or drop it. "Make the hero more distinctive" fails; "the hero shows a stock dashboard screenshot while the product's real differentiator, the live queue view at `QueueBoard.tsx`, sits below the fold" passes.
+
 Measurable checks live in `criteria.md`; this section judges intent. A trait the project's DESIGN.md or tokens deliberately choose is not a gap.
 
 Fix-eligible:
@@ -80,6 +86,8 @@ Fix-eligible:
 - Inconsistent section spacing often comes from conflicting selector specificity (a section class and an element class both setting padding/margin). Fix the source; another override compounds it.
 - Serif body text gets slightly more line-height than sans, within criteria.md ranges.
 - Results reuse the action's verb (button "Publish" → toast "Published") so the vocabulary teaches the flow (ux-rules §11). Empty states point to the next action; errors say what happened and how to fix it, without apology (ux-rules §4, §6).
+
+At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestions below (they would contradict the intended calm); template-tell and decoration items still apply. At density ≥8, prefer dividers or whitespace over cards and tabular or mono digits; at density ≤3, generous section padding is expected.
 
 **[report-only]**, each with a concrete alternative (element, value, location), never "make it more distinctive":
 

@@ -1,12 +1,14 @@
 <!--
 DESIGN.md skeleton. When creating, keep only sections that have rules; never leave empty headings.
-Section order is fixed: Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy
+Section order is fixed: Atmosphere · Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy
 Per rule: bold rule / one Why line / comment with date and source.
 -->
 
 # Design Rules
 
 Rules for building and changing UI in this project. Each rule records why it exists; extend the reasoning to new cases, don't just pattern-match the wording.
+
+## Atmosphere
 
 ## Surfaces
 

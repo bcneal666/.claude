@@ -5,7 +5,7 @@
 // Usage:
 //   node scope.mjs [--full|full] [--m|m]
 //
-// Prints JSON to stdout: project_root, is_git, head, mode, reason, mobile, uses_sonner, last_run, file_count, files.
+// Prints JSON to stdout: project_root, is_git, head, mode, reason, mobile, uses_sonner, uses_ai, last_run, file_count, files.
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -28,7 +28,7 @@ const EXCLUDED_DIRS = new Set([
   STATE_DIR, "vendor", "out",
 ]);
 
-function isUiFile(rel) {
+export function isUiFile(rel) {
   const parts = rel.split("/");
   if (parts.slice(0, -1).some((p) => EXCLUDED_DIRS.has(p))) return false;
   const name = parts[parts.length - 1];
@@ -36,7 +36,7 @@ function isUiFile(rel) {
   return UI_EXTENSIONS.has(path.extname(name).toLowerCase());
 }
 
-function walkFiles(root) {
+export function walkFiles(root) {
   const found = [];
   const stack = [root];
   while (stack.length) {
@@ -121,6 +121,31 @@ function detectSonner(root, files) {
   });
 }
 
+const AI_PACKAGE = /^(?:ai|openai|@ai-sdk\/.+|@anthropic-ai\/sdk|@google\/generative-ai|@google\/genai|@langchain\/.+|langchain|@assistant-ui\/.+|@copilotkit\/.+)$/;
+const AI_IMPORT = /(?:from\s+|require\(\s*|import\(\s*)["'](?:ai|openai|@ai-sdk\/[^"']+|@anthropic-ai\/sdk|@google\/generative-ai|@google\/genai|@langchain\/[^"']+|langchain|@assistant-ui\/[^"']+|@copilotkit\/[^"']+)["']/;
+
+/** True if package.json depends on an AI SDK, or any in-scope file imports one. */
+function detectAi(root, files) {
+  const pkg = path.join(root, "package.json");
+  if (existsSync(pkg)) {
+    try {
+      const json = JSON.parse(readFileSync(pkg, "utf8"));
+      for (const key of ["dependencies", "devDependencies", "peerDependencies"]) {
+        if (json[key] && Object.keys(json[key]).some((name) => AI_PACKAGE.test(name))) return true;
+      }
+    } catch {
+      // unreadable package.json: fall through to scanning files
+    }
+  }
+  return files.some((f) => {
+    try {
+      return AI_IMPORT.test(readFileSync(path.join(root, f), "utf8"));
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function computeScope({ full = false, mobile = false } = {}) {
   const { root, isGit } = projectRoot();
   const lastRun = readLastRun(root);
@@ -135,6 +160,7 @@ export function computeScope({ full = false, mobile = false } = {}) {
     reason,
     mobile,
     uses_sonner: detectSonner(root, files),
+    uses_ai: detectAi(root, files),
     last_run: lastRun,
     file_count: files.length,
     files,

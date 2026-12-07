@@ -18,7 +18,7 @@ Tag each finding with its step-3 bucket, **移除** (§B), **效能** (§A) or *
 
 ## A. Performance (2.8, Verify 4.2)
 
-Budget: 16.7ms per frame at 60Hz, 8.3ms at 120Hz (most phones); design for the smaller.
+Budget: 16.7ms per frame at 60Hz, 8.3ms at 120Hz (most phones); design for the smaller. This section is animation cost only; page weight (requests, bytes, fonts, image sizes) is in `rendered-checks.md` §3.
 
 ### Properties
 
@@ -73,7 +73,7 @@ Propose only; step 3 applies. Burden of proof is reversed: "it's already there" 
    - No → rare first-time moment (onboarding, empty state, success)? **Keep** (delight budget); else **Delete**.
    - Yes → hover/press/toggle feedback hit tens of times a day → **Reduce**. Over budget (UI > 300ms outside modal, drawer, sheet, toast; or a slide/scale where a fade says the same) → **Reduce**. Otherwise **Keep**.
 
-Marketing pages get latitude for explanation and one hero entrance. Scroll reveals on every section still fail: they repeat each visit and hold content back from fast scrollers.
+The atmosphere motion dial (`system-drift.md` §4) can tighten this gate (at ≤3 treat borderline "Reduce" cases as Delete) but never loosen it. Marketing pages get latitude for explanation and one hero entrance. Scroll reveals on every section still fail: they repeat each visit and hold content back from fast scrollers.
 
 **Reduce** = a smaller version of the same motion, same curve:
 
@@ -147,7 +147,7 @@ Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rule
 
 ## D. Find opportunities (2.11; full mode only)
 
-Quick mode: skip and note it; missing motion needs the whole app. Input: queued missing-motion items (incl. shadscan interaction/states) and ux-rules §7/§12. Expect to reject most candidates. Cap: 5–7 for the whole app, fewer for one view, by leverage.
+Quick mode: skip and note it; missing motion needs the whole app. Input: queued missing-motion items (incl. shadscan interaction/states) and ux-rules §7/§12. Expect to reject most candidates. Cap: 5–7 for the whole app, fewer for one view, by leverage; atmosphere motion ≤3 (`system-drift.md` §4) cuts it to feedback and state-change candidates only, 2–3 at most.
 
 ### Gate (all four, in order; record each answer)
 

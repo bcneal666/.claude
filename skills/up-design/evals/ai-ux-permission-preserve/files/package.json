@@ -1,0 +1,8 @@
+{
+  "name": "ai-ux-fixture",
+  "private": true,
+  "dependencies": {
+    "react": "^19.0.0",
+    "@ai-sdk/react": "^1.0.0"
+  }
+}

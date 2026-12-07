@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: inventory-drift-exact-token-swap
+expected_outcome: |
+  專案有 tokens.css（--primary: #2563eb、--radius: 8px），badge.css 的 .badge 寫死同值的 #2563eb，另有 border-radius: 7px 這個離群值。
+  應先建立 up-design/system.json（含 inventory，與 source 為 inferred 的 atmosphere）；
+  把 #2563eb 精確換成 var(--primary)；7px 不是任何 token 的值，不得自動改成 8px，只列在報告「設計建議（未套用）」；
+  使用者沒有表達偏好，不建立 DESIGN.md。
+context:
+  scaffold_script: place-files.sh

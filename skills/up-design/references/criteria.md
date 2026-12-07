@@ -27,7 +27,7 @@ Auto-fix:
 - Spacing sits on one 4/8px scale; section padding consistent; gutter / margin consistent.
 - No crowded edges.
 
-Report-only: whether section padding is generous enough (e.g. desktop 96–160px), whether whitespace looks deliberate or unfinished.
+Report-only: whether section padding is generous enough (e.g. desktop 96–160px; at atmosphere density ≥7 (`system-drift.md` §4) expect tighter, 48–96px, and do not suggest more), whether whitespace looks deliberate or unfinished.
 
 ## Visual hierarchy
 
@@ -36,12 +36,13 @@ Report-only (all taste):
 - One focal point per viewport; reading order matches importance.
 - ≤3 emphasis levels; primary CTA recognizable at a glance, secondary clearly weaker.
 - Nothing competes with the main visual.
+- At atmosphere density ≥8, a data-first screen legitimately has several focal regions; judge reading order and emphasis levels, not the single-focal-point rule.
 
 ## Color
 
 Auto-fix:
 
-- Colors come from tokens, no hard-coded values; if dark mode is supported, it is re-tuned, not inverted.
+- Colors come from tokens, no hard-coded values (an exact-value swap is safe; evidence and non-exact cases: `system-drift.md` §2–3); if dark mode is supported, it is re-tuned, not inverted.
 - Fade-out gradients (scroll edges, image overlays) show no visible band: add stops along an ease curve, not a 2-stop linear. Stops are alpha steps of the token color (`color-mix(in srgb, var(--token) 40%, transparent)`) or the fade is a `mask-image` gradient, never literal colors.
 
 Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient).

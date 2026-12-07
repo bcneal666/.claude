@@ -1,0 +1,16 @@
+.hero-title {
+  font-family: "Noto Serif TC", serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+/* Deliberate: the first character is set apart as the product's signature. */
+.hero-title__word {
+  display: inline-block;
+  padding: 0 0.15em;
+  margin-right: 0.1em;
+  background: var(--accent, #c2410c);
+  color: #fff;
+  border-radius: 0.2em;
+}
