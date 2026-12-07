@@ -113,6 +113,7 @@ Content that moves when the user did not move it. Fix the cause: make the final 
 | `fill` image collapses                                                             | Parent has no size                                                   | Explicit size or `aspect-ratio` on the parent                                                                                                                                                         |
 | Embed or carousel grows in steps                                                   | Late script injects content; slides differ in height                 | Wrapper `min-height` at the typical rendered height; carousel at the tallest slide or `aspect-ratio`                                                                                                  |
 | User or CMS images jump                                                            | Dimensions unknown at render                                         | Store width and height at upload: schema change → 「未解決」                                                                                                                                          |
+| Mis-tap: a result arrives late and is inserted, or a button changes under the finger | Result inserted after the click, at a size unknown until it lands | Show the pending state at its final size at once (same-size skeleton or reserved box), then fill it |
 | Block appears between existing ones                                                | Conditional section ("3 pending invites", upsell)                    | Reserve its space, move it where it pushes nothing (end of page, overlay), or render it on the server                                                                                                 |
 | Filter, sort or page collapses the list                                            | Data cleared while refetching                                        | Keep previous data with a quiet pending indicator (TanStack Query `placeholderData: keepPreviousData`, SWR `keepPreviousData`)                                                                        |
 | Content pops in from nothing                                                       | `Suspense fallback={null}`; lazy chunk, no fallback                  | Fallback at the content's size; do not lazy-load above the fold                                                                                                                                       |
@@ -142,8 +143,8 @@ Hidden bold copy for tabs and nav links: `.tab::after { content: attr(data-text)
 **Measure** (runtime, before the 375 and 1440 baseline screenshots, and again at step 4.3):
 
 1. Per in-scope route and width: open it, wait 3s, run the snippet below via the browser tool's JS-evaluate command (entries are buffered).
-2. `score` is the sum of shifts not caused by input; `moved` names each element with its y before→after. Record per route and width in the report's 「畫面驗收」; after step 4.3, with no regression, update the layout shift row in `up-design/perf-baseline.md`.
-3. No network throttling: every number is an unthrottled lower bound, so a 0 is not a pass on a slow connection; keep the code findings.
+2. `score` is the largest burst of shifts not caused by input (gaps under 1s, at most 5s long: how Chrome computes it); `total` is the plain sum, which overstates long pages. `moved` names each element by a path of up to 3 ancestors, with `interactive` (a tappable element moved = Mis-tap) and its box `x,y,width,height` before→after, so sideways shifts (a scrollbar appearing, a button changing width) show up too. Record per route and width in the report's 「畫面驗收」; after step 4.3, with no regression, update the layout shift row in `up-design/perf-baseline.md`.
+3. Throttling: if the browser tool can send DevTools-protocol commands, disable the cache and set `Network.emulateNetworkConditions` (about 400 kbps down, 400 ms latency) plus `Emulation.setCPUThrottlingRate` 4 on mobile before loading, and record that in the report. Otherwise every number is an unthrottled lower bound, so a 0 is not a pass on a slow connection; keep the code findings.
 4. The API misses `transform` movement, cross-origin iframes, an element that grows without moving anything, anything off-screen, and text changing width in place. Those come from the screenshots and code.
 5. Regression at 4.3: a higher score, or a new moved element. No browser → 「未驗證（無畫面）」.
 
@@ -152,25 +153,48 @@ new Promise((r) => {
   const got = [];
   const o = new PerformanceObserver((l) => got.push(...l.getEntries()));
   o.observe({ type: "layout-shift", buffered: true });
+  const name = (n) => {
+    const p = [];
+    for (let e = n; e && e.nodeType === 1 && p.length < 3; e = e.parentElement) {
+      const c = typeof e.className === "string" ? e.className.split(/\s+/).filter(Boolean).slice(0, 3) : [];
+      p.unshift(
+        e.nodeName.toLowerCase() +
+          (e.id ? "#" + e.id : "") +
+          (c.length ? "." + c.join(".") : "") +
+          (e.dataset && e.dataset.testid ? "[" + e.dataset.testid + "]" : ""),
+      );
+    }
+    return p.join(" > ");
+  };
+  const R = (x) => [x.x, x.y, x.width, x.height].map(Math.round).join(",");
   setTimeout(() => {
     o.disconnect();
     const live = got.filter((e) => !e.hadRecentInput);
+    let best = 0, cur = 0, first = 0, last = 0;
+    for (const e of live) {
+      if (cur && (e.startTime - last > 1000 || e.startTime - first > 5000)) cur = 0;
+      if (!cur) first = e.startTime;
+      cur += e.value;
+      last = e.startTime;
+      best = Math.max(best, cur);
+    }
     r(
       JSON.stringify({
-        score: +live.reduce((a, e) => a + e.value, 0).toFixed(4),
+        score: +best.toFixed(4),
+        total: +live.reduce((a, e) => a + e.value, 0).toFixed(4),
         shifts: live.map((e) => ({
           t: Math.round(e.startTime),
           v: +e.value.toFixed(4),
           moved: (e.sources || []).map((s) =>
             s.node
-              ? s.node.nodeName.toLowerCase() +
-                (s.node.className
-                  ? "." + String(s.node.className).split(" ")[0]
-                  : "") +
-                " y " +
-                s.previousRect.y +
-                "→" +
-                s.currentRect.y
+              ? {
+                  el: name(s.node),
+                  interactive: !!(s.node.nodeType === 1 ? s.node : s.node.parentElement)?.closest(
+                    "a,button,input,select,textarea,[role=button],[role=tab],[role=link]",
+                  ),
+                  from: R(s.previousRect),
+                  to: R(s.currentRect),
+                }
               : "removed",
           ),
         })),

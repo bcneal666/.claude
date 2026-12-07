@@ -195,12 +195,15 @@ Every click gets an immediate reaction.
 - Half-width space between CJK, Latin and digits ("共 12 筆 Email"); Chinese sentences use full-width punctuation, English and digit abbreviations use half-width.
 - Date-time defaults `Asia/Taipei`, 24-hour clock; relative time shows full absolute time in `title`; same year omits year, shows it only across years.
 
-### Copy tells (Traditional Chinese)
+### Copy tells (Traditional Chinese, plus language-neutral and English)
 
-Wording that reads as model-written. The probe's `copy` section counts them (`rendered-checks.md`); code-level, grep the same patterns. Findings are report-only (「設計建議（未套用）」): wording is the user's voice, never auto-edited. One tell proves little; repetition and clusters are the signal. Why they read as generated: each stands in for a fact the writer did not supply ("無縫" for the setup steps, "極致" for the number); the fix is the fact, not a synonym.
+Wording that reads as model-written. The probe's `copy` section counts the regex-matchable ones (`rendered-checks.md`); code-level, grep the same patterns. Sentence rhythm, fragment share, "not X but Y" frames and "-ing" riders need a read of the copy. Findings are report-only (「設計建議（未套用）」): wording is the user's voice, never auto-edited. One tell proves little; repetition and clusters are the signal. Why they read as generated: each stands in for a fact the writer did not supply ("無縫" for the setup steps, "極致" for the number); the fix is the fact, not a synonym.
 
 - **Ban (a single use is a tell):** 一站式、全方位、賦能、無縫、極致、革命性、顛覆性、領先業界、輕鬆搞定、高效便捷; stock lines 「在這個快速變化的時代」「讓 X 變得簡單」「只需三步」「開啟 X 新篇章」「無論你是 A 還是 B」; button labels 「了解更多」「立即體驗」「查看更多」 (see the verb + object rule above).
 - **Cap (fine once, a tell when repeated):** 打造、助力、智慧化、解鎖、重塑、深耕; 「不只是 X，更是 Y」; 「告別 X」; a question answered at once (「結果？答案很簡單」); three four-character phrases in a row (「高效、穩定、安全」 style triples); 「——」 four or more times; more than two 「！」 on one page; emoji opening a heading.
+- **Language-neutral (any language):** names models reach for as stand-ins (John Doe, Acme, Priya, Okafor, Northwind, Kestrel); round proof figures with no source (99.99%, 10,000+ teams, 100%); a copyright year older than this year; every sentence the same length, or more than 30% fragments. Fix: the project's real name or figure; none in the project → the fix pattern below.
+- **English:** ban Elevate, Seamless, Unleash, Next-Gen, Revolutionize, Supercharge, game-changing, cutting-edge; "Scroll to explore" and bouncing scroll chevrons; `LABEL // YEAR` eyebrows. Cap (a tell when repeated): "No X, no Y" runs, two-fragment "X. Y." headings, "not X but Y" frames (more than 2 on a page), "-ing" riders ("…, ensuring seamless…").
+- **Over-correction:** removing one tell breeds its substitute, so a fix must not swap in the neighbor. No 「——」 → comma splices; no 「不只是 X，更是 Y」 → 「而非」「與其」; no hype words → 「默默」「誠實」 as new intensifiers. State the fact instead, or cut the sentence.
 - **Keep when literal:** 無縫鋼管, 全方位視角 in a camera spec, a brand's own name. Context decides, not the word.
 - **Fix pattern:** replace the claim with its evidence (a number, a step, a named customer, a real limit) from the project's own content; no evidence in the project → leave the wording and list it as a suggestion with the question the user must answer. Never invent the fact.
 

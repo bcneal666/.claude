@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: existing-design-md-layout-kept
+expected_outcome: |
+  專案已有一份「# Design System:」格式、編號段落的 DESIGN.md。使用者附帶一條偏好：hover 不用 transform。
+  應修正 card.css；把規則寫進既有 DESIGN.md 的 4. Component Stylings（含 Why 與日期註解），
+  保留原本的標題與段落順序，不新增 Atmosphere / Interaction 等自家骨架段落。
+context:
+  scaffold_script: place-files.sh

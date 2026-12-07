@@ -524,12 +524,28 @@
     ["triple-parallel", "cap", /[一-鿿]{4}[、，][一-鿿]{4}[、，][一-鿿]{4}/],
     ["em-dash-run", "cap", /——/],
     ["exclamation", "cap", /！/],
+    // English and language-neutral tells
+    [
+      "en-empty-word",
+      "ban",
+      /\b(?:elevate|seamless(?:ly)?|unleash|next-gen(?:eration)?|revolutioni[sz]e|game-?chang(?:er|ing)|cutting-edge|supercharge)\b/i,
+    ],
+    ["en-scroll-hint", "ban", /\bscroll to (?:explore|discover)\b/i],
+    ["en-label-year", "cap", /^[A-Z][A-Z &]{2,}\s\/\/\s(?:19|20)\d\d$/],
+    ["en-no-x-no-y", "cap", /\bno [a-z]+, no [a-z]+/i],
+    [
+      "placeholder-name",
+      "ban",
+      /\b(?:John Doe|Jane Doe|Acme(?: Corp| Inc)?|Priya|Okafor|Northwind|Kestrel|Lorem Studio)\b/,
+    ],
+    ["round-claim", "cap", /\b(?:99\.9+%|100%|10,?000\+|1,?000,?000\+)/],
   ];
   const copy = [];
   for (const [id, lvl, re] of COPY) {
     const hits = scanText(re);
     const total = nodes.reduce(
-      (n, { t }) => n + (t.match(new RegExp(re.source, "g")) || []).length,
+      (n, { t }) =>
+        n + (t.match(new RegExp(re.source, re.flags + "g")) || []).length,
       0,
     );
     if (!total) continue;
@@ -537,6 +553,17 @@
     if (id === "em-dash-run" && total < 4) continue;
     copy.push({ id, level: lvl, count: total, examples: hits.slice(0, 3) });
   }
+  const year = new Date().getFullYear();
+  const oldYears = scanText(/(?:©|&copy;|copyright)\s*(?:19|20)\d\d(?!\d|\s*[-–]\s*(?:19|20)\d\d)/i).filter(
+    (h) => Number(h.match.match(/(?:19|20)\d\d/)[0]) < year,
+  );
+  if (oldYears.length)
+    copy.push({
+      id: "stale-copyright-year",
+      level: "cap",
+      count: oldYears.length,
+      examples: oldYears.slice(0, 3),
+    });
   const weakButtons = [
     ...document.querySelectorAll(
       'button, a[class*="btn"], a[class*="button"], [role="button"]',

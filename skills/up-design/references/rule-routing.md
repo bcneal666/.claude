@@ -70,7 +70,7 @@ The same correction on two or more different components is evidence for the clas
     └── 預設 → 寫入 repo 根目錄的 DESIGN.md 對應段落
 ```
 
-DESIGN.md sections are fixed: **Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy**. DESIGN.md or the section missing → create it; skeleton in `assets/design-md-template.md`.
+DESIGN.md sections are fixed, in this order: **Atmosphere · Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy**. DESIGN.md or the section missing → create it; skeleton in `assets/design-md-template.md`. **Existing DESIGN.md in another layout** (it starts `# Design System:` or has numbered sections such as 「Visual Theme & Atmosphere」「Color Palette & Roles」「Typography Rules」「Component Stylings」「Layout Principles」): keep its structure. Add each rule under the nearest matching section (Motion and Interaction rules go under Component Stylings, copy rules under Visual Theme & Atmosphere unless it has a copy section), in the same bold-rule / `Why:` / dated-comment format; never add our skeleton beside it and never reorder it.
 
 ## 4. DESIGN.md format
 
@@ -87,7 +87,7 @@ Each rule: the rule in bold, a `Why:` line, a comment with date and source.
 - Why given by the user → use their words; otherwise write the most plausible guess and start it with `*推論*`
 - The comment records date and the user's exact words (or the edit made), so a later conflict shows which rule is newer and what the user actually said
 
-**Atmosphere.** A density / variance / motion value (1–10) or a spacing / radius / type scale the user states goes in a `## Atmosphere` section at the top of DESIGN.md, e.g. `- **density 7, variance 2, motion 3.** Why: internal admin tool, used all day.` Only the user's stated values; an inferred value in `up-design/system.json` is never copied here. See `system-drift.md` §4.
+**Atmosphere.** A density / variance / motion value (1–10) or a spacing / radius / type scale the user states goes in a `## Atmosphere` section at the top of DESIGN.md (a DESIGN.md in another layout: under its Visual Theme & Atmosphere section), e.g. `- **density 7, variance 2, motion 3.** Why: internal admin tool, used all day.` Only the user's stated values; an inferred value in `up-design/system.json` is never copied here. See `system-drift.md` §4.
 
 ## 5. Project skill format
 
