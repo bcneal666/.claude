@@ -225,3 +225,4 @@ Wording that reads as model-written. The probe's `copy` section counts them (`re
 - Table headers use `th scope`, sortable columns add `aria-sort`; `<html lang>` per locale.
 - Skip link 「跳到主要內容」 is the first Tab stop; every page has an `h1` and headings do not skip levels; no `tabindex` above 0; images have `alt` (decorative `alt=""`).
 - Toggles expose state: menu/disclosure buttons `aria-expanded`, toggle buttons `aria-pressed`. Composite widgets (tabs, menu, listbox) come from the project's primitives; do not hand-roll their keyboard handling.
+- System preferences beyond motion: `:root` declares `color-scheme: light dark` (or the scheme the app supports) so native controls, scrollbars and form fields follow dark mode; under `forced-colors: active` borders, focus rings and state stay visible (no information carried only by `background`/`box-shadow`; use `outline`/`border` or `CanvasText`/`Highlight` system colors), and decorative backgrounds may drop.
