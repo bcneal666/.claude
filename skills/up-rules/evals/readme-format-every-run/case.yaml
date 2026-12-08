@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: readme-format-every-run
+expected_outcome: |
+  README 的清單、目錄樹、Scripts 與實際檔案皆已同步，但格式違規：目錄樹是 mdxcn 風格框圖、表格 `|` 未對齊、有 bare URL。
+  /up-rules 每次都應檢查 README 格式：把框圖轉回 text 樹、對齊表格、把 URL 包成 `<url>`，
+  不改事實內容，並在報告的 Format check 段逐條列出違規→修正。
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator, up-rules]
+max_turns: 60
+timeout_seconds: 1200
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

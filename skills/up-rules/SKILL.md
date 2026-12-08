@@ -1,6 +1,6 @@
 ---
 name: up-rules
-description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / REVIEW.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts); with `--audit` first audit stale instructions and the hooks/subagents harness; `--lng` sets the language of all file content (default English)
+description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / REVIEW.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts, format); with `--audit` first audit stale instructions and the hooks/subagents harness; `--lng` sets the language of all file content (default English)
 argument-hint: "[--audit] [--lng <zh|ja|...>]"
 disable-model-invocation: true
 ---
@@ -106,11 +106,12 @@ Then run the readback and language checks in `references/compression.md` § Chec
 
 ### 8. README.md sync
 
-Read `references/readme.md` and follow it. Check project-root `./README.md` every run; these three always run:
+Read `references/readme.md` and follow it. Check project-root `./README.md` every run; these four always run:
 
 - Inventory sync (rules, skills, commands, subagents, hooks, MCP, plugins): added / removed / updated items listed
 - Structure sync: README has a directory tree matching tracked top-level entries
 - Scripts sync: README has a Scripts table matching the sources in `references/readme.md` § Scripts sync
+- Format check: README matches every rule in `references/readme.md` § Style guide (checked before and after edits); violations fixed and listed
 
 ### 9. Write and report
 
@@ -130,6 +131,7 @@ Write files directly with Edit/Write, **no** automatic git commit; leave to `/no
 - Inventory sync (step 8): per category added / removed / updated (`舊→新`) items, or 「清單已同步」; plugins also list installed versions (report only)
 - Structure sync (step 8): tree entries added/removed, or 「結構已同步」
 - Scripts sync (step 8): per source added / removed / updated, or 「無 script 來源」 / 「Scripts 已同步」
+- Format check (step 8): each violation `規則 → 修正`, or 「格式符合」
 - Language outcome: language actually used (incl. notice when unrecognized `--lng` fell back to English), whether each file translated (source→target language), incl. language-only targets (agents, hooks comments, command descriptions) per file
 
 ## Self-compression reminder
