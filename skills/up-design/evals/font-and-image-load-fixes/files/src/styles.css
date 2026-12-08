@@ -1,0 +1,26 @@
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-display: block;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.tab {
+  padding: 8px 12px;
+  font-weight: 400;
+  transition: font-weight 150ms ease;
+}
+
+.tab:hover {
+  font-weight: 700;
+}
+
+.hero {
+  display: block;
+  margin: 0 auto;
+}

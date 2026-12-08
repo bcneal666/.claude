@@ -10,7 +10,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 
 - **Route inventory**: public routes from the file tree plus dynamic params (`generateStaticParams`, `getStaticPaths`, CMS queries); the denominator for sitemap, title and orphan checks.
 - **Site URL source**: `metadataBase`, Astro `site`, Nuxt `site.url`, env vars, per environment. Stack files: §11.
-- **JS-shell guard**: a page is an unrendered shell only when all hold: an element with id `root`, `app`, `__next` or `__nuxt`; an executable script; under 20 words; no headings, links or images. (SSR Next also has `#__next`, so all four are needed.) Report one rendering finding (Stage 1 §2) and skip the title, H1, thin and duplicate findings it causes.
+- **JS-shell guard**: a page is an unrendered shell only when all hold: an element with id `root`, `app`, `__next` or `__nuxt` (or an `<app-root>` tag, Angular); an executable script; under 20 words; no headings, links or images. (SSR Next also has `#__next`, so all four are needed.) Report one rendering finding (Stage 1 §2) and skip the title, H1, thin and duplicate findings it causes.
 - **Evidence**: rendered HTML beats source, since layouts merge metadata: the live URL, a running dev server, or existing build output; don't start a build. Mark findings **verified** (rendered or live) or **inferred** (source).
 
 ## 1. Crawlability
@@ -21,6 +21,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 - `Disallow` on indexable routes (high) or render assets like `/_next/`, `*.js`, `*.css` (medium) → remove the rule. Image paths (`/_next/image`, `/images/`) drop out of image search (medium); `Crawl-delay` above 10 s for `*`, Googlebot or Bingbot (low).
 - Disallow used to deindex: a blocked URL can still be indexed, and its `noindex` is never seen → allow it, use `noindex`. (medium)
 - `Sitemap:` missing, relative or on another host → `Sitemap: https://<canonical-host>/sitemap.xml`. (medium)
+- File over 500 KiB (generated e-commerce disallow lists): Google ignores everything after that → collapse patterns, drop dead rules. (low)
 - Live 5xx: Google stops crawling the site for 12 hours, then uses its cached copy → make it answer 200. (high)
 
 **noindex / X-Robots-Tag** (grep `noindex`, `index: false`, `X-Robots-Tag` in `next.config.*`, `vercel.json`, `netlify.toml`, `_headers`, middleware):
@@ -38,6 +39,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Entries that redirect, 404, carry `noindex` or aren't canonical; dynamic routes missing from a hardcoded list → every 200, indexable, self-canonical URL, generated from route data. (medium)
 - Over 50,000 URLs or 50 MB uncompressed in one file → sitemap index. (high)
 - Sitemap or `/robots.txt` answering 200 with HTML (SPA catch-all): a real sitemap has an `xml` Content-Type or a body starting `<?xml`, `<urlset` or `<sitemapindex` → add the route, or exclude the path from the catch-all. (high)
+- `lastmod` not W3C datetime or in the future, or the same `<loc>` listed twice → real past dates, one entry per URL. (low)
 - Fake `lastmod` is Stage 1's (ai-visibility.md "Sitemap misleads"), not repeated here. Google ignores `priority` and `changefreq`.
 - IndexNow (low, optional): Bing's index feeds Copilot and ChatGPT search; Google ignores IndexNow. A 32-hex key file at `public/<key>.txt` containing only the key, on the exact host (`www` and apex each), plus a ping on deploy.
 
@@ -46,7 +48,9 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Key URLs answering 5xx or 404 live → fix the route or restore the page. (high)
 - 302/307 for permanent moves → 301/308. Next `permanent: true` emits 308; `NextResponse.redirect()` defaults to 307. (medium)
 - Chains (http → https → www → slash) → one hop (medium); loops (high).
-- `<meta http-equiv="refresh">` or `window.location` on load → server 301/308. (medium)
+- `<meta http-equiv="refresh">`, a `Refresh` response header or `window.location` on load → server 301/308. (medium)
+- A `redirects()`/`_redirects` destination absent from the route inventory → fix the target or the route. (medium)
+- Removed or renamed routes with no redirect (**inferred**, own heuristic): in a git repo, `git log --since=12.months --diff-filter=DR --name-status -- <route and content dirs>` for public routes and content only; each path without a 301 or a live replacement → add the 301. Skip outside git. (medium)
 - Soft 404, missing content answering 200: SPA catch-all to `/index.html`; dynamic route lacking `notFound()`, `{ notFound: true }`, `createError({ statusCode: 404 })`, `Astro.response.status = 404`, `error(404)`; removed pages redirected to the homepage → 404 (410 for deliberate removals) or 301 to a true equivalent. (high)
 
 **Server HTML** (client-rendered main content is Stage 1's, ai-visibility.md §2):
@@ -63,20 +67,22 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Root layout `alternates: { canonical: '/' }` inherited by every page → per-page self-canonical. (high)
 - Missing on indexable pages → absolute self-canonical. (medium)
 - Rendered with `localhost`, a preview host, `http://` or the wrong `www`/slash form → fix the base URL source. (high)
-- Target non-200, redirecting, `noindex`, or carrying params (`?utm_`) → the clean final URL. (medium)
+- Target non-200, redirecting, `noindex`, blocked by robots.txt, itself canonical to another URL (chain A→B→C), or carrying params (`?utm_`) → the clean final URL. (medium)
 - Two canonical tags (static + helmet, layout + page, plugin + manual), or one in `<body>`, which Google ignores → one tag in `<head>`. (medium)
 - Canonical tag carrying `hreflang`, `media`, `type` or `lang` is ignored; a `#fragment` in the href → plain `<link rel="canonical" href>` with the bare URL. (medium)
 - HTML canonical and HTTP `Link: rel="canonical"` header (middleware, `_headers`, `vercel.json`) differ, so both are ignored → one source. (medium)
-- Page 2+ canonical to page 1 hides deeper items → self-canonical per page. (medium) Google doesn't use `rel=next/prev`.
+- Page 2+ canonical to page 1 hides deeper items → self-canonical per page. (medium) Page 2+ `noindex` does the same → drop it. Google doesn't use `rel=next/prev`.
 
 **URL variants** (live): `http`/`https` or `www`/apex both 200 → 301 to one (high); `/page` and `/page/` both 200 → 301 to the `trailingSlash` form (medium); `/About` vs `/about`, `/index.html` vs `/` both 200 → 301 (low); platform host (`*.vercel.app`) indexable → 301 to the domain or `X-Robots-Tag: noindex` (medium); reverse-proxied subpath whose origin host is indexable, or whose origin-wide `noindex` passes through to production → noindex by hostname on the origin only, then confirm production responses carry none (medium; high once it reaches production).
 
 **Duplicates and thin pages**:
 
+- Internal search results (`?q=`, `?s=`, `/search`) indexable, or a GET form minting unbounded query URLs → `noindex`, keep them out of the sitemap, disallow only if crawl load matters. (medium)
+- Hidden text: 80+ characters under inline `display:none`, `font-size:0`, negative `text-indent` or `opacity:0`, excluding nav, dialogs and `sr-only` → show it or delete it; Google's spam policies name hidden text. (medium)
 - Indexable sort/filter params, or `?utm_` in internal links → canonical to the clean URL, strip tracking from links. (medium; session IDs in URLs high)
 - Tag/category pages with 0–1 items, placeholder copy (`Lorem ipsum`, `Coming soon`), near-identical generated pages → noindex, consolidate or fill. (medium)
-- Thin by count: an indexable page under ~150 visible words (house heuristic, **inferred**), excluding `script`, `style`, `noscript`, `svg` text; count CJK, Thai, Lao, Khmer and Burmese with `Intl.Segmenter`, since a whitespace split sees one word. → fill, merge or noindex. (medium)
-- Rendering leftovers in visible text: mojibake (`â€™`, `Ã©`), literal Markdown (`**bold**`) from an MDX misconfiguration, unrendered `{{ }}` or `${}`, visible `TODO`/`FIXME` → fix the pipeline. (medium)
+- Thin by count: an indexable page under ~150 visible words (house heuristic, **inferred**), excluding `script`, `style`, `noscript`, `svg` text; count CJK, Thai, Lao, Khmer and Burmese with `Intl.Segmenter`, since a whitespace split sees one word. Put a separator at block-tag boundaries first, or minified `<p>a</p><p>b</p>` counts as one word. → fill, merge or noindex. (medium)
+- Rendering leftovers in visible text: mojibake (`â€™`, `Ã©`), literal Markdown (`**bold**`) from an MDX misconfiguration, unrendered `{{ }}`, `${}`, `{% %}` or `<% %>`, `[object Object]`, visible `TODO`/`FIXME` → fix the pipeline. (medium)
 - Duplicate title, description and content groups exclude pages already `noindex` or canonical to another URL: those are resolved, not findings.
 - Cannibalization, two routes with near-identical title/H1 for one query → merge into one, 301 the other. (medium)
 
@@ -91,13 +97,17 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Title, H1, slug and description on different topics, or a year, "free" or count the page doesn't deliver → align; change the title, not the slug. (medium)
 - Proposing new titles, shape by page type; brand last unless it is well known:
 
-  | Page     | Shape                               |
-  | -------- | ----------------------------------- |
-  | Pricing  | `[Brand] Pricing: Plans and Costs`  |
-  | Compare  | `[A] vs [B]: [deciding difference]` |
-  | Glossary | `What Is [Term]? [payoff]`          |
-  | Template | `Free [Thing] Template ([Format])`  |
-  | Docs     | `[Task or API]: [Product] Docs`     |
+  | Page         | Shape                                      |
+  | ------------ | ------------------------------------------ |
+  | Pricing      | `[Brand] Pricing: Plans and Costs`         |
+  | Compare      | `[A] vs [B]: [deciding difference]`        |
+  | Glossary     | `What Is [Term]? [payoff]`                 |
+  | Template     | `Free [Thing] Template ([Format])`         |
+  | Docs         | `[Task or API]: [Product] Docs`            |
+  | Product      | `[Product]: [what it does] for [audience]` |
+  | Alternatives | `[N] [Brand] Alternatives ([year])`        |
+  | How-to       | `How to [do X] ([N] steps or tool)`        |
+  | Listicle     | `[N] Best [Category] for [use case]`       |
 
 **Meta description**: missing, or one template default across pages → per-page from route data (medium). Outside ~150–160 characters, a keyword list, or the title repeated → one or two sentences on what the page answers and why to click (low).
 
@@ -108,17 +118,19 @@ Items read: check → finding → fix (priority, rubric in §14).
 - `og:*` declared with `name=`, or `twitter:*` with `property=`; the same property twice with different values → correct the attribute, keep one value. (low)
 - Next merges metadata shallowly: a page setting any `openGraph` field replaces the layout's whole object and loses its image → spread a shared object, or use `opengraph-image.*`. (medium)
 
-**Head basics**: no `<meta name="viewport" content="width=device-width, initial-scale=1">` → add, since Google indexes the mobile rendering (high). `<html lang>` missing or wrong (medium).
+**Head basics**: no `<meta name="viewport" content="width=device-width, initial-scale=1">` → add, since Google indexes the mobile rendering (high). Viewport with a fixed pixel `width`, `user-scalable=no`, `maximum-scale=1`, or two viewport tags → remove the restriction (medium). `<html lang>` missing or wrong (medium). No `<meta charset="utf-8">` (or `Content-Type` without `charset=utf-8`), the root of mojibake → add it first in `<head>` (medium). No favicon (`<link rel="icon">`, `app/icon.*`, `public/favicon.*`; `apple-touch-icon` alone doesn't count): Google shows it beside the result → add (low). Two `<title>` or two meta descriptions in the rendered head (layout + helmet/plugin, any framework) → keep one source. (medium)
 
 **Invalid `<head>`** (raw source only; rendered DOM hides it): a `div`, `img`, `a` or `span`, or `<noscript><img>` (GTM, pixel snippets), ends the head early, so canonical, robots and hreflang placed after it move to `<body>` and are ignored → move the element or the SEO tags (high when SEO tags follow, else low). Also a second `<head>`/`<body>`, `<title>` outside `<head>`, an invalid or repeated `<base href>`. (medium)
 
 **Mobile parity**: Google indexes what mobile gets. Main content, links or JSON-LD not rendered on mobile (`useMediaQuery`/`isMobile` branches, user-agent sniffing, a separate `m.` host) → render the same content everywhere, change only the layout (medium; high for main content). CSS-hidden content (`hidden md:block`) stays in the HTML: report it only when mobile has no equivalent (low, inferred).
 
+**Intrusive interstitials**: a modal or overlay that opens on load or on a timer and covers the main content (newsletter, app-install, promo), found by grepping dialog components opened in `useEffect`/`setTimeout` → show it after interaction, shrink it to a banner, or drop it; cookie, age-gate and login dialogs are exempt. (medium; also an AdSense risk)
+
 ## 4. Headings
 
 Grep `<h1`, `as="h1"`, MDX lines starting `# `.
 
-- No H1, or only in a client-only component → one server-rendered H1 naming the topic. (medium)
+- No H1, or only in a client-only component → one server-rendered H1 naming the topic. (medium) An `<h1>` with no text (icon only, conditionally empty) counts as no H1, though a `<h1` grep passes.
 - H1 off-topic vs the title ("Welcome") → align. (medium)
 - Logo in `<h1>` on every page, or MDX `# Title` plus a layout H1 → one H1. (low)
 - Skipped levels, `<h4>` for small print, headings as styled `<div>` → semantic levels styled by class. (low)
@@ -133,7 +145,8 @@ Collect targets: `href="/`, `<Link href=`, `<NuxtLink to=`, MDX links, nav/foote
 - Links through redirects; `click here`, `read more`, or one exact-match anchor everywhere → link the final URL; name the target. (low)
 - No breadcrumbs on hierarchies over two levels → breadcrumb links plus `BreadcrumbList`. (low) Trail should mirror the URL path (`/docs/api/auth` → Docs › API › Auth), current page unlinked.
 - Dead end: an indexable page with no outgoing `<a href>` → link to the hub and related pages. (low)
-- Dev links shipped: `href` to `localhost`, `:3000`, `:5173`, `file://`, `/Users/`, `/home/`; `href` with leading or trailing whitespace; `#anchor` with no matching `id` → fix the target. (medium)
+- Dev links shipped: `href` to `localhost`, `:3000`, `:5173`, `file://`, `/Users/`, `/home/`; `href` with leading or trailing whitespace; `#anchor` with no matching `id` → fix the target. (medium) Skip `/cdn-cgi/` targets: Cloudflare email obfuscation rewrites `mailto:` to `/cdn-cgi/l/email-protection`, which answers 404 to crawlers.
+- Outbound: affiliate, paid or sponsored links (`amzn.to`, `?ref=`, `tag=`, partner domains) without `rel="sponsored"`, and user-generated links (comments, forums, profiles) without `rel="ugc"` → add it; link schemes against Google's spam policy. (medium) Affiliate links with no visible disclosure on the page → add one. (low)
 - No `/about`, `/contact` or `/privacy` route (plus `/terms` with accounts or payments), or none linked from the footer: trust signals, and expected by ad networks when the project CLAUDE.md carries an AdSense policy → report it; add routes and footer links only once the user supplies the legal text and contact details, never placeholders. (medium, needs user)
 
 A new route should launch with 3+ internal links in, a unique title and description, one H1 matching the title, a self-canonical, a sitemap entry, content in server HTML, and no `noindex`.
@@ -156,10 +169,12 @@ Stage 1 picks types for AI citation; here check validity. Grep `application/ld+j
 - `JSON.stringify` into `dangerouslySetInnerHTML` without escaping `<` lets content close the script → `.replace(/</g, '\\u003c')`. (medium)
 - Price, rating, author, dates or Q&A not visible on the page → mark up only what users see; mismatches can cost rich results through a manual action. (medium)
 - Missing properties: `Product` needs `name` plus `offers`, `review` or `aggregateRating`; `BreadcrumbList` items need `position`, `name`, `item`; `Article` should carry `headline`, `image`, `datePublished`, `author`. (medium)
-- Stores: `Product` without `image`, `brand` or an identifier the catalog holds (`gtin`, `mpn`, `sku`) → add them. Out-of-stock items answering 404, or discontinued ones an empty 200 → temporarily out: 200 with `availability: OutOfStock`; gone for good: 301 to the replacement, else 404/410. (medium)
+- Stores: `Product` without `image`, `brand` or an identifier the catalog holds (`gtin`, `mpn`, `sku`) → add them. Out-of-stock items answering 404, or discontinued ones an empty 200 → temporarily out: 200 with `availability: OutOfStock`; gone for good: 301 to the replacement, else 404/410. (medium) A product feed the repo generates (Merchant Center, Shopify) whose price, availability or `gtin` differs from the page or its JSON-LD → generate both from one record. (medium)
 - Relative URLs, dates without timezone, conflicting duplicate blocks, no `Organization` + `WebSite` on the homepage → absolute URLs, ISO 8601, one block per entity. (low)
 - `@id` graph: grep the `@id` constants across templates. Each is absolute; one `@id` keeps one `@type`; every reference (`publisher` → `#org`) points at a declared `@id`; one organization isn't split over two `@id`s or given two logos or phones. (medium)
-- Also required: `Event` needs `name`, `startDate`, `location`; `SoftwareApplication` needs `applicationCategory`, `operatingSystem`. (medium)
+- Also required: `Event` needs `name`, `startDate`, `location`; `SoftwareApplication` needs `applicationCategory`, `operatingSystem`. (medium) `Event` should carry `eventStatus` and `eventAttendanceMode`; a past or cancelled event still `EventScheduled` → set `EventCancelled`/`EventPostponed`, or drop the markup. (medium)
+- `VideoObject` (grep `<video`, YouTube/Vimeo iframes): needs `name`, `thumbnailUrl`, `uploadDate`, `duration` as ISO 8601 → add. (medium) `Review` needs `itemReviewed`, `author`, `reviewRating`; `author` as a plain string → a `Person` or `Organization` object. (low)
+- Microdata or RDFa (`itemscope`, `typeof`) counts as structured data: where it overlaps JSON-LD with different values, keep one. (low)
 - FAQPage and HowTo: don't expect a Google rich result from them (absent from Google's search gallery). `WebSite` `SearchAction` yields no sitelinks search box; `WebSite` sets the site name.
 - curl misses JSON-LD injected by JS (tag manager, CMS plugin, `useEffect`). Report "not in server HTML" as **unverified** until a rendered DOM or the Rich Results Test confirms it.
 
@@ -170,7 +185,9 @@ Field thresholds (75th percentile): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. 
 - **LCP**: hero lazy or unprioritized (§6), client-rendered, or a CSS `background-image` → server-rendered `<img>` with priority. Head `<script src>` without `defer`/`async`/`type="module"` → defer. Unchanging pages rendered per request (`force-dynamic`, `cache: 'no-store'`, `getServerSideProps`), or live TTFB above ~0.8 s → static or ISR.
 - **CLS**: images, iframes, embeds or ad slots without reserved size; banners pushing content down → `aspect-ratio`/`min-height`, overlay banners. Ad-slot changes follow the project's AdSense rules.
 - **Fonts**: web fonts from third-party CSS without `font-display: swap`/`optional`, or the primary font not preloaded (LCP, CLS) → the framework's built-in loader (`next/font`), or self-hosted files with `font-display` and `<link rel="preload" as="font" crossorigin>`; no new font package.
-- **HTML weight**: raw HTML over ~250 KB (medium at 500 KB); Googlebot may index only the first ~2 MB. Usual cause: huge `__NEXT_DATA__` or RSC payloads → pass less data to client components. Measure with `%{size_download}` (§12).
+- **HTML weight**: raw HTML over ~250 KB (medium at 500 KB); Googlebot may index only the first ~2 MB. Usual cause: huge `__NEXT_DATA__` or RSC payloads → pass less data to client components; also theme or critical CSS inlined in `<head>` by the hundreds of KB (over ~1 MB it pushes the body past byte limits) → external stylesheet. Measure with `%{size_download}` (§12).
+- **Transfer**: HTML or text assets served without `br`/`gzip`/`zstd` (live: `content-encoding` empty) → enable at the host or CDN. (medium) HTML with no `Cache-Control`/`ETag`/`Last-Modified`, or static assets with `max-age` under 1 hour → fingerprinted assets get `max-age=31536000, immutable` in `vercel.json`/`_headers`. (low)
+- **Broken subresources**: an `<img>`, script or stylesheet whose static `src`/`href` resolves to no file in `public/` or answers 404 live (`curl -sI` on a sample) → fix the path. (medium)
 - **INP**: whole pages as `'use client'`; heavy top-level imports (`moment`, full `lodash`, chart or editor libraries); synchronous work per keystroke; stacked third-party widgets → server components, `import()`, debounce, widgets loaded on interaction.
 
 ## 9. HTTPS and mixed content
@@ -182,6 +199,7 @@ Field thresholds (75th percentile): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. 
 ## 10. URL structure
 
 - Uppercase, underscores, `%20`, ID-only slugs (`/p/48213`), inconsistent nesting → lowercase, hyphenated, descriptive, one pattern per content type. (low; new routes)
+- Content addressed by a query parameter (`/blog?id=123`), `//` in a path, or repeated segments (`/blog/blog/`, usually a base URL concatenated twice) → real path routes, one join helper. (low)
 - Renaming a live URL costs its signals: propose it only with a 301 map, never for a year or keyword. (low, needs user)
 - Locale prefixes and non-ASCII slugs: see international-local.md.
 
@@ -195,11 +213,14 @@ Field thresholds (75th percentile): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. 
 - **Astro**: `<head>` in `src/layouts/`; missing `site` in `astro.config` breaks absolute canonicals and `@astrojs/sitemap` → set it (high); `trailingSlash` unlike canonical and sitemap → align (medium).
 - **Remix / React Router 7**: a child's `meta` replaces the parent's, dropping description and `og:*` → merge parent meta. (medium)
 - **Code-defined CMS schemas** (Sanity, Payload, Keystatic): page types lacking `metaTitle`, `metaDescription`, `ogImage`, a canonical override or `noIndex` leave editors unable to fix titles or indexing → add the fields. (medium, needs user)
+  - Draft leaks (**inferred**, own heuristic): Sanity `previewDrafts` perspective, a Contentful preview token or Strapi `status=draft` used in a production fetch, or a preview route without auth → published perspective in production, gate previews. (medium)
 - **Vite / CRA SPA**: one `index.html` title for every route, helmet only after JS → prerender, SSG or SSR, a user decision. (high for content sites)
 
 ## 12. Live-URL checks
 
-No site URL known → skip with one line. Sample, don't crawl: key templates plus 10–20 sitemap URLs, one request at a time.
+No site URL known → skip with one line. Sample, don't crawl: one URL per URL template plus the homepage, 10–20 in all, one request at a time. Group sitemap URLs by template: numeric segment → `:id`, UUID → `:uuid`, date → `:date`, slug with more than two hyphens → `:slug`.
+
+Print a coverage line: "sampled N of M URLs; K blocked or rate-limited". On a partial sample never infer orphans or broken links, and never read a missing finding as a pass.
 
 ```sh
 U=https://example.com
@@ -210,22 +231,33 @@ curl -s -m 15 "$U/sitemap.xml" | grep -o '<loc>[^<]*' | head -20   # then curl -
 curl -s -m 15 -o /dev/null -w '%{http_code}\n' "$U/no-such-page-$RANDOM"   # expect 404
 curl -s -m 15 "$U/path" | grep -ioE '<title>[^<]*|<meta[^>]+(name|property)="(description|robots|og:[a-z:]+)"[^>]*|<link[^>]+rel="canonical"[^>]*|application/ld\+json|<h1'   # in raw HTML? canonical = final URL?
 curl -s -m 15 -o /dev/null -w 'ttfb %{time_starttransfer}s total %{time_total}s size %{size_download}B\n' "$U/"
+curl -sI -m 15 -H 'Accept-Encoding: br,gzip' "$U/" | grep -iE '^(content-encoding|cache-control|etag|content-type)'   # compressed? cached? charset=utf-8?
 ```
+
+The title in the grep is the first `<title>` outside any inline `<svg>`: an icon's `<title>` is not the page title.
 
 Then try the §2 variants. `HEAD` rejected (405) → `curl -s -D - -o /dev/null`. A 403 or challenge page is a WAF rule: mark Googlebot access unverified.
 
-**Challenge pages are not content.** Treat a response as blocked (tag unverified; audit nothing from its body) when: status 202; a 2xx whose `<title>` is "Just a moment...", "Attention Required!", "One moment, please..." or "Checking your browser"; a 503 whose body has `challenge-platform`, `cf-browser-verification` or "verifying you are human"; or a `cf-mitigated` header. 429 is rate-limited, not blocked: slow down.
+**Challenge pages are not content.** Treat a response as blocked (tag unverified; audit nothing from its body) when: status 202; a 2xx whose `<title>` is "Just a moment...", "Attention Required!", "One moment, please..." or "Checking your browser"; a 503 whose body has `challenge-platform`, `cf-browser-verification` or "verifying you are human"; a 2xx body pointing at `/.well-known/sgcaptcha/` (SiteGround); or a `cf-mitigated` header. 429 is rate-limited, not blocked: honor `Retry-After`, retry once, stop after 3 refused URLs and mark the report incomplete.
+
+**Fetch results are not findings.** DNS, TLS and timeout failures are fetch errors: tag the check unverified, never a site defect. A link target is broken only when it was fetched and returned 4xx/5xx as a normal response; 401, 403 and challenge responses are unverified, and an unfetched URL is never reported broken. Order per URL: blocked or rate-limited, then 5xx, 4xx, 3xx, then the JS shell; each yields one finding and skips the content checks.
 
 ## 13. Cannot confirm locally
 
 List under "needs live verification" with the tool, never as pass or fail.
 
 - Index status, Google-selected canonical, Googlebot's render, WAF blocks, manual actions → Search Console URL Inspection and Manual actions (`site:` is approximate).
-- Rankings, impressions, CTR, title rewrites → Search Console Performance.
+- Rankings, impressions, CTR, title rewrites → Search Console Performance. Impressions, CTR and average position were misreported from May 13, 2025 to April 27, 2026 (clicks were not): don't compare those metrics across that range (Search Console Help, "Data anomalies").
 - Field Core Web Vitals → PageSpeed Insights (CrUX) or Search Console; Lighthouse is lab data.
 - Rich-result eligibility of JS-injected markup → Rich Results Test; types outside Google's gallery → Schema Markup Validator (validator.schema.org).
 
 ## 14. Output format
+
+Open with a **Blockers** block, ahead of everything else: site-wide `noindex`, `Disallow: /` for `*` in production, or pages with no or empty `<title>`; nothing else matters while those hold.
+
+On a preview or platform host (`*.vercel.app`, `*.pages.dev`), `noindex` and `Disallow` are expected: don't rate them high, check instead that the production environment's default is index/allow.
+
+Pages deliberately `noindex` or canonical to another URL go in a short "confirm intent" list, not as findings.
 
 One line per finding, highest priority first: `file:line` (or URL) — issue with evidence — concrete fix — priority, tagged `verified` or `inferred`, plus `needs user` for user decisions. Example:
 

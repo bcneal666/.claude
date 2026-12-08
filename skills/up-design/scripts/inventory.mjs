@@ -77,10 +77,53 @@ function addTo(map, category, value, loc) {
   if (entry.locations.length < MAX_LOCATIONS) entry.locations.push(loc);
 }
 
-/** Scan files; returns { literals: Map, tokens: [{name,value,loc}] }. Values using var() are tokens in use, not literals. */
+// Tailwind neutral families (gray/slate/zinc/neutral/stone) used in utility classes; more than one is drift.
+const NEUTRAL_RE = /(?<![\w-])(?:bg|text|border|ring|divide|fill|stroke|outline|placeholder|from|to|via)-(gray|slate|zinc|neutral|stone)-\d{2,3}(?![\w-])/g;
+
+// Icon packages, grouped by family. More than one family across package.json and imports is drift.
+const ICON_FAMILIES = [
+  ["lucide", /^lucide(-[\w]+)?$/],
+  ["heroicons", /^@heroicons\//],
+  ["react-icons", /^react-icons(\/|$)/],
+  ["tabler", /^@tabler\/icons/],
+  ["phosphor", /^(@phosphor-icons\/|phosphor-react)/],
+  ["fontawesome", /^@fortawesome\//],
+  ["material", /^(@mui\/icons-material|material-symbols|@material-symbols\/)/],
+  ["remix", /^(remixicon|@remixicon\/)/],
+  ["radix-icons", /^@radix-ui\/react-icons$/],
+  ["feather", /^(feather-icons|react-feather)$/],
+  ["bootstrap-icons", /^bootstrap-icons$/],
+];
+const IMPORT_RE = /(?:from\s+|require\(\s*|import\s+)["']([^"']+)["']/g;
+const iconFamily = (pkg) => ICON_FAMILIES.find(([, re]) => re.test(pkg))?.[0] ?? null;
+
+function declaredIconFamilies(root) {
+  try {
+    const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+    const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+    return [...new Set(names.map(iconFamily).filter(Boolean))].sort();
+  } catch {
+    return [];
+  }
+}
+
+function summarize(map) {
+  return [...map.entries()]
+    .map(([family, e]) => ({ family, count: e.count, locations: e.locations }))
+    .sort((a, b) => b.count - a.count || a.family.localeCompare(b.family));
+}
+
+/** Scan files; returns { literals: Map, tokens: [{name,value,loc}], neutrals: Map, icons: Map }. Values using var() are tokens in use, not literals. */
 function scan(root, files) {
   const literals = new Map();
   const tokens = [];
+  const neutrals = new Map();
+  const icons = new Map();
+  const bump = (map, key, loc) => {
+    const e = map.get(key) ?? map.set(key, { count: 0, locations: [] }).get(key);
+    e.count++;
+    if (e.locations.length < MAX_LOCATIONS) e.locations.push(loc);
+  };
   for (const rel of files) {
     let text;
     try {
@@ -108,6 +151,12 @@ function scan(root, files) {
         addTo(literals, PROP_TO_CATEGORY.get(m[1]), value, loc);
       }
 
+      for (const m of line.matchAll(NEUTRAL_RE)) bump(neutrals, m[1], loc);
+      for (const m of line.matchAll(IMPORT_RE)) {
+        const fam = iconFamily(m[1]);
+        if (fam) bump(icons, fam, loc);
+      }
+
       if (!NOT_COLOR_CONTEXT.test(line)) {
         for (const m of line.matchAll(HEX_RE)) if (!inToken(m.index)) addTo(literals, "color", normalize(m[0]), loc);
       }
@@ -119,7 +168,7 @@ function scan(root, files) {
       }
     });
   }
-  return { literals, tokens };
+  return { literals, tokens, neutrals, icons };
 }
 
 function byCategory(entries) {
@@ -177,8 +226,11 @@ function tailwindConfigs(root) {
 
 function buildInventory(root, isGit) {
   const files = listFiles(root);
-  const { literals, tokens } = scan(root, files);
+  const { literals, tokens, neutrals, icons } = scan(root, files);
   const uniqueTokens = dedupeTokens(tokens);
+  const declared = declaredIconFamilies(root);
+  const imported = summarize(icons);
+  const iconSet = new Set([...declared, ...imported.map((e) => e.family)]);
   return {
     generated_at: nowParts().iso,
     head: isGit ? head(root) : null,
@@ -188,6 +240,8 @@ function buildInventory(root, isGit) {
     tokens: uniqueTokens,
     values: byCategory(literals.values()),
     exact_token_matches: exactTokenMatches(literals, uniqueTokens),
+    tailwind_neutrals: { families: summarize(neutrals), mixed: neutrals.size > 1 },
+    icon_libs: { declared, imported, mixed: iconSet.size > 1 },
   };
 }
 
@@ -227,7 +281,7 @@ function main() {
       return;
     }
     const scope = computeScope({});
-    const { literals, tokens } = scan(root, scope.files);
+    const { literals, tokens, neutrals, icons } = scan(root, scope.files);
     const stored = sys.data.inventory;
     const seen = new Set(Object.entries(stored.values ?? {}).flatMap(([cat, list]) => list.map((e) => `${cat}\u0000${e.value}`)));
     const fresh = [...literals.values()].filter((e) => !seen.has(`${e.category}\u0000${e.value}`));
@@ -238,6 +292,11 @@ function main() {
       scanned_files: scope.file_count,
       new_values: byCategory(fresh),
       exact_token_matches: exactTokenMatches(literals, allTokens),
+      // Families the stored inventory has not seen (older inventories lack these keys: everything is then new).
+      new_neutral_families: summarize(neutrals).filter((e) => !(stored.tailwind_neutrals?.families ?? []).some((o) => o.family === e.family)),
+      new_icon_families: summarize(icons).filter(
+        (e) => !(stored.icon_libs?.declared ?? []).includes(e.family) && !(stored.icon_libs?.imported ?? []).some((o) => o.family === e.family),
+      ),
     });
     return;
   }
@@ -252,6 +311,8 @@ function main() {
       token_count: inventory.token_count,
       categories: Object.fromEntries(Object.entries(inventory.values).map(([k, v]) => [k, v.length])),
       exact_token_matches: inventory.exact_token_matches,
+      neutral_families: inventory.tailwind_neutrals.families.map((e) => e.family),
+      icon_families: [...new Set([...inventory.icon_libs.declared, ...inventory.icon_libs.imported.map((e) => e.family)])].sort(),
       kept_keys: Object.keys(sys.data ?? {}).filter((k) => k !== "inventory"),
     });
     return;

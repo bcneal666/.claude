@@ -22,7 +22,7 @@ Budget: 16.7ms per frame at 60Hz, 8.3ms at 120Hz (most phones); design for the s
 
 ### Properties
 
-Cost order: composite (`transform`, `opacity`) < paint (`box-shadow`, `border-radius`, `color`) < layout (`width`, `height`, `padding`, `margin`, `top`, `left`, `border-width`; a sidebar's `margin-left` re-lays out the page beside it).
+Cost order: composite (`transform`, `opacity`) < paint (`box-shadow`, `border-radius`, `color`) < layout (`width`, `height`, `padding`, `margin`, `top`, `left`, `border-width`; `font-weight` and `font-variation-settings` too, because the glyphs change width and the text reflows; a sidebar's `margin-left` re-lays out the page beside it).
 
 Swap down: size → `scale()`; position → `translate()` (percentages are of the element itself); `display`/`visibility` → `opacity`, then `visibility: hidden` so it stops taking clicks; `box-shadow` → `filter: drop-shadow()` (composited in Chrome; measure elsewhere). Exceptions: `clip-path` reveals, measured-height accordions. Prefer `scale()` even over a layout animation that seems fine: it cannot regress on a slow device. `transition: all` is always a finding because it animates whatever changes next; target the exact properties.
 
@@ -90,6 +90,7 @@ If the reduced motion no longer carries its purpose, delete it. Retuning curves 
 ### Removal hazards (list those that apply to each item)
 
 - **Hidden start state**: `animation-fill-mode: forwards` from `opacity: 0`, Motion `initial={{ opacity: 0 }}`, a reveal class at `opacity: 0`. Remove it too, or the element stays invisible.
+- **Content hidden until script runs** (when the animation is kept): first-screen copy server-rendered at `opacity: 0` (Motion `initial={{ opacity: 0 }}`, a reveal class removed only by script) stays invisible until hydration, and for good when JS fails or is slow. The hidden state belongs under a class the script adds. Report it; moving the state out of server markup is a hydration change → 「未解決」.
 - **Code waiting for it**: `onAnimationEnd`, `transitionend`, `onExitComplete`, a `setTimeout` sized to a duration. Delete the wait too; without the exit, `AnimatePresence` unmounts at once, so move `onExitComplete` work to the close point.
 - **Layout animation hiding a jump**: `layout` or FLIP may mask a layout shift. List the shift as a 穩定性 item (fixed first) and make this removal depend on it.
 - **Focus moved in an animation callback**: move it immediately.

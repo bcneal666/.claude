@@ -26,19 +26,19 @@ Arguments: `$ARGUMENTS`
 
 1. **Gather context once** so no stage re-asks.
    - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop.
-   - Read project `CLAUDE.md`, `.agents/product-marketing.md` / `.claude/product-marketing.md` if present.
+   - Read project `CLAUDE.md`, `.agents/product-marketing.md` / `.claude/product-marketing.md` (or a root `product-marketing-context.md`) if present.
    - Detect framework, i18n/locales, rendering mode, local presence (visible address, `areaServed`, location routes), sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
    - Print a short context block: URL, framework, locales, rendering mode, local business (yes/no/unknown), scope. Carry it through every stage.
 
 2. **Stage 1 — AI visibility.** Read `references/ai-visibility.md` and audit the in-scope files against it; output prioritized findings with concrete file-level fixes.
-   - Pick findings; apply the selected fixes in scope. None picked → continue.
+   - Pick findings; apply the selected fixes in scope, then re-run each applied finding's grep or curl and record fixed or still failing. None picked → continue.
 
-3. **Stage 2 — technical and on-page.** Read `references/technical-onpage.md`, plus `references/international-local.md` when the context block shows multiple locales or a local business (yes or unknown). Audit crawlability, indexation, metadata, canonical/hreflang, structured data and performance; run the live-URL checks when a URL is available; output prioritized findings with fixes. Same pick-and-apply flow. Skip items already fixed in stage 1.
+3. **Stage 2 — technical and on-page.** Read `references/technical-onpage.md`, plus `references/international-local.md` when the context block shows multiple locales or a local business (yes or unknown). Audit crawlability, indexation, metadata, canonical/hreflang, structured data and performance; run the live-URL checks when a URL is available; output prioritized findings with fixes. Same pick-and-apply flow, including the re-check. Skip items already fixed in stage 1.
 
 4. **Stage 3 — programmatic.** Read `references/programmatic.md`. Evaluate which playbooks fit this project's real data and propose a plan: pattern, URL structure, template, unique value per page, quality safeguards. Plan only; do not generate pages.
    - Present the plan; the user picks via AskUserQuestion. Implement only the template/route scaffolding selected, with a small pilot set, never mass pages. The answer "programmatic does not fit here" is a valid plan.
 
-5. **Summarize.** Context; findings per stage (applied / skipped / needs user); changes (`file:line`); what needs live verification (indexing, rankings and AI citations cannot be confirmed locally).
+5. **Summarize.** Lead with the top 3–5 findings and the quick wins; then context; findings per stage (applied / skipped / needs user); changes (`file:line`); what needs live verification (indexing, rankings and AI citations cannot be confirmed locally).
 
 ## Rules
 

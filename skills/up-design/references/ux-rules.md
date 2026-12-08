@@ -87,11 +87,11 @@ Mobile keeps no floating dropdown, menu, Popover.
 
 ## 5. Touch and input
 
-- Coarse pointer (`pointer-coarse:`): interactive targets ≥ 44px with ≥ 8px spacing between adjacent targets; visual may stay 40px, enlarge hit area with padding or `pointer-coarse:`. Mobile option rows 48px.
+- Coarse pointer (`pointer-coarse:`): interactive targets ≥ 44px with ≥ 8px spacing between adjacent targets; visual may stay 40px, enlarge hit area with padding, `pointer-coarse:`, or an invisible `::before` (`position: absolute; inset: -Npx`) that leaves layout and the visual untouched. Mobile option rows 48px.
 - Feedback on press (`:active`), not on release. Disable browser tap flash globally (`-webkit-tap-highlight-color: transparent`); components or project provide the pressed state.
 - Feedback on press, commit on release: custom pressables run the action on `click`/`pointerup`, not `pointerdown`; sliding the finger off before release cancels.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
-- Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry. Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
+- Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry; an action that exists only in a right-click menu (`onContextMenu`, a ContextMenu) also needs a visible entry, since touch has no right-click (new UI → 「未解決」). Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
 - Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
 - Never disable zoom: no `user-scalable=no`, `maximum-scale=1`.
 - Input font size: 16px on coarse pointer, else iOS zooms the page on focus. Component has `md:text-sm` → also add `md:pointer-coarse:text-base` (iPad portrait ≥ 768px otherwise zooms).
@@ -115,6 +115,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - Password and verification code fields do not block paste or password managers (WCAG 3.3.8); same flow does not ask again for already-entered data (3.3.7).
 - Liberal accept, strict store: trim whitespace; full-width digits to half-width; phone, tax ID allow spaces and `-`, normalize before storing.
 - Disabled needs a reason: actions without permission are hidden; disable only when temporarily unavailable, and explain the reason in text beside it (tooltip invisible on touch).
+- A form shows success only after the request answers. `action="#"` or an empty `action`, or `preventDefault()` followed by a success state with no request, is a fake success (report only; wiring a real endpoint is the user's call).
 - Error messages say what happened and what to do ("Email 格式不正確，請檢查是否漏了 @"), not just "格式錯誤" or an error code.
 - File upload: state accepted formats and size limit first, validate client-side after file selection; show progress, cancellable; failure retryable. Chat input supports paste and drag-drop.
 
@@ -178,13 +179,14 @@ Every click gets an immediate reaction.
 **Performance floor**
 
 - Core Web Vitals at p75: LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1.
-- Images and video get `width`/`height` or `aspect-ratio` (avoid CLS); images below the fold add `loading="lazy"`, hero image above the fold does not.
+- Images and video get `width`/`height` or `aspect-ratio` (avoid CLS); an `<iframe>` or embed without a size renders 300×150, so give it `aspect-ratio: 16/9; width: 100%` (auto-fix) or the embed's real ratio; images below the fold add `loading="lazy"`, hero image above the fold does not.
 
 ## 10. Navigation, links and shortcuts
 
 - List filters, search, page number live in URL params; refresh and shared links restore them.
 - List → detail back button: previous in-site page is that list → `history.back()` (preserves scroll position, filters, page); otherwise open the list URL last seen in this tab and scroll back. Do not use a plain `<a href>` as back button.
 - Navigate with real `<a>` (framework `Link`, or `Button render={<a />}`), not `onClick` + `router.push`, so ⌘/Ctrl-click, middle-click, right-click "open in new tab" work. Clickable table rows and cards also need real links (title is `<a>`, CSS stretches hit area over the whole row).
+- Where-am-I: the current page's nav item is marked visually and carries `aria-current="page"` (at most one per nav; a sticky in-page nav marks the section on screen). The attribute is auto-fix; a missing visual mark is report-only.
 - External links: `target="_blank"`, `rel="noopener noreferrer"`, external-link icon (`aria-hidden`) and "（另開新分頁）" `sr-only` text; internal links do not open new tabs.
 - Shortcuts: do not override browser and system shortcuts (⌘R, ⌘W, ⌘F); show ⌘ or Ctrl by platform (use `Kbd`); single-key shortcuts do not fire while an input or editable area has focus; every shortcut action also has an ordinary click entry; custom shortcuts only for the most frequent commands, standard keys keep their meaning (Esc cancels, ⌘/Ctrl+Z undoes).
 
@@ -223,6 +225,7 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - `Dialog`/`Drawer` have a title (may be `sr-only`), close on Esc, focus trap, focus returns to trigger on close.
 - Focus management: after page change focus moves to `h1` or `main`; after deleting a list item focus moves to next item (none → list heading); focus never moves without user action (live updates and polling do not steal it); Esc closes only the topmost overlay; do not remove the `focus-visible` outline (show for keyboard, not for mouse click).
 - State not by color alone (also text or icon); text contrast ≥ 4.5:1 (large text ≥ 3:1) in both light and dark mode, checked on every background and in hover and disabled states.
+- Non-text contrast ≥ 3:1 (WCAG 1.4.11): text-field borders, focus rings (≥ 2px), icon-only buttons and the accent against the surface they sit on. The probe measures field edges (`rendered-checks.md` §2 `low_contrast_ui`); focus rings and icons are read from code and screenshots. Swap to an existing token that passes; none → suggestion.
 - Text enlargement: at 200% browser zoom or system large font, text must not be clipped by fixed height; containers wrapping multi-line text do not use fixed height.
 - Skeleton container `role="status"` + `aria-busy="true"` + `sr-only` loading text, skeleton body `aria-hidden`; toast, unread count and other dynamic updates use appropriate `aria-live` level.
 - Table headers use `th scope`, sortable columns add `aria-sort`; `<html lang>` per locale.

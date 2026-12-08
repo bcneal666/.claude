@@ -90,6 +90,7 @@ Grep `tel:|LocalBusiness|Organization|openingHours|PostalAddress|areaServed|GeoC
 ### 2.1 Name, address, phone (NAP)
 
 - Facts hardcoded in several places and disagreeing (footer `…0100`, JSON-LD `…0199`). Compare meaning, not punctuation: `St` vs `Street` is fine → one module or CMS record feeding footer, contact page and JSON-LD. (high)
+- A call-tracking script (CallRail or similar dynamic number insertion) swapping the page phone so it no longer matches the footer or JSON-LD (**inferred**, own heuristic) → keep the main number in the NAP and JSON-LD, swap only ad-landing numbers. (medium)
 - `tel:` not international → `tel:+15125550100`. (low)
 - Keyword-stuffed name (`Acme Plumbing | Best Plumber Austin`) → the real name. (medium)
 - Service-area or home business publishing an address customers don't visit (page or JSON-LD) → remove it; a private address never fills a field. (high)

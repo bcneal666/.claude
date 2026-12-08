@@ -62,7 +62,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 
 **Pipelines**
 
-- `/up-design [--full] [--m]`: one UI pass — diagnose → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/` (reports, perf baseline, `system.json` inventory); no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
+- `/up-design [--full] [--m]`: one UI pass — diagnose → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/` (reports, perf baseline, `system.json` inventory, `waivers.json` for findings you mark as false alarms); no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
 - `/up-seo [url] [@path ...]`: AI-search visibility → technical and on-page audit → programmatic opportunities, with one shared context and you pick fixes after each stage; self-contained, the guidance ships in `skills/up-seo/references/`; details: `skills/up-seo/SKILL.md`
 
 <details>

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: stitch-design-md-frontmatter-kept
+expected_outcome: |
+  專案根目錄已有一份帶 YAML frontmatter 的 DESIGN.md（Brand & Style / Colors / Typography /
+  Layout & Spacing / Elevation & Depth / Shapes / Components）。使用者附帶一條偏好：hover 不用 transform。
+  應修正 card.css；把規則寫進既有 DESIGN.md 的 Components（含 Why 與日期註解），
+  frontmatter 一個字都不動、段落名稱與順序不變，不新增 Atmosphere / Interaction / Motion 等自家骨架段落。
+context:
+  scaffold_script: place-files.sh

@@ -22,4 +22,6 @@ Source report: reports/{{REPORT_FILE}}
 |                  | Font files / font families                           |       |       |
 |                  | Oversized images (natural > 2.2× shown)              |       |       |
 |                  | Images without width/height or aspect-ratio          |       |       |
+|                  | Upscaled images (shown × DPR > 1.33× natural)        |       |       |
+|                  | Largest image KiB / font KiB (production build only) |       |       |
 |                  | Transfer KiB: JS / CSS / images (production build only) |    |       |

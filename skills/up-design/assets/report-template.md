@@ -37,7 +37,7 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 
 ### 系統一致性
 
-<!-- Per references/system-drift.md §2: variety / outlier / off-token / unused token, with counts and file:line.
+<!-- Per references/system-drift.md §2: variety / outlier / off-token / unused token / mixed neutrals / mixed icon sets, with counts and file:line.
      Exact token swaps are fixed (list under 修正結果 › 穩定性); the rest goes to 設計建議. No inventory (quick mode) → write 「無盤點，略過偏離檢查」. -->
 
 | 類別 | 發現 | 次數與位置 | 處理 |
@@ -78,7 +78,7 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 ### 渲染實測
 
 <!-- references/rendered-checks.md: finding counts per probe section, baseline (step 2) vs final (step 4.3), per route and width (375 / 1440).
-     Resource verdicts with the build type (dev or production; bytes 「未驗證（dev build）」 on dev). No browser → 「未驗證（無畫面）」 and the code-level grep result. -->
+     Resource verdicts with the build type (dev or production; bytes 「未驗證（dev build）」 on dev), incl. upscaled images, largest image, font bytes, failed fonts, hero fetchpriority. No browser → 「未驗證（無畫面）」 and the code-level grep result. -->
 
 | 路由 / 寬度 | 項目 | 基準 | 本輪 |
 | ----------- | ---- | ---- | ---- |
@@ -88,6 +88,10 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 <!-- Baseline (diagnosis phase) vs final screenshots: 375 / 768 / 1024 / 1440, 320px reflow, overlays. Regressions or not, unverified items.
      Layout shift score per route and width, before → after, with new or remaining moved elements (stress-mobile §4; unthrottled lower bound).
      shadscan: score before → after (or reason skipped). Cannot capture → write 「未驗證（無畫面）」. -->
+
+## 已豁免
+
+<!-- Only when up-design/waivers.json has entries (start_run `waivers.count` > 0). One line per waived finding that this run hit: check, target, the stored reason. Waived findings are not gaps and are not fixed. `waivers.over_limit` (more than 5) or `waivers.invalid` > 0 → one line saying so: the list needs cleaning. -->
 
 ## 未解決
 

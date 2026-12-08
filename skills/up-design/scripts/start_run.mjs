@@ -117,8 +117,25 @@ try {
   // missing or unreadable: treated as "no inventory"
 }
 
+// Waivers: findings the user judged false or intentional (up-design/waivers.json). Read-only here; never created.
+const WAIVER_LIMIT = 5;
+let waivers = { count: 0, invalid: 0, over_limit: false };
+try {
+  const list = JSON.parse(readFileSync(path.join(stateDir, "waivers.json"), "utf8"));
+  if (Array.isArray(list)) {
+    const ok = (w) => w && typeof w.check === "string" && typeof w.target === "string" && typeof w.reason === "string" && w.reason.trim().length >= 12;
+    const valid = list.filter(ok).length;
+    waivers = { count: valid, invalid: list.length - valid, over_limit: valid > WAIVER_LIMIT };
+  } else {
+    waivers.invalid = 1;
+  }
+} catch (err) {
+  if (err.code !== "ENOENT") waivers.invalid = 1; // unreadable or not JSON
+}
+
 printJson({
   ...scope,
+  waivers,
   created_state_dir: created,
   gitignore,
   has_inventory: Boolean(system?.inventory),

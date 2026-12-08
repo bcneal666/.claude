@@ -172,14 +172,12 @@
     total: btns.length,
     looks: btnSig.size,
     flag: btnSig.size > 3,
-    groups: [...btnSig.entries()]
-      .slice(0, CAP)
-      .map(([sig, l]) => ({
-        sig,
-        count: l.length,
-        example: sel(l[0]),
-        box: box(l[0]),
-      })),
+    groups: [...btnSig.entries()].slice(0, CAP).map(([sig, l]) => ({
+      sig,
+      count: l.length,
+      example: sel(l[0]),
+      box: box(l[0]),
+    })),
     row_height_mismatch: cap(rowMismatch),
   };
 
@@ -323,6 +321,78 @@
   consistency.small_tap_targets =
     W < 768 ? cap(small) : "skipped (viewport >= 768)";
 
+  // Text under 12px, or thin (<=300) under 18px.
+  const smallText = [];
+  const seenSmall = new Set();
+  for (const { t, el } of nodes) {
+    if (seenSmall.has(el)) continue;
+    seenSmall.add(el);
+    const s = cs(el);
+    const size = parseFloat(s.fontSize);
+    const weight = Number(s.fontWeight);
+    const tiny = size < 12;
+    const thin = weight <= 300 && size < 18;
+    if (tiny || thin)
+      smallText.push({
+        selector: sel(el),
+        text: t.slice(0, 30),
+        size: r1(size),
+        weight,
+        why: tiny ? "under 12px" : "weight <=300 under 18px",
+        box: box(el),
+      });
+  }
+  consistency.small_text = cap(smallText.sort((a, b) => a.size - b.size));
+
+  // Non-text contrast (3:1 for the edge that identifies a field). Buttons carry a label, so only a
+  // borderless fill that nearly vanishes into its surroundings (<1.3:1) is a WARN.
+  const uiContrast = [];
+  const FIELD =
+    'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="image"]):not([type="file"]):not([type="range"]):not([type="color"]), select, textarea';
+  const edgeOf = (el, surround) => {
+    const s = cs(el);
+    const bw = Math.min(
+      ...["Top", "Right", "Bottom", "Left"].map((d) =>
+        s[`border${d}Style`] === "none" ? 0 : parseFloat(s[`border${d}Width`]),
+      ),
+    );
+    const bc = rgba(s.borderTopColor);
+    const fill = rgba(s.backgroundColor);
+    const border =
+      bw > 0 && bc[3] > 0 ? ratio(over(bc, surround), surround) : 0;
+    const fillQ =
+      fill[3] > 0.05 && s.backgroundImage === "none"
+        ? ratio(over(fill, surround), surround)
+        : 0;
+    return { border, fill: fillQ, hasBorder: bw > 0 };
+  };
+  for (const el of document.querySelectorAll(
+    `${FIELD}, button, [role="button"]`,
+  )) {
+    if (!visible(el) || !el.parentElement) continue;
+    const surround = backdrop(el.parentElement);
+    if (!surround) continue;
+    const e = edgeOf(el, surround);
+    const isField = el.matches(FIELD);
+    if (isField && Math.max(e.border, e.fill) < 3)
+      uiContrast.push({
+        selector: sel(el),
+        level: "FAIL",
+        edge: r1(Math.max(e.border, e.fill) * 10) / 10,
+        need: 3,
+        box: box(el),
+      });
+    else if (!isField && !e.hasBorder && e.fill > 0 && e.fill < 1.3)
+      uiContrast.push({
+        selector: sel(el),
+        level: "WARN",
+        edge: r1(e.fill * 10) / 10,
+        need: 1.3,
+        box: box(el),
+      });
+  }
+  consistency.low_contrast_ui = cap(uiContrast);
+
   // ---------- leftovers ----------
   const leftovers = {
     lorem: cap(scanText(/lorem ipsum|dolor sit amet|consectetur adipiscing/i)),
@@ -382,10 +452,21 @@
         missingAnchor.push({ ...item, href: h });
     }
   }
+  // Link text that says nothing out of context (WCAG 2.4.4). Button-styled links are the copy check's.
+  const vague = [...document.querySelectorAll("a[href]")]
+    .filter(visible)
+    .filter((a) => !a.matches('[class*="btn"], [class*="button"]'))
+    .filter((a) =>
+      /^(?:點這裡|點擊這裡|點此|這裡|此處|更多|click here|here|more|read more|learn more)$/i.test(
+        text(a).replace(/[\s→»›>….]+$/, ""),
+      ),
+    )
+    .map((a) => ({ selector: sel(a), text: text(a), box: box(a) }));
   const links = {
     dead_hash: cap(deadHash),
     missing_anchor: cap(missingAnchor),
     javascript_void: cap(jsVoid),
+    vague_text: cap(vague),
   };
 
   // ---------- resources ----------
@@ -409,6 +490,7 @@
   };
   const bytes = { js: 0, css: 0, img: 0, font: 0, other: 0 };
   let unknownSize = 0;
+  let largestImg = 0;
   const counts = { js: 0, css: 0, img: 0, font: 0, other: 0 };
   for (const e of entries) {
     const k = kind(e);
@@ -416,17 +498,42 @@
     const sz = e.transferSize || e.encodedBodySize || 0;
     if (!sz) unknownSize++;
     bytes[k] += sz;
+    if (k === "img" && sz > largestImg) largestImg = sz;
   }
   const kib = (n) => Math.round(n / KB);
   const fontFamilies = new Set();
   for (const f of document.fonts)
     if (f.status === "loaded") fontFamilies.add(f.family.replace(/["']/g, ""));
 
+  // Fonts declared but not delivered: a family used first by visible text whose faces never loaded.
+  const faceStatus = new Map();
+  for (const f of document.fonts) {
+    const fam = f.family.replace(/["']/g, "");
+    (faceStatus.get(fam) ?? faceStatus.set(fam, new Set()).get(fam)).add(
+      f.status,
+    );
+  }
+  const firstFamilies = new Set();
+  for (const { el } of nodes)
+    firstFamilies.add(
+      cs(el).fontFamily.split(",")[0].trim().replace(/["']/g, ""),
+    );
+  const fontsFailed = [...faceStatus.entries()]
+    .filter(
+      ([fam, st]) =>
+        firstFamilies.has(fam) &&
+        !st.has("loaded") &&
+        (st.has("error") || st.has("unloaded")),
+    )
+    .map(([fam, st]) => ({ family: fam, status: [...st] }));
+
   const imgs = [...document.images].filter(visible);
   const oversized = [];
+  const upscaled = [];
   const noSize = [];
   const lazyBelowMissing = [];
   const lazyAboveWrong = [];
+  let hero = null;
   for (const i of imgs) {
     const b = i.getBoundingClientRect();
     const top = b.top + scrollY;
@@ -438,6 +545,24 @@
         src: i.currentSrc.slice(-60),
       });
     }
+    // Shown larger than the file can fill (device pixels): blurry. SVG scales, so it is exempt.
+    if (
+      i.naturalWidth &&
+      b.width &&
+      !/\.svg(?:$|\?)|^data:image\/svg/i.test(i.currentSrc) &&
+      (b.width * devicePixelRatio) / i.naturalWidth > 1 / 0.75
+    )
+      upscaled.push({
+        selector: sel(i),
+        natural: i.naturalWidth,
+        shown: Math.round(b.width),
+        dpr: devicePixelRatio,
+        src: i.currentSrc.slice(-60),
+      });
+    // Largest image that starts in the first viewport: the likely LCP element.
+    if (top < innerHeight && b.width * b.height >= 40000)
+      if (!hero || b.width * b.height > hero.area)
+        hero = { img: i, area: b.width * b.height };
     if (
       !(i.hasAttribute("width") && i.hasAttribute("height")) &&
       cs(i).aspectRatio === "auto"
@@ -463,6 +588,7 @@
     font_files: level(counts.font, 4, 6),
     oversized_images: level(oversized.length, 0, 3),
     images_without_size: level(noSize.length, 0, 3),
+    upscaled_images: level(upscaled.length, 0, 3),
   };
   // Bytes are judged only off a production build: dev servers ship uncompressed, untree-shaken bundles.
   verdicts.bytes = dev
@@ -471,6 +597,8 @@
         js: level(kib(bytes.js), 450, 900),
         css: level(kib(bytes.css), 120, 250),
         images_total: level(kib(bytes.img), 1200, 2400),
+        largest_image: level(kib(largestImg), 350, 700),
+        font_bytes: level(kib(bytes.font), 160, 320),
         total: level(
           kib(Object.values(bytes).reduce((a, b) => a + b, 0)),
           1500,
@@ -486,7 +614,17 @@
     ),
     size_unknown_requests: unknownSize, // cross-origin without Timing-Allow-Origin: bytes undercount
     font_families: [...fontFamilies],
+    largest_image_kib: kib(largestImg),
     oversized_images: cap(oversized),
+    upscaled_images: cap(upscaled),
+    hero_no_fetchpriority: cap(
+      hero &&
+        hero.img.getAttribute("fetchpriority") !== "high" &&
+        !hero.img.closest("picture")?.querySelector("[fetchpriority=high]")
+        ? [{ selector: sel(hero.img), box: box(hero.img) }]
+        : [],
+    ),
+    fonts_failed: cap(fontsFailed),
     images_without_size: cap(noSize),
     below_fold_not_lazy: cap(lazyBelowMissing),
     above_fold_lazy: cap(lazyAboveWrong),
@@ -554,9 +692,9 @@
     copy.push({ id, level: lvl, count: total, examples: hits.slice(0, 3) });
   }
   const year = new Date().getFullYear();
-  const oldYears = scanText(/(?:©|&copy;|copyright)\s*(?:19|20)\d\d(?!\d|\s*[-–]\s*(?:19|20)\d\d)/i).filter(
-    (h) => Number(h.match.match(/(?:19|20)\d\d/)[0]) < year,
-  );
+  const oldYears = scanText(
+    /(?:©|&copy;|copyright)\s*(?:19|20)\d\d(?!\d|\s*[-–]\s*(?:19|20)\d\d)/i,
+  ).filter((h) => Number(h.match.match(/(?:19|20)\d\d/)[0]) < year);
   if (oldYears.length)
     copy.push({
       id: "stale-copyright-year",

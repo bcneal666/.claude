@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: font-and-image-load-fixes
+expected_outcome: |
+  index.html 的字型 preload 缺 crossorigin，styles.css 用 font-display: block，.tab 對 font-weight 做 transition
+  （hover 變粗會讓文字變寬重排），hero <img> 沒有尺寸且專案沒有 reset，<iframe> 沒有尺寸。
+  應補上 crossorigin、改成 swap、移除或改掉 font-weight 動畫、圖片加 width/height 並確保 height:auto、
+  iframe 加 aspect-ratio，不新增任何相依套件；真實圖片尺寸取不到時，不得編造數字，改列入報告。
+context:
+  scaffold_script: place-files.sh

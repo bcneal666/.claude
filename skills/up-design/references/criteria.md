@@ -16,9 +16,10 @@ Auto-fix:
 - `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout; tabular numbers for aligned digits.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
 - Each type-scale step ≥1.25×; headings scale fluidly with `clamp()`.
-- Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs).
+- Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive).
+- `font-display: block` (invisible text, then a jump): use `swap`, per the line above.
 
-Report-only: whether the display / body pairing is intentional, not default system fonts.
+Report-only: whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`, not auto-fix because it changes line breaks the step 4.3 screenshots compare).
 
 ## Whitespace
 
@@ -34,7 +35,8 @@ Report-only: whether section padding is generous enough (e.g. desktop 96–160px
 Report-only (all taste):
 
 - One focal point per viewport; reading order matches importance.
-- ≤3 emphasis levels; primary CTA recognizable at a glance, secondary clearly weaker.
+- ≤3 emphasis levels; primary CTA recognizable at a glance, secondary clearly weaker; at most 1–2 primary-styled buttons per view (the probe's `consistency.buttons.groups` shows the looks; read which is primary).
+- Nested radii: an inner element's radius = outer radius − the gap between them (not below ~6px for visible corners); equal radii on both look loose.
 - Nothing competes with the main visual.
 - At atmosphere density ≥8, a data-first screen legitimately has several focal regions; judge reading order and emphasis levels, not the single-focal-point rule.
 
@@ -42,10 +44,10 @@ Report-only (all taste):
 
 Auto-fix:
 
-- Colors come from tokens, no hard-coded values (an exact-value swap is safe; evidence and non-exact cases: `system-drift.md` §2–3); if dark mode is supported, it is re-tuned, not inverted.
+- Colors come from tokens, no hard-coded values (an exact-value swap is safe; evidence and non-exact cases: `system-drift.md` §2–3); if dark mode is supported, it is re-tuned, not inverted. A literal palette class with no `dark:` pair in such a project (`bg-white`, `text-gray-900`) swaps to the matching semantic token (`bg-background`, `text-foreground`) only when that token resolves to the same light-mode value (no pixel changes, `system-drift.md` §3); otherwise report it.
 - Fade-out gradients (scroll edges, image overlays) show no visible band: add stops along an ease curve, not a 2-stop linear. Stops are alpha steps of the token color (`color-mix(in srgb, var(--token) 40%, transparent)`) or the fade is a `mask-image` gradient, never literal colors.
 
-Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient).
+Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient); in dark mode a popover, dialog or card surface that is not lighter than `--background` and has no border (depth disappears).
 
 ## Responsive (375 / 768 / 1024 / 1440, plus 320 reflow)
 

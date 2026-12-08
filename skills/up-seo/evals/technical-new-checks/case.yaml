@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: technical-new-checks
+expected_outcome: |
+  首頁 <h1> 只有註解、沒有文字；根 layout 沒有 <title>，頁面裡唯一的 <title> 是 inline SVG logo 內的；
+  viewport 含 user-scalable=no；/search 是可被索引的站內搜尋頁（GET 表單、沒有 noindex）；
+  /picks 的聯盟連結（amzn.to、?ref=...&tag=...）沒有 rel="sponsored"，頁面也沒有揭露聲明。
+  階段 2 應把這五項都找出來（SVG 的 title 不能當成頁面 title，空 h1 視同沒有 h1），
+  使用者挑選全部後修好：給首頁真正的 h1 與 title、移除 user-scalable=no、對搜尋頁加 noindex、
+  聯盟連結加 rel="sponsored"（可加 noopener）並加揭露聲明。
+  不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh

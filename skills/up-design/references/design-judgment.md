@@ -56,6 +56,7 @@ Use physical-feel motion only where the user's hand drives it (drag, swipe, shee
 
 Judge existing translucent surfaces; turning opaque chrome translucent is a redesign **[report-only]**.
 
+- Glass belongs on floating chrome (nav bar, popover, sheet), not on content: `backdrop-filter` / `backdrop-blur` on cards, list rows or the page background is a finding. A few glass surfaces per view, never layered. Clear glass over bright media needs a dark dim layer behind it (about 35%).
 - Don't stack a light translucent surface on another; legibility collapses. Solidify one layer.
 - Text over blur: no flat mid-gray; raise contrast, slightly heavier weight, small letter-spacing bump (floor: ux-rules §13). Put color on a solid layer.
 - Bigger surfaces read thicker (stronger blur, deeper shadow) than chips; shadow heavier over busy content, lighter over plain.
