@@ -61,6 +61,8 @@ Press feedback 100–160ms · tooltip, small popover 125–200ms · dropdown, se
 - Rapid triggers (toasts, toggles, items added repeatedly) use `transition` or a spring, which retarget from the current state. `@keyframes` there → blocked: they restart from zero.
 - Entry without JS: `@starting-style`.
 - Drag, swipe, sheets, gesture code: see ux-rules §7.
+- Blocked: an `isAnimating` guard or a trigger disabled while it animates; an overlay still catching clicks while it fades out (needs `pointer-events: none` from the moment closing starts); state set on `animationend` / `transitionend` or a timeout that nothing cancels (state changes on the click, never when the animation ends); a changing `key` or re-applied `initial` that replays the animation from zero.
+- Test in the browser when one is available, otherwise mark 未驗證: interrupt at about 30% and 70% of the duration and read `transform` / `opacity` each frame (a jump is a value that moves far more in the frame after the click than in the frames around it); toggle five times within one second (it must end in the state of the last click); press Esc halfway (it closes and focus returns to the trigger); click the page behind it while it closes (the click goes through).
 
 ### 3.6 Asymmetric timing
 

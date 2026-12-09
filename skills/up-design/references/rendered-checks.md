@@ -33,15 +33,20 @@ Quick mode: probe only routes that contain in-scope files. A route the quick sco
 | `buttons`                | `looks` > 3, or `row_height_mismatch` non-empty | Look = background, border, radius, height, font size. Variants chosen by the design system (primary, secondary, ghost, destructive) are 3 or fewer; more means drift. A row of buttons at two heights is always a finding |
 | `text_links`             | `looks` ≥ 3                                     | Inline links in running text: color, underline, weight                                                                                                                                                                    |
 | `heading_scale`          | any entry                                       | Adjacent heading levels closer than 1.25× (criteria.md Typography)                                                                                                                                                        |
+| `heading_alignment`      | any entry                                       | Three or more h2s where one or two differ in alignment from the rest (centered vs started): the minority ones are listed |
 | `misaligned_lists`       | any entry                                       | Stacked siblings whose left edges differ by 1–8px: a sub-grid mistake, not a design choice                                                                                                                                |
+| `misaligned_rows`        | any entry                                       | Side-by-side siblings of equal height whose tops differ by 1–8px: cards in a row that do not line up |
 | `nested_boxes`           | any entry                                       | A bordered / shadowed / filled box inside two others (card in card in card)                                                                                                                                               |
+| `stat_over_heading`      | any entry                                       | A bare figure set at 1.08× the h2 or more. Landing-page lead: skip at atmosphere density ≥ 7 (a data-first screen sets figures large on purpose) |
+| `hero_actions`           | `flag` (more than 2 outside header and nav)     | Actions in the first viewport. Landing-page lead, skipped at density ≥ 7; one primary and one secondary is the usual ceiling |
+| `surface_colors`         | `flag` (more than 3)                            | Distinct flat full-width section backgrounds. Base, surface and inverse make 3. Landing-page lead, skipped at density ≥ 7; check `groups` against the tokens before reporting |
 | `caption_touching_image` | any entry                                       | Caption under 4px from its picture. A gap of 3–4px from the inline-image baseline is the usual cause                                                                                                                      |
 | `low_contrast`           | any entry                                       | Text under 4.5:1 (3:1 large) against its opaque backdrop. Text over images or gradients is skipped, not passed: check it by eye                                                                                           |
-| `small_tap_targets`      | any entry at width < 768                        | Under 44×44; inline text links are exempt; ux-rules §5 holds the spacing rule                                                                                                                                             |
+| `small_tap_targets`      | any entry                                       | `min` 44 under 768px wide, 24 at 768 and up (WCAG 2.5.8; its spacing exception is judged from the screenshot); inline text links are exempt; ux-rules §5 holds the spacing rule                                                                                                                                             |
 | `small_text`             | any entry                                       | Text under 12px, or weight ≤300 under 18px (thin strokes break up at small sizes). Report-only: changing a size changes the layout                                                                                        |
 | `low_contrast_ui`        | any entry                                       | Non-text contrast (WCAG 1.4.11). `FAIL`: a text field whose border and fill both sit under 3:1 against its surroundings. `WARN`: a borderless button fill under 1.3:1. Focus rings are not measured here (ux-rules §13)  |
 
-`leftovers`: `lorem`, `placeholder_brackets`, `template_tokens`, `todo_markers`, `markdown_residue`, `chat_residue`, `broken_images`. Any hit is a finding.
+`leftovers`: `lorem`, `placeholder_brackets`, `template_tokens`, `todo_markers`, `markdown_residue`, `chat_residue`, `placeholder_contact` (example.com, a phone number of one repeated digit, 555-01xx, 1234567, 「示意圖」, "stock photo", "for illustration"), `broken_images`. Any hit is a finding.
 
 `links`: `dead_hash` (`href="#"`), `missing_anchor` (`#id` with no target), `javascript_void`, `vague_text` (a link whose whole text is 「點這裡」「更多」, "here", "read more", so it says nothing out of context; button-styled links belong to the copy check).
 
@@ -64,7 +69,7 @@ Thresholds adapted from a published landing-page budget; WARN above the first nu
 | Images total (KiB)                                | 1200      | 2400      |
 | Total transfer (KiB)                              | 1500      | 3000      |
 
-Probe `resources` also reports two leads with no threshold. `hero_no_fetchpriority`: the largest image starting in the first viewport has no `fetchpriority="high"`. `fonts_failed`: a family that visible text asks for first, declared with `@font-face`, none of whose faces loaded (404, wrong path, blocked); system fonts never appear here. The byte rows (largest image, fonts) follow `verdicts.bytes`: 「未驗證（dev build）」 off a production build. Upscaled images are judged at the probe's `viewport.dpr`; a 1× file at DPR 2 is blurry too, so say which DPR the run used.
+Probe `resources` also reports leads with no threshold. `bg_image_below_fold`: a CSS `background-image` photo below the first screen, which cannot lazy-load (a real `<img loading="lazy">` can). `duplicate_images`: one large image URL shown two or more times. `hero_no_fetchpriority`: the largest image starting in the first viewport has no `fetchpriority="high"`. `fonts_failed`: a family that visible text asks for first, declared with `@font-face`, none of whose faces loaded (404, wrong path, blocked); system fonts never appear here. The byte rows (largest image, fonts) follow `verdicts.bytes`: 「未驗證（dev build）」 off a production build. Upscaled images are judged at the probe's `viewport.dpr`; a 1× file at DPR 2 is blurry too, so say which DPR the run used.
 
 `size_unknown_requests` > 0 means cross-origin files without `Timing-Allow-Origin`: the byte totals undercount, say so. `below_fold_not_lazy` and `above_fold_lazy` feed the ux-rules §9 image rules (below the fold lazy, the hero not).
 
@@ -80,15 +85,15 @@ Record the counts and verdicts in the report's 「渲染實測」 table and the 
 - Low contrast where a project token with enough contrast already exists for that role (text on that surface): swap to that token. No suitable token → suggestion, not a new color.
 - `href="#"` used as a button: make it a `<button type="button">`. `javascript:void(0)`: same.
 - `#id` with no target when exactly one element obviously matches (a section titled the same, an id differing by case or a dash): point the link at it.
-- Tap target under 44px: enlarge the hit area with padding, `pointer-coarse:`, or an invisible `::before` hitbox (`position: absolute; inset: -Npx`, which leaves layout and the visual size untouched; ux-rules §5).
+- Tap target under 44px (touch widths; at 768 and up the 24px finding is report-only): enlarge the hit area with padding, `pointer-coarse:`, or an invisible `::before` hitbox (`position: absolute; inset: -Npx`, which leaves layout and the visual size untouched; ux-rules §5).
 - `low_contrast_ui` where a project token with enough contrast exists for that role (border, input edge): swap to it. No suitable token → suggestion, not a new color.
 - Hero image without `fetchpriority="high"` (and not `loading="lazy"`): add the attribute.
 
-**Report only (「設計建議（未套用）」):** button looks, text-link looks, heading scale, misaligned lists, nested boxes, caption gap (each with the target value and places), small text, vague link text, failed fonts (a path or file only the user can supply), and copy tells.
+**Report only (「設計建議（未套用）」):** button looks, text-link looks, heading scale, misaligned lists and rows, mixed heading alignment, oversized figures, hero actions, surface colors, nested boxes, caption gap (each with the target value and places), small text, desktop targets under 24px, vague link text, failed fonts (a path or file only the user can supply), and copy tells.
 
-**Report only (「診斷」), never edit:** leftovers. Lorem, `[Company Name]`, TODO text and chat residue need real content only the user has; inventing it is worse than leaving it. A broken image needs an asset: list the `src`. So does an upscaled image: list `src`, shown size and the width a sharp version needs.
+**Report only (「診斷」), never edit:** leftovers. Lorem, placeholder contact details, `[Company Name]`, TODO text and chat residue need real content only the user has; inventing it is worse than leaving it. A broken image needs an asset: list the `src`. So does an upscaled image: list `src`, shown size and the width a sharp version needs.
 
-**「未解決」:** oversized images and font files over budget (need new assets), bundle weight (needs a build change), missing anchors with no obvious target, anything needing a new dependency.
+**「未解決」:** a CSS background photo below the fold (needs an `<img>` or a component change), a duplicated large image when the page needs two crops, oversized images and font files over budget (need new assets), bundle weight (needs a build change), missing anchors with no obvious target, anything needing a new dependency.
 
 ## 5. Fallback without a browser
 

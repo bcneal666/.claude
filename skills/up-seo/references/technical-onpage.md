@@ -23,10 +23,14 @@ Items read: check → finding → fix (priority, rubric in §14).
 - `Sitemap:` missing, relative or on another host → `Sitemap: https://<canonical-host>/sitemap.xml`. (medium)
 - File over 500 KiB (generated e-commerce disallow lists): Google ignores everything after that → collapse patterns, drop dead rules. (low)
 - Live 5xx: Google stops crawling the site for 12 hours, then uses its cached copy → make it answer 200. (high)
+- Live 4xx (except 429): Google treats it as no robots.txt, so every `Disallow` stops applying → restore the file. (medium)
+- Syntax: Google ignores invalid lines and unknown directives silently. A line without a colon, a typo (`Dissallow`), an empty `User-agent` or `Sitemap` value, or a `Noindex:` line (only `user-agent`, `allow`, `disallow` and `sitemap` count) means the intended rule is not applied → fix the line; use a `noindex` meta tag or header. (medium)
 
-**noindex / X-Robots-Tag** (grep `noindex`, `index: false`, `X-Robots-Tag` in `next.config.*`, `vercel.json`, `netlify.toml`, `_headers`, middleware):
+**noindex / X-Robots-Tag** (grep `noindex`, `content="none"`, `index: false`, `X-Robots-Tag` in `next.config.*`, `vercel.json`, `netlify.toml`, `_headers`, middleware; `robots` and `googlebot` meta names count):
 
 - In a root layout, a shared head, or an env flag on in production → remove or scope it. (high)
+- `none` equals `noindex, nofollow`, so a grep for `noindex` alone misses it → treat it as noindex. `noimageindex` on pages with images that should rank in image search → remove. (medium)
+- The server HTML carries `noindex` and client code later removes it (or a static `index.html` robots or canonical tag that helmet/`useHead` rewrites after load): Google may skip rendering a page whose raw HTML says `noindex`, and may ignore a JS-changed canonical → put the final value in the server HTML. (medium, **inferred**)
 - On sitemap URLs, or with a canonical to another URL → keep one signal. (medium)
 - Snippet and expiry tokens on pages meant to rank: `nosnippet` or `max-snippet:0` removes the snippet (medium); an `unavailable_after` date already past acts like `noindex` (high). `noodp`/`noydir` are dead → delete. (low)
 - Robots meta and `X-Robots-Tag` disagree: the most restrictive wins → keep one source. (medium)
@@ -66,7 +70,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 
 - Root layout `alternates: { canonical: '/' }` inherited by every page → per-page self-canonical. (high)
 - Missing on indexable pages → absolute self-canonical. (medium)
-- Rendered with `localhost`, a preview host, `http://` or the wrong `www`/slash form → fix the base URL source. (high)
+- Rendered with `localhost`, a preview host, `http://` or the wrong `www`/slash form → fix the base URL source. (high) A different production domain (a starter template's or a previous site's host) → set the project's own; keep it only when a deliberate cross-domain canonical is confirmed. (high)
 - Target non-200, redirecting, `noindex`, blocked by robots.txt, itself canonical to another URL (chain A→B→C), or carrying params (`?utm_`) → the clean final URL. (medium)
 - Two canonical tags (static + helmet, layout + page, plugin + manual), or one in `<body>`, which Google ignores → one tag in `<head>`. (medium)
 - Canonical tag carrying `hreflang`, `media`, `type` or `lang` is ignored; a `#fragment` in the href → plain `<link rel="canonical" href>` with the bare URL. (medium)
@@ -79,7 +83,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 
 - Internal search results (`?q=`, `?s=`, `/search`) indexable, or a GET form minting unbounded query URLs → `noindex`, keep them out of the sitemap, disallow only if crawl load matters. (medium)
 - Hidden text: 80+ characters under inline `display:none`, `font-size:0`, negative `text-indent` or `opacity:0`, excluding nav, dialogs and `sr-only` → show it or delete it; Google's spam policies name hidden text. (medium)
-- Indexable sort/filter params, or `?utm_` in internal links → canonical to the clean URL, strip tracking from links. (medium; session IDs in URLs high)
+- Indexable sort/filter params, or tracking params (`utm_*`, `gclid`, `fbclid`, `msclkid`, `dclid`, `gbraid`, `wbraid`, `srsltid`, `mc_cid`, `mc_eid`) in internal links, canonicals or the sitemap → canonical to the clean URL, strip tracking from links. (medium; session IDs in URLs high)
 - Tag/category pages with 0–1 items, placeholder copy (`Lorem ipsum`, `Coming soon`), near-identical generated pages → noindex, consolidate or fill. (medium)
 - Thin by count: an indexable page under ~150 visible words (house heuristic, **inferred**), excluding `script`, `style`, `noscript`, `svg` text; count CJK, Thai, Lao, Khmer and Burmese with `Intl.Segmenter`, since a whitespace split sees one word. Put a separator at block-tag boundaries first, or minified `<p>a</p><p>b</p>` counts as one word. → fill, merge or noindex. (medium)
 - Rendering leftovers in visible text: mojibake (`â€™`, `Ã©`), literal Markdown (`**bold**`) from an MDX misconfiguration, unrendered `{{ }}`, `${}`, `{% %}` or `<% %>`, `[object Object]`, visible `TODO`/`FIXME` → fix the pipeline. (medium)
@@ -158,6 +162,7 @@ Grep `<img`, `<Image`, `<NuxtImg`, `<Picture`, markdown `![`.
 - Content image without `alt` → describe it; decorative gets `alt=""`. (medium) Alt that is a filename or keywords → rewrite. (low)
 - No `width`/`height` or `aspect-ratio`; `next/image` `fill` in an unsized parent → set them; they cause CLS. (medium)
 - `loading="lazy"` on the hero or LCP image → eager and prioritized: `fetchpriority="high"`; Next ≤15 `priority`; Next 16+ `preload`, or `loading="eager"` + `fetchPriority="high"`; Nuxt `<NuxtImg preload>`. (medium)
+- `<picture>` without an inner `<img>`: nothing renders and Google indexes `<img>` → add the fallback `<img>` with `src` and `alt`. (medium) Product or content photos set as CSS `background-image` don't reach Google Images → use `<img>` (low, **inferred**).
 - Photos as PNG/JPEG over ~200 KB (`find public static -size +200k \( -iname '*.png' -o -iname '*.jp*g' \)`), or `images.unoptimized: true` → WebP/AVIF with `srcset`/`sizes`. (medium)
 - Responsive images without `sizes` (browser assumes `100vw`), below-fold images not lazy, names like `IMG_1234.jpg` → add `sizes`, `loading="lazy"`, descriptive names. (low)
 
@@ -172,7 +177,8 @@ Stage 1 picks types for AI citation; here check validity. Grep `application/ld+j
 - Stores: `Product` without `image`, `brand` or an identifier the catalog holds (`gtin`, `mpn`, `sku`) → add them. Out-of-stock items answering 404, or discontinued ones an empty 200 → temporarily out: 200 with `availability: OutOfStock`; gone for good: 301 to the replacement, else 404/410. (medium) A product feed the repo generates (Merchant Center, Shopify) whose price, availability or `gtin` differs from the page or its JSON-LD → generate both from one record. (medium)
 - Relative URLs, dates without timezone, conflicting duplicate blocks, no `Organization` + `WebSite` on the homepage → absolute URLs, ISO 8601, one block per entity. (low)
 - `@id` graph: grep the `@id` constants across templates. Each is absolute; one `@id` keeps one `@type`; every reference (`publisher` → `#org`) points at a declared `@id`; one organization isn't split over two `@id`s or given two logos or phones. (medium)
-- Also required: `Event` needs `name`, `startDate`, `location`; `SoftwareApplication` needs `applicationCategory`, `operatingSystem`. (medium) `Event` should carry `eventStatus` and `eventAttendanceMode`; a past or cancelled event still `EventScheduled` → set `EventCancelled`/`EventPostponed`, or drop the markup. (medium)
+- Also required: `Event` needs `name`, `startDate`, `location` (with `address` and `name`); `SoftwareApplication` (and its `MobileApplication`/`WebApplication` subtypes) needs `name`, `offers.price` (0 when free) and one of `aggregateRating` or `review`, while `applicationCategory` and `operatingSystem` are only recommended. (medium) A software page with no visible rating or review earns no rich result: don't add markup to chase one. A past or cancelled event still `EventScheduled` → set `EventCancelled`/`EventPostponed`, or drop the markup. Online-only events (no physical `location`) aren't eligible for Google's event result: keep the markup only for other engines. (medium)
+- Enumeration values must be real members: `availability: "in stock"` or `itemCondition: "new"` is not `InStock` / `NewCondition` → use the member name or its `https://schema.org/` URL. (medium) `Product` `offers.priceValidUntil` in the past (often a template value copied unchanged) can suppress the snippet → drop it or set a real future date. (medium)
 - `VideoObject` (grep `<video`, YouTube/Vimeo iframes): needs `name`, `thumbnailUrl`, `uploadDate`, `duration` as ISO 8601 → add. (medium) `Review` needs `itemReviewed`, `author`, `reviewRating`; `author` as a plain string → a `Person` or `Organization` object. (low)
 - Microdata or RDFa (`itemscope`, `typeof`) counts as structured data: where it overlaps JSON-LD with different values, keep one. (low)
 - FAQPage and HowTo: don't expect a Google rich result from them (absent from Google's search gallery). `WebSite` `SearchAction` yields no sitelinks search box; `WebSite` sets the site name.
@@ -180,7 +186,7 @@ Stage 1 picks types for AI citation; here check validity. Grep `application/ld+j
 
 ## 8. Core Web Vitals: code causes
 
-Field thresholds (75th percentile): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Code shows causes, not scores, so these are **inferred** and medium.
+Field thresholds (75th percentile): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Code shows causes, not scores, so these are **inferred** and medium, unless the §12 PageSpeed check returned field data for that URL (then **verified**).
 
 - **LCP**: hero lazy or unprioritized (§6), client-rendered, or a CSS `background-image` → server-rendered `<img>` with priority. Head `<script src>` without `defer`/`async`/`type="module"` → defer. Unchanging pages rendered per request (`force-dynamic`, `cache: 'no-store'`, `getServerSideProps`), or live TTFB above ~0.8 s → static or ISR.
 - **CLS**: images, iframes, embeds or ad slots without reserved size; banners pushing content down → `aspect-ratio`/`min-height`, overlay banners. Ad-slot changes follow the project's AdSense rules.
@@ -236,6 +242,10 @@ curl -sI -m 15 -H 'Accept-Encoding: br,gzip' "$U/" | grep -iE '^(content-encodin
 
 The title in the grep is the first `<title>` outside any inline `<svg>`: an icon's `<title>` is not the page title.
 
+**User-agent parity** (**inferred**): on the homepage and one URL per template, fetch once with `-A "Googlebot/2.1 (+http://www.google.com/bot.html)"` and once with the default agent, and compare `x-robots-tag`, robots meta, canonical and `<title>`. Report only when both answer 200 and neither is a challenge page, and one of those differs (bot-only `noindex`, a stale prerender snapshot) → serve the same HTML to both. (medium; high for `noindex`) A 403 or challenge to the spoofed agent may be IP verification working: unverified, not a finding.
+
+**Field Core Web Vitals** (optional, one request per URL, homepage plus one per template, at most 10): `curl -s -m 60 "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=$U&strategy=mobile&category=performance"` sends the URL to Google's PageSpeed Insights API. Read `loadingExperience.metrics.*.category` (`FAST`, `AVERAGE`, `SLOW`) and use those, not raw numbers. The quota without an API key isn't documented and Google plans to drop CrUX data from this API: a 429, a quota error, or no `loadingExperience.metrics` (too little traffic, URL not public) is **unverified**, never a pass; `originLoadingExperience` is origin-level, so label it so. Don't retry past one attempt.
+
 Then try the §2 variants. `HEAD` rejected (405) → `curl -s -D - -o /dev/null`. A 403 or challenge page is a WAF rule: mark Googlebot access unverified.
 
 **Challenge pages are not content.** Treat a response as blocked (tag unverified; audit nothing from its body) when: status 202; a 2xx whose `<title>` is "Just a moment...", "Attention Required!", "One moment, please..." or "Checking your browser"; a 503 whose body has `challenge-platform`, `cf-browser-verification` or "verifying you are human"; a 2xx body pointing at `/.well-known/sgcaptcha/` (SiteGround); or a `cf-mitigated` header. 429 is rate-limited, not blocked: honor `Retry-After`, retry once, stop after 3 refused URLs and mark the report incomplete.
@@ -249,13 +259,14 @@ List under "needs live verification" with the tool, never as pass or fail.
 - Index status, Google-selected canonical, Googlebot's render, WAF blocks, manual actions → Search Console URL Inspection and Manual actions (`site:` is approximate).
 - Rankings, impressions, CTR, title rewrites → Search Console Performance. Impressions, CTR and average position were misreported from May 13, 2025 to April 27, 2026 (clicks were not): don't compare those metrics across that range (Search Console Help, "Data anomalies").
 - Field Core Web Vitals → PageSpeed Insights (CrUX) or Search Console; Lighthouse is lab data.
+- AI Overviews or AI Mode never showing the site → Search Console › Settings › Search generative AI: the property may be set to exclude its links and content (needs user; no effect on AI training).
 - Rich-result eligibility of JS-injected markup → Rich Results Test; types outside Google's gallery → Schema Markup Validator (validator.schema.org).
 
 ## 14. Output format
 
 Open with a **Blockers** block, ahead of everything else: site-wide `noindex`, `Disallow: /` for `*` in production, or pages with no or empty `<title>`; nothing else matters while those hold.
 
-On a preview or platform host (`*.vercel.app`, `*.pages.dev`), `noindex` and `Disallow` are expected: don't rate them high, check instead that the production environment's default is index/allow.
+On a preview or platform host (`*.vercel.app`, `*.pages.dev`), `noindex` and `Disallow` are expected: don't rate them high, check instead that the production environment's default is index/allow. List them under "must change at launch" so they aren't mistaken for passes.
 
 Pages deliberately `noindex` or canonical to another URL go in a short "confirm intent" list, not as findings.
 

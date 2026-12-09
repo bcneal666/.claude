@@ -34,6 +34,7 @@ Arguments: `$ARGUMENTS`
    - Pick findings; apply the selected fixes in scope, then re-run each applied finding's grep or curl and record fixed or still failing. None picked → continue.
 
 3. **Stage 2 — technical and on-page.** Read `references/technical-onpage.md`, plus `references/international-local.md` when the context block shows multiple locales or a local business (yes or unknown). Audit crawlability, indexation, metadata, canonical/hreflang, structured data and performance; run the live-URL checks when a URL is available; output prioritized findings with fixes. Same pick-and-apply flow, including the re-check. Skip items already fixed in stage 1.
+   - After applying, also re-run the checks of areas that passed earlier and that the edited files touch; report any that now fail as regressions.
 
 4. **Stage 3 — programmatic.** Read `references/programmatic.md`. Evaluate which playbooks fit this project's real data and propose a plan: pattern, URL structure, template, unique value per page, quality safeguards. Plan only; do not generate pages.
    - Present the plan; the user picks via AskUserQuestion. Implement only the template/route scaffolding selected, with a small pilot set, never mass pages. The answer "programmatic does not fit here" is a valid plan.

@@ -47,7 +47,7 @@ Auto-fix:
 - Colors come from tokens, no hard-coded values (an exact-value swap is safe; evidence and non-exact cases: `system-drift.md` §2–3); if dark mode is supported, it is re-tuned, not inverted. A literal palette class with no `dark:` pair in such a project (`bg-white`, `text-gray-900`) swaps to the matching semantic token (`bg-background`, `text-foreground`) only when that token resolves to the same light-mode value (no pixel changes, `system-drift.md` §3); otherwise report it.
 - Fade-out gradients (scroll edges, image overlays) show no visible band: add stops along an ease curve, not a 2-stop linear. Stops are alpha steps of the token color (`color-mix(in srgb, var(--token) 40%, transparent)`) or the fade is a `mask-image` gradient, never literal colors.
 
-Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient); in dark mode a popover, dialog or card surface that is not lighter than `--background` and has no border (depth disappears).
+Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient); in dark mode a popover, dialog or card surface that is not lighter than `--background` and has no border (depth disappears); one color, one meaning (the accent or link color also styling non-interactive text, a status color used as decoration, so a user cannot tell what is clickable or what is an alert).
 
 ## Responsive (375 / 768 / 1024 / 1440, plus 320 reflow)
 

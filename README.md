@@ -72,6 +72,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - System inventory and drift check against the project's own tokens; atmosphere dials (density, variance, motion) that never excuse motion removal
 - Rendered-page probe: button and link consistency, contrast, leftover content, dead links, resource budget, Chinese copy tells
 - Conditional AI-feature UX checks, permission-in-context rule, a screen-job and specificity test for suggestions
+- Interruptibility checks (causes and a 30%/70% interrupt test), English copy tells, 24px desktop targets, scroll-reveal fallback, frontmatter color-pair contrast
 - A 保留 list of what must not change, so a fix does not flatten what works
 
 </details>
@@ -148,7 +149,12 @@ Personal global Claude Code configuration shared across projects: skills, status
 
 The built-in system prompt gives only a date snapshot at session start, so `inject-datetime` supplies the full time. Cleanup details are under Settings.
 
-`git-secret-guard` scans added lines and untracked files for private keys, common API tokens, hard-coded credentials and `.env` files (`.env.example` is allowed). Add `secret-scan:allow` to a line to skip a false positive. Skill directories (`.claude/skills/<name>/`, `.agents/skills/<name>/`) whose name is listed in the repo's `skills-lock.json` are not scanned; hand-written skills are. It fails open: any internal error lets the command through.
+`git-secret-guard` details:
+
+- Scans added lines and untracked files for private keys, common API tokens, hard-coded credentials and `.env` files (`.env.example` is allowed)
+- Add `secret-scan:allow` to a line to skip a false positive
+- Skill directories (`.claude/skills/<name>/`, `.agents/skills/<name>/`) whose name is listed in the repo's `skills-lock.json` are not scanned; hand-written skills are
+- Fails open: any internal error lets the command through
 
 ## 🔌 Plugins
 

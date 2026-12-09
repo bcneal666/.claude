@@ -1,0 +1,10 @@
+---
+tags: [skill-creator, up-seo]
+max_turns: 80
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---
+
+/up-seo 幫我檢查這個燈具網站的技術面和頁面 SEO
+
+Input files: package.json, CLAUDE.md, .gitignore, app/layout.tsx, app/page.tsx, app/gadget/page.tsx, app/photos/page.tsx, app/shop/page.tsx, public/robots.txt

@@ -72,7 +72,7 @@ The same correction on two or more different components is evidence for the clas
 
 DESIGN.md sections are fixed, in this order: **Atmosphere · Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy**. DESIGN.md or the section missing → create it; skeleton in `assets/design-md-template.md`. **Existing DESIGN.md in another layout** (it starts `# Design System:` or has numbered sections such as 「Visual Theme & Atmosphere」「Color Palette & Roles」「Typography Rules」「Component Stylings」「Layout Principles」): keep its structure. Add each rule under the nearest matching section (Motion and Interaction rules go under Component Stylings, copy rules under Visual Theme & Atmosphere unless it has a copy section), in the same bold-rule / `Why:` / dated-comment format; never add our skeleton beside it and never reorder it.
 
-**DESIGN.md with YAML frontmatter** (the file starts with `---` and a `name:` / `colors:` / `typography:` / `rounded:` / `spacing:` block, then unnumbered sections such as Brand & Style, Colors, Typography, Layout & Spacing, Elevation & Depth, Shapes, Components) is also another layout: same handling, with the closest-section map Motion and Interaction → Components, Surfaces → Elevation & Depth, Color → Colors, Spacing & layout → Layout & Spacing, Copy → Brand & Style, Atmosphere → Brand & Style. **Never edit the frontmatter**: its tokens are data other tools parse, and a rule is prose. A `.stitch/DESIGN.md` is a generated extraction of the code and is overwritten when it is regenerated: read it as tokens, never write rules into it; rules go in the root `DESIGN.md` (create it from the skeleton when only `.stitch/DESIGN.md` exists).
+**DESIGN.md with YAML frontmatter** (the file starts with `---` and a `name:` / `colors:` / `typography:` / `rounded:` / `spacing:` block, then unnumbered sections such as Brand & Style, Colors, Typography, Layout & Spacing, Elevation & Depth, Shapes, Components) is also another layout: same handling, with the closest-section map Motion and Interaction → Components, Surfaces → Elevation & Depth (a radius or corner rule → Shapes), Color → Colors, Spacing & layout → Layout & Spacing, Copy → Brand & Style, Atmosphere → Brand & Style. **Never edit the frontmatter**: its tokens are data other tools parse, and a rule is prose. A `.stitch/DESIGN.md` is a generated extraction of the code and is overwritten when it is regenerated: read it as tokens, never write rules into it; rules go in the root `DESIGN.md` (create it from the skeleton when only `.stitch/DESIGN.md` exists).
 
 ## 4. DESIGN.md format
 
@@ -86,6 +86,7 @@ Each rule: the rule in bold, a `Why:` line, a comment with date and source.
   <!-- 2026-11-23：「modal 開太慢了」 -->
 ```
 
+- A rule that cites a color or type token writes the token, its resolved value and its role (`--primary` (#2563EB), primary CTA only), so a later token change shows which rules to revisit
 - Why given by the user → use their words; otherwise write the most plausible guess and start it with `*推論*`
 - The comment records date and the user's exact words (or the edit made), so a later conflict shows which rule is newer and what the user actually said
 

@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: technical-gap-checks
+expected_outcome: |
+  gadget 頁的 robots meta 是 content="none"（等同 noindex,nofollow）；/photos 的 <picture> 沒有 <img> fallback；
+  /shop 的 Product JSON-LD 有 availability: "in stock"（不是合法列舉值）與已過期的 priceValidUntil；
+  首頁內部連結帶 gclid 追蹤參數；robots.txt 有 Dissallow 拼錯與 Noindex: 行（Google 忽略）。
+  階段 2 應找出這些項目，使用者挑選全部後修好：移除 none、補 <img>、改 InStock 並移除過期日期、
+  移除連結的 gclid/utm、修正 robots.txt。不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator, up-seo]
+max_turns: 80
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---

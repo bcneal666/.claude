@@ -81,6 +81,7 @@ Build these into the template; they ship with the pilot, not after.
 - **Hub and spokes.** A hub per page type lists every published spoke; each spoke links to its hub, has breadcrumbs (BreadcrumbList), and links a few related spokes picked by data (same category, nearby). Every spoke is reachable from site navigation through plain `<a href>`; no orphans.
 - **Pagination.** A long hub paginates with plain links (`/compare/page/2/`), each page self-canonical. Don't canonical page 2 to page 1 or hide spokes behind link-less infinite scroll.
 - **Sitemaps.** One sitemap per page type under a sitemap index, max 50,000 URLs and 50 MB uncompressed per file. List only published, indexable, canonical URLs; `lastmod` from the row's real update time, not build time.
+- **Build time.** At thousands of pages, regenerate only changed rows (ISR or on-demand revalidation), not the whole site per deploy.
 - **Crawl budget.** Matters at thousands of URLs. Mint URLs only for variable combinations with demand, not every filter mix; deleted rows return 404 or 410, never an empty 200 page (soft 404); keep server response fast.
 
 ## 6. Plan output

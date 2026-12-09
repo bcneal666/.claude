@@ -128,6 +128,7 @@ Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rule
 **Interruptibility**
 
 - Transitions retarget mid-flight; keyframes restart from zero. Rapid or reversible UI (stacking toasts, toggles, expand/collapse) on `@keyframes` is a finding. Entry without JS: `@starting-style` (fallback: `data-mounted` set in an effect).
+- Causes of a motion that cannot be interrupted, each a finding with its fix: an `isAnimating` guard or a trigger disabled during the animation (delete it); an overlay that keeps catching clicks while it fades out (`pointer-events: none` as soon as closing starts); an old `setTimeout` / `animationend` that fires after quick toggles (cancel it on every change and read the current state before unmounting); a changing `key` or re-applied `initial` that restarts from zero (keep the element mounted and change its state). The rule underneath: state changes on the click, never when the animation ends.
 - Asymmetric timing: deliberate phases (press, hold, destructive confirm) slow, the system's response snaps. Symmetric press/release is a finding.
 - Gestures, only inside the project's existing Drawer or gesture component (ux-rules §7 bans hand-written ones and new packages; else 「未解決」): springs carry velocity, `{ type: "spring", duration: 0.5, bounce: 0.2 }`, bounce 0.1–0.3, visible bounce only for drag-to-dismiss; dismiss on velocity `Math.abs(distance) / elapsedMs > ~0.11`, not distance alone; rising friction at boundaries, not hard stops.
 

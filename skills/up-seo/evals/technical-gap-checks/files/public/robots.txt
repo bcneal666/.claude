@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Dissallow: /admin/
+Noindex: /old/
+Sitemap: https://lumen-lamps.example/sitemap.xml

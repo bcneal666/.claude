@@ -180,6 +180,35 @@
     })),
     row_height_mismatch: cap(rowMismatch),
   };
+  // Landing-page leads (skip at atmosphere density >= 7, rendered-checks.md): more than 2 first-viewport actions.
+  const heroActs = btns.filter(
+    (b) => b.getBoundingClientRect().top < innerHeight && !b.closest("header, nav"),
+  );
+  consistency.hero_actions = {
+    count: heroActs.length,
+    flag: heroActs.length > 2,
+    items: heroActs.slice(0, CAP).map((b) => ({ selector: sel(b), text: text(b) })),
+  };
+  // Full-width flat background colors across the page (base, surface, inverse is the usual 3).
+  const surfaces = new Map();
+  for (const el of document.querySelectorAll(
+    "body > *, main > *, main section, section",
+  )) {
+    if (!visible(el)) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width < W * 0.9 || b.height < 200) continue;
+    const c = rgba(cs(el).backgroundColor);
+    if (c[3] < 0.99) continue;
+    const k = c.slice(0, 3).join(",");
+    (surfaces.get(k) ?? surfaces.set(k, []).get(k)).push(el);
+  }
+  consistency.surface_colors = {
+    count: surfaces.size,
+    flag: surfaces.size > 3,
+    groups: [...surfaces.entries()]
+      .slice(0, CAP)
+      .map(([rgb, l]) => ({ rgb, sections: l.length, example: sel(l[0]) })),
+  };
 
   const inText = [...document.querySelectorAll("p a, li a, dd a")].filter(
     visible,
@@ -218,6 +247,34 @@
   }
   consistency.heading_scale = { sizes, flags: heading };
 
+  // Section headings mixing centered and left-aligned: the minority one or two are the leads.
+  const h2s = [...document.querySelectorAll("h2")].filter(visible);
+  const centered = h2s.filter((h) => cs(h).textAlign === "center");
+  const started = h2s.filter((h) => cs(h).textAlign !== "center");
+  const minority = centered.length <= started.length ? centered : started;
+  consistency.heading_alignment = cap(
+    h2s.length >= 3 && centered.length && started.length && minority.length <= 2
+      ? minority.map((h) => ({
+          selector: sel(h),
+          align: cs(h).textAlign === "center" ? "center" : "start",
+          text: text(h),
+          box: box(h),
+        }))
+      : [],
+  );
+
+  // A figure set larger than the section heading (landing-page lead; skip at density >= 7).
+  const statBig = [];
+  if (sizes[2])
+    for (const { t, el } of nodes) {
+      if (el.closest("h1,h2,h3")) continue;
+      if (!/^[~<>≈+−-]?\s?[$€£]?\d[\d,.]*\s?(?:%|\+|k|m|x|×)?$/i.test(t)) continue;
+      const fs = parseFloat(cs(el).fontSize);
+      if (fs >= sizes[2] * 1.08)
+        statBig.push({ selector: sel(el), text: t, size: r1(fs), h2: sizes[2], box: box(el) });
+    }
+  consistency.stat_over_heading = cap(statBig);
+
   const stagger = [];
   for (const p of document.querySelectorAll("main *, body > *")) {
     const kids = [...p.children].filter(
@@ -235,6 +292,24 @@
       stagger.push({ parent: sel(p), lefts, box: box(kids[0]) });
   }
   consistency.misaligned_lists = cap(stagger);
+
+  // Side-by-side siblings of equal height whose tops differ by 1-8px (cards in a row that do not line up).
+  const topSkew = [];
+  for (const p of document.querySelectorAll("main *, body > *")) {
+    const kids = [...p.children].filter(
+      (c) => visible(c) && cs(c).display !== "inline",
+    );
+    if (kids.length < 2 || kids.length > 12) continue;
+    const bs = kids.map((c) => c.getBoundingClientRect());
+    if (!bs.every((b, i) => i === 0 || b.left >= bs[i - 1].right - 1)) continue;
+    const hs = bs.map((b) => b.height);
+    if (Math.max(...hs) - Math.min(...hs) > 2) continue;
+    const tops = bs.map((b) => Math.round(b.top));
+    const spread = Math.max(...tops) - Math.min(...tops);
+    if (spread >= 1 && spread <= 8)
+      topSkew.push({ parent: sel(p), tops, box: box(kids[0]) });
+  }
+  consistency.misaligned_rows = cap(topSkew);
 
   const boxed = (el) => {
     const s = cs(el);
@@ -301,7 +376,8 @@
   consistency.low_contrast = cap(lowContrast.sort((a, b) => a.ratio - b.ratio));
 
   const small = [];
-  if (W < 768) {
+  const TAP_MIN = W < 768 ? 44 : 24; // touch: 44; mouse and trackpad: 24 (WCAG 2.5.8; its spacing exception is read by hand)
+  {
     for (const el of document.querySelectorAll(
       'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"]',
     )) {
@@ -309,7 +385,7 @@
       const s = cs(el);
       if (s.display === "inline" && el.closest("p, li, dd, span")) continue; // inline text link: exempt
       const b = el.getBoundingClientRect();
-      if (b.width < 44 || b.height < 44)
+      if (b.width < TAP_MIN || b.height < TAP_MIN)
         small.push({
           selector: sel(el),
           text: text(el),
@@ -318,8 +394,7 @@
         });
     }
   }
-  consistency.small_tap_targets =
-    W < 768 ? cap(small) : "skipped (viewport >= 768)";
+  consistency.small_tap_targets = { min: TAP_MIN, ...cap(small) };
 
   // Text under 12px, or thin (<=300) under 18px.
   const smallText = [];
@@ -413,6 +488,14 @@
         /^(?:當然|好的)[！!，,]|希望(?:這|對你|對您)有幫助|作為(?:一個)?\s?AI|\bAs an AI\b|I hope this helps|Certainly!/i,
       ),
     ),
+    placeholder_contact: cap([
+      ...scanText(
+        /\bexample\.(?:com|org|net)\b|555[-. ]?01\d\d|1234567|示意圖|僅供參考圖片|stock photo|for illustration/i,
+      ),
+      ...scanText(/\+?\d[\d\s().-]{7,}\d/).filter((h) =>
+        /^(\d)\1+$/.test(h.match.replace(/\D/g, "")),
+      ),
+    ]),
     broken_images: cap(
       [...document.images]
         .filter(
@@ -574,6 +657,24 @@
     if (top + b.height < innerHeight && lazy)
       lazyAboveWrong.push({ selector: sel(i), box: box(i) });
   }
+  // CSS background photos below the first screen cannot lazy-load; the same large image shown twice.
+  const bgBelow = [];
+  for (const el of document.querySelectorAll("body *")) {
+    const s = cs(el);
+    if (!/url\(/.test(s.backgroundImage) || /svg/i.test(s.backgroundImage)) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width * b.height < 40000 || b.top + scrollY <= innerHeight * 1.2) continue;
+    if (visible(el)) bgBelow.push({ selector: sel(el), box: box(el) });
+  }
+  const bySrc = new Map();
+  for (const i of imgs) {
+    const b = i.getBoundingClientRect();
+    if (b.width * b.height < 40000 || !i.currentSrc) continue;
+    (bySrc.get(i.currentSrc) ?? bySrc.set(i.currentSrc, []).get(i.currentSrc)).push(i);
+  }
+  const dupImgs = [...bySrc.entries()]
+    .filter(([, l]) => l.length >= 2)
+    .map(([src, l]) => ({ src: src.slice(-60), shown: l.length, example: sel(l[0]) }));
   const dev = [...document.scripts].some((s) =>
     /@vite\/client|@react-refresh|__webpack_hmr|webpack-dev-server|\/_next\/static\/chunks\/(?:webpack|react-refresh)/.test(
       s.src || s.textContent.slice(0, 400),
@@ -628,6 +729,8 @@
     images_without_size: cap(noSize),
     below_fold_not_lazy: cap(lazyBelowMissing),
     above_fold_lazy: cap(lazyAboveWrong),
+    bg_image_below_fold: cap(bgBelow),
+    duplicate_images: cap(dupImgs),
     verdicts,
   };
 
@@ -674,10 +777,58 @@
     [
       "placeholder-name",
       "ban",
-      /\b(?:John Doe|Jane Doe|Acme(?: Corp| Inc)?|Priya|Okafor|Northwind|Kestrel|Lorem Studio)\b/,
+      /\b(?:John Doe|Jane Doe|Acme(?: Corp| Inc)?|Priya|Okafor|Northwind|Kestrel|Lorem Studio|Elara|Halcyon|Lumen|Nimbus|Brightloop|Fieldnote)\b/,
     ],
     ["round-claim", "cap", /\b(?:99\.9+%|100%|10,?000\+|1,?000,?000\+)/],
+    // Second tier: cap only. App UI uses some of these literally ("Unlock account"), so one hit proves little.
+    [
+      "en-empty-word-cap",
+      "cap",
+      /\b(?:delve[sd]?|tapestry|testament to|realm|embark|multifaceted|paradigm|myriad|plethora|meticulous(?:ly)?|empower(?:s|ing)?|harness|effortless(?:ly)?|holistic|transformative|world-class|best-in-class|state-of-the-art|bespoke|synergy|leverage|reimagine[sd]?|unparalleled|unrivall?ed|nestled|boasts)\b/i,
+    ],
+    [
+      "en-stock-phrase",
+      "cap",
+      /in today'?s (?:fast-paced|digital|modern|ever-changing)|look no further|join (?:thousands|millions) of|trusted by (?:teams|businesses|companies) (?:worldwide|everywhere)|we'?ve got you covered|at your fingertips|with just a few clicks|the possibilities are endless|take (?:it|your \w+) to the next level|\b\w+ made (?:simple|easy)\b|let'?s dive in/i,
+    ],
+    [
+      "en-puffery",
+      "cap",
+      /\b(?:serves as|stands as|pivotal|plays an? (?:key|vital|crucial|pivotal|central) role|in the heart of|where \w+(?: \w+)? meets \w+|the world of)\b/i,
+    ],
+    [
+      "en-reveal",
+      "cap",
+      /\b(?:the result|the best part|the catch|the secret|the answer)\?\s|why does (?:this|it) matter\?|\b(?:this section|below,? you'?ll find|here are \d+ reasons)\b/i,
+    ],
+    [
+      "en-virtue",
+      "cap",
+      /\b(?:honest(?:ly)?|genuinely|truly|thoughtful(?:ly)?|intentional(?:ly)?|dependable)\b/i,
+    ],
+    [
+      "en-ing-rider",
+      "cap",
+      /, (?:ensuring|enabling|allowing|empowering|fostering) /i,
+    ],
+    ["en-em-dash", "cap", /(?<!—)—(?!—)/],
+    ["en-exclaim", "cap", /[a-z0-9]!/i],
+    [
+      "en-proof-figure",
+      "cap",
+      /\b\d+(?:\.\d+)?x (?:faster|more|better|cheaper)\b|\b\d[\d,.]*k?\+ (?:teams|customers|users|companies|clients)\b|\b9\d% (?:of )?(?:customers|users|satisfaction|satisfied)\b/i,
+    ],
+    ["en-interjection", "cap", /\b(?:oops|uh-oh|whoops)\b/i],
   ];
+  // A tell that is fine once: listed only above this many hits.
+  const MIN = {
+    exclamation: 3,
+    "em-dash-run": 4,
+    "en-em-dash": 3,
+    "en-exclaim": 3,
+    "en-virtue": 3,
+    "en-ing-rider": 2,
+  };
   const copy = [];
   for (const [id, lvl, re] of COPY) {
     const hits = scanText(re);
@@ -687,8 +838,7 @@
       0,
     );
     if (!total) continue;
-    if (id === "exclamation" && total <= 2) continue;
-    if (id === "em-dash-run" && total < 4) continue;
+    if (MIN[id] && total < MIN[id]) continue;
     copy.push({ id, level: lvl, count: total, examples: hits.slice(0, 3) });
   }
   const year = new Date().getFullYear();
@@ -709,7 +859,7 @@
   ]
     .filter(visible)
     .filter((b) =>
-      /^(?:了解更多|立即體驗|點擊查看|查看更多|Learn more|Read more|Get started)$/i.test(
+      /^(?:了解更多|立即體驗|點擊查看|查看更多|點此|Learn more|Read more|Get started|Discover|Explore|More|Click here)$/i.test(
         text(b),
       ),
     )

@@ -99,6 +99,7 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
 - Fade-and-slide-up on every section and hover transitions on every card read as generated; suggest one orchestrated moment per page. Remove in the removal phase only what fails section 1's frequency or purpose test.
 - Typefaces defaulted rather than chosen for the subject; two families should be clearly distinct; display type as an active design element.
 - Boldness spread everywhere: suggest one memorable element with everything around it quiet, and removing one decorative element per view.
-- Labels named after system internals instead of what users manage ("webhook config" vs "notifications").
+- Labels named after system internals instead of what users manage ("webhook config" vs "notifications"); navigation items named for their content ("Library", "Invoices") rather than vague umbrellas ("Home", "Dashboard") when the screen holds one kind of thing.
+- A screen that cannot answer where am I, where can I go, what is here and how do I get out (current-location marking, a visible way back or home, a title).
 
 Verify changed motion at 2–5× slower playback or frame by frame. Touch gestures need a real device; without one, mark 未驗證.

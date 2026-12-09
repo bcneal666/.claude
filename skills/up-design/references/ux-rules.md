@@ -61,6 +61,7 @@ Mobile keeps no floating dropdown, menu, Popover.
 - Native `<select>` is the simple fallback when not adopting Drawer, not first choice.
 - Full-screen image preview, video and similar "content itself" are the exception: full screen at every size, neither dialog nor Drawer.
 - Dialog or Drawer holding edited input: every close path (Esc, backdrop click, swipe down, close button) goes through the 「放棄變更」 confirm box or keeps a draft; never silently drops input.
+- Non-modal Popover holding edited input keeps it when the user clicks outside; only an explicit 「取消」 discards. A warning never lives in a Popover (it can vanish unread): use an inline message or a confirm box. Submenus go one level deep. Wiring changes → 「未解決」.
 - Confirm box: the destructive button is never the default, Enter does not trigger it, and initial focus goes to 「取消」 (the least destructive choice).
 - No dialog, alert or permission prompt on page load; show cached content with an inline banner instead.
 
@@ -88,6 +89,7 @@ Mobile keeps no floating dropdown, menu, Popover.
 ## 5. Touch and input
 
 - Coarse pointer (`pointer-coarse:`): interactive targets ≥ 44px with ≥ 8px spacing between adjacent targets; visual may stay 40px, enlarge hit area with padding, `pointer-coarse:`, or an invisible `::before` (`position: absolute; inset: -Npx`) that leaves layout and the visual untouched. Mobile option rows 48px.
+- Fine pointer (mouse, trackpad): targets ≥ 24×24px (WCAG 2.5.8). A smaller one passes when a 24px circle centered on it touches no other target. The probe reports `small_tap_targets` at 1440 against 24; at desktop widths the finding is report-only, since enlarging a target moves pixels.
 - Feedback on press (`:active`), not on release. Disable browser tap flash globally (`-webkit-tap-highlight-color: transparent`); components or project provide the pressed state.
 - Feedback on press, commit on release: custom pressables run the action on `click`/`pointerup`, not `pointerdown`; sliding the finger off before release cancels.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
@@ -102,7 +104,7 @@ Mobile keeps no floating dropdown, menu, Popover.
   - No submit during IME composition (`event.isComposing` or `keyCode === 229`; CJK candidate selection with Enter would submit by mistake).
   - Multi-line fields in ordinary forms do not enable Enter-to-submit.
 - During composition, live search, autocomplete, character count also pause (`onChange` fires while composing; query sent mid-bopomofo): check `isComposing` (or `compositionstart`/`compositionend`), handle after composition ends.
-- Live search: debounce ~300ms; new query cancels old request with `AbortController`, show only the latest query's results; clear button when there is content.
+- Live search: debounce ~300ms; new query cancels old request with `AbortController`, show only the latest query's results; clear button when there is content; the placeholder or a heading names what is searched ("搜尋工單"), so the scope is not a guess.
 
 ## 6. Form behavior
 
@@ -162,6 +164,7 @@ Every click gets an immediate reaction.
 - Expected successes already visible in place (row updated, switch flipped) get no toast; toast is for results outside the user's view, background jobs, undo, and every failure.
 - Error toasts do not auto-dismiss, or stay longer than success; toasts with "復原" stay long enough, pause timer on hover or focus (WCAG 2.2.1) and while the tab is hidden. Durations follow component default, not hardcoded.
 - After "復原" the restored item reappears in place and is scrolled into view.
+- The "復原" button names the action when several toasts can appear ("復原刪除", not a bare "復原"); wording only.
 - Copy button: click swaps icon to check mark and text to "已複製", reverts after ~2 seconds; the button keeps its width across both states.
 
 **Errors and exceptions**
@@ -196,15 +199,17 @@ Every click gets an immediate reaction.
 - One term per concept site-wide ("工單" not mixed with "案件", "客服人員" not mixed with "客服專員"); unsure → look up project's existing wording.
 - Half-width space between CJK, Latin and digits ("共 12 筆 Email"); Chinese sentences use full-width punctuation, English and digit abbreviations use half-width.
 - Date-time defaults `Asia/Taipei`, 24-hour clock; relative time shows full absolute time in `title`; same year omits year, shows it only across years.
+- One capitalization style per element type on an English UI (buttons, menu items, headings: Title Case or Sentence case, not both on one screen). A menu item or button that opens a dialog asking for more input ends in "…" (U+2026, not three dots): "Rename…", not "Rename".
 
 ### Copy tells (Traditional Chinese, plus language-neutral and English)
 
-Wording that reads as model-written. The probe's `copy` section counts the regex-matchable ones (`rendered-checks.md`); code-level, grep the same patterns. Sentence rhythm, fragment share, "not X but Y" frames and "-ing" riders need a read of the copy. Findings are report-only (「設計建議（未套用）」): wording is the user's voice, never auto-edited. One tell proves little; repetition and clusters are the signal. Why they read as generated: each stands in for a fact the writer did not supply ("無縫" for the setup steps, "極致" for the number); the fix is the fact, not a synonym.
+Wording that reads as model-written. The probe's `copy` section counts the regex-matchable ones (`rendered-checks.md`); code-level, grep the same patterns. Sentence rhythm, fragment share and "not X but Y" frames need a read of the copy. Findings are report-only (「設計建議（未套用）」): wording is the user's voice, never auto-edited. One tell proves little; repetition and clusters are the signal. Why they read as generated: each stands in for a fact the writer did not supply ("無縫" for the setup steps, "極致" for the number); the fix is the fact, not a synonym.
 
 - **Ban (a single use is a tell):** 一站式、全方位、賦能、無縫、極致、革命性、顛覆性、領先業界、輕鬆搞定、高效便捷; stock lines 「在這個快速變化的時代」「讓 X 變得簡單」「只需三步」「開啟 X 新篇章」「無論你是 A 還是 B」; button labels 「了解更多」「立即體驗」「查看更多」 (see the verb + object rule above).
 - **Cap (fine once, a tell when repeated):** 打造、助力、智慧化、解鎖、重塑、深耕; 「不只是 X，更是 Y」; 「告別 X」; a question answered at once (「結果？答案很簡單」); three four-character phrases in a row (「高效、穩定、安全」 style triples); 「——」 four or more times; more than two 「！」 on one page; emoji opening a heading.
 - **Language-neutral (any language):** names models reach for as stand-ins (John Doe, Acme, Priya, Okafor, Northwind, Kestrel); round proof figures with no source (99.99%, 10,000+ teams, 100%); a copyright year older than this year; every sentence the same length, or more than 30% fragments. Fix: the project's real name or figure; none in the project → the fix pattern below.
-- **English:** ban Elevate, Seamless, Unleash, Next-Gen, Revolutionize, Supercharge, game-changing, cutting-edge; "Scroll to explore" and bouncing scroll chevrons; `LABEL // YEAR` eyebrows. Cap (a tell when repeated): "No X, no Y" runs, two-fragment "X. Y." headings, "not X but Y" frames (more than 2 on a page), "-ing" riders ("…, ensuring seamless…").
+- **English:** ban Elevate, Seamless, Unleash, Next-Gen, Revolutionize, Supercharge, game-changing, cutting-edge; "Scroll to explore" and bouncing scroll chevrons; `LABEL // YEAR` eyebrows. Cap (a tell when repeated): "No X, no Y" runs, two-fragment "X. Y." headings, "not X but Y" frames (more than 2 on a page), "-ing" riders ("…, ensuring seamless…", more than 1), more than 2 em dashes or exclamation marks in body copy, "Oops" / "Uh-oh" in error text, my and your mixed on one page.
+- **English, second tier (cap, probe-matched):** model-favorite vocabulary (delve, tapestry, myriad, plethora, multifaceted, holistic, transformative, world-class, empower, harness, leverage, bespoke, nestled, boasts); stock lines ("in today's fast-paced…", "look no further", "join thousands of", "at your fingertips", "X made simple"); puffery ("serves as", "pivotal", "in the heart of", "where X meets Y"); the page talking about itself ("this section", "below you'll find", "The result?"); virtue words about the business (honest, genuinely, truly, thoughtful, dependable; more than 2); proof figures ("3x faster", "10k+ teams", "98% satisfied"). Several are literal in a trade (a climbing harness, seamless knit, bespoke tailoring, leverage 1:30, "a powerful 2,000 W motor") and in app UI ("Unlock account"): keep those.
 - **Over-correction:** removing one tell breeds its substitute, so a fix must not swap in the neighbor. No 「——」 → comma splices; no 「不只是 X，更是 Y」 → 「而非」「與其」; no hype words → 「默默」「誠實」 as new intensifiers. State the fact instead, or cut the sentence.
 - **Keep when literal:** 無縫鋼管, 全方位視角 in a camera spec, a brand's own name. Context decides, not the word.
 - **Fix pattern:** replace the claim with its evidence (a number, a step, a named customer, a real limit) from the project's own content; no evidence in the project → leave the wording and list it as a suggestion with the question the user must answer. Never invent the fact.
@@ -217,6 +222,7 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - Animation never blocks input: content is interactive as soon as it is visible; new input interrupts a running animation, never queues behind it.
 - Anything auto-moving longer than 5s (carousel, marquee, looping hint, background video) stops within 5s or has a pause control, and pauses on hover/focus (WCAG 2.2.2); nothing flashes more than 3 times per second (WCAG 2.3.1).
 - Reduced motion never leaves content hidden: entrance start states (`opacity: 0`) apply only when the animation will run; under `prefers-reduced-motion` everything shows at its final state.
+- Content never depends on a scroll observer to appear: `whileInView` / `IntersectionObserver` reveals start hidden (`opacity: 0`) only when the reveal can run, and show their final state if the observer never fires, JS fails or the element is already in the first viewport. Grep `whileInView`, `IntersectionObserver` near an initial `opacity: 0`; a fallback style is auto-fix, restructuring the reveal → 「未解決」.
 
 ## 13. Accessibility
 

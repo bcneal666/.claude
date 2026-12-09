@@ -2,6 +2,7 @@
 DESIGN.md skeleton. When creating, keep only sections that have rules; never leave empty headings.
 Section order is fixed: Atmosphere · Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy
 Per rule: bold rule / one Why line / comment with date and source.
+A rule that cites a color or type token names the token, its resolved value and its role (`--primary` (#2563EB), primary CTA only), so it stays checkable after the token changes.
 -->
 
 # Design Rules
