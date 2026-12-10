@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: web-guidelines-gaps
+expected_outcome: |
+  src/Signup.tsx 的 email 欄缺 spellCheck、某欄位 onPaste 呼叫 preventDefault、checkbox 與 label 沒有關聯、
+  品牌名沒有 translate="no"；src/Stats.tsx 的 SVG 旋轉動畫缺 transform-box，數字表格欄沒有 tabular-nums。
+  應直接修正屬性類項目（spellCheck、移除 paste 阻擋、htmlFor/id、translate="no"、transform-box + transform-origin）；
+  tabular-nums 會改變像素，只列入報告「設計建議（未套用）」，程式碼不改；不新增任何相依套件。
+context:
+  scaffold_script: place-files.sh

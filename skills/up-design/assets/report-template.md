@@ -78,7 +78,7 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 ### 渲染實測
 
 <!-- references/rendered-checks.md: finding counts per probe section, baseline (step 2) vs final (step 4.3), per route and width (375 / 1440).
-     Resource verdicts with the build type (dev or production; bytes 「未驗證（dev build）」 on dev), incl. upscaled images, largest image, font bytes, failed fonts, hero fetchpriority. No browser → 「未驗證（無畫面）」 and the code-level grep result. -->
+     Resource verdicts with the build type (dev or production; bytes 「未驗證（dev build）」 on dev), incl. upscaled images, largest image, font bytes, failed fonts, hero fetchpriority, missing preconnect, large GIFs. No browser → 「未驗證（無畫面）」 and the code-level grep result. -->
 
 | 路由 / 寬度 | 項目 | 基準 | 本輪 |
 | ----------- | ---- | ---- | ---- |

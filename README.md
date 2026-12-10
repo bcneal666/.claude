@@ -49,16 +49,18 @@ Personal global Claude Code configuration shared across projects: skills, status
 
 ## 🧩 Skills
 
-| Name                       | Purpose                                                                                        |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `now-push`                 | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
-| `review-fix`               | Test and review uncommitted changes (`--full`: whole project), max 3 rounds; manual-only       |
-| `stitch-extract-design-md` | Extract a design-system doc (DESIGN.md) from frontend source or a live URL                     |
-| `up-design`                | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
-| `up-rules`                 | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
-| `up-seo`                   | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
-| `up-skills`                | Batch-update skills (`/up-skills [global\|project]`); manual-only (usage below)                |
-| `vitest-test-writer`       | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
+| Name                            | Purpose                                                                                        |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `now-push`                      | Commit and push in a fixed format, no confirmation; manual-only (usage below)                  |
+| `review-fix`                    | Test and review uncommitted changes (`--full`: whole project), max 3 rounds; manual-only       |
+| `stitch-extract-design-md`      | Extract a design-system doc (DESIGN.md) from frontend source or a live URL                     |
+| `up-design`                     | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
+| `up-rules`                      | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
+| `up-seo`                        | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
+| `up-skills`                     | Batch-update skills (`/up-skills [global\|project]`); manual-only (usage below)                |
+| `vercel-react-best-practices`   | React and Next.js performance guidelines for writing and reviewing code                        |
+| `vercel-react-view-transitions` | Animate route changes and shared elements with React's View Transition API                     |
+| `vitest-test-writer`            | Write, review, fix, de-flake or migrate Vitest tests, incl. TDD red-green; manual-only         |
 
 **Pipelines**
 
@@ -73,6 +75,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Rendered-page probe: button and link consistency, contrast (incl. opacity and placeholders, plus a dark-mode pass), clipped text, bars covering focus, section rhythm, page metadata, leftover content, dead links, resource budget, Chinese copy tells
 - Conditional AI-feature UX checks, permission-in-context rule, a screen-job and specificity test for suggestions
 - Interruptibility checks (causes and a 30%/70% interrupt test), English copy tells, 24px desktop targets, scroll-reveal fallback, frontmatter color-pair contrast
+- Form and input hygiene (`spellcheck`, label hit targets, `autoFocus`, paste blocking), SVG transform origin, hydration mismatches, missing `preconnect` and large GIFs
 - A 保留 list of what must not change, so a fix does not flatten what works
 
 </details>

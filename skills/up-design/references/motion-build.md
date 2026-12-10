@@ -43,6 +43,7 @@ Exit without a library: style the closed state the primitive exposes (`data-clos
 - `transform` and `opacity` skip layout and paint; `clip-path` is also allowed; `height` only for accordions, kept short. Name each property; no `transition: all`.
 - No `scale(0)`; nothing real appears from nothing. Start at `scale(0.95–0.97)` + `opacity: 0`.
 - Anchored popover, menu, tooltip: `transform-origin` at the trigger via the primitive's variable (Base UI `--transform-origin`, Radix `--radix-<component>-content-transform-origin`). Modals stay centered.
+- SVG: put the `transform` on a `<g>` wrapper (or the element) with `transform-box: fill-box; transform-origin: center`; without them it rotates and scales around the SVG's top-left origin.
 - `translateY(100%)` moves by the element's own height; prefer it to hard-coded px.
 - Set `transform` on the moving element itself; a CSS variable on the parent restyles every descendant.
 

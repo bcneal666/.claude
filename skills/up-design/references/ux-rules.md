@@ -85,6 +85,8 @@ Mobile keeps no floating dropdown, menu, Popover.
   - Numbers, amounts, dates and any value users compare are not truncated; give enough space.
 - Numbers with thousands separators via `Intl.NumberFormat` by locale, no hand-written separators. Relative time ("3 天前") beyond ~1 week switches to absolute date; use `Intl.RelativeTimeFormat` / `Intl.DateTimeFormat`.
 - Empty states: 0 records and no search results both get explicit, separate empty states. Pagination and "共 N 筆" must not break at exactly one page vs one record more. ≥ 1,000 records → paginate or virtual scroll.
+- Number columns and figures users compare (prices, counts, stats) use `font-variant-numeric: tabular-nums` and right-align, so digits line up (report-only: it moves pixels). Live-updating digits are in `stress-mobile.md` §4.
+- A list of roughly 50–1,000 heavy rows that is neither paginated nor virtualized: `content-visibility: auto` with `contain-intrinsic-size: auto <row height>` on each row skips off-screen rendering without a dependency (report-only; check current platform limits via `modern-web-guidance.md` first). ≥ 1,000 stays paginate or virtualize.
 
 ## 5. Touch and input
 
@@ -94,7 +96,9 @@ Mobile keeps no floating dropdown, menu, Popover.
 - Feedback on press, commit on release: custom pressables run the action on `click`/`pointerup`, not `pointerdown`; sliding the finger off before release cancels.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
 - Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry; an action that exists only in a right-click menu (`onContextMenu`, a ContextMenu) also needs a visible entry, since touch has no right-click (new UI → 「未解決」). Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
-- Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
+- Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; email, username, code and ID fields add `spellcheck="false"` (auto-fix: attribute only); `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
+- Checkbox and Radio: the `<label>` wraps the control or uses `htmlFor` + `id`, so label and control are one hit target with no dead zone between them. A missing association is auto-fix; restructuring the layout is report-only.
+- `autoFocus` / `autofocus`: only when that input is the page's single task (login, search page), at most one per page, and fine pointer only; coarse pointer must not auto-focus (opens the keyboard, scrolls the page). Removing it changes behavior, so report-only.
 - Never disable zoom: no `user-scalable=no`, `maximum-scale=1`.
 - Input font size: 16px on coarse pointer, else iOS zooms the page on focus. Component has `md:text-sm` → also add `md:pointer-coarse:text-base` (iPad portrait ≥ 768px otherwise zooms).
 - **Enter to submit** (chat inputs only):
@@ -114,7 +118,9 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - Submit failure: move focus to first error field and scroll it into view; keep entered content; map server errors to fields when possible, top of form only when unmappable.
 - Do not replace error explanation with a disabled submit button (user cannot tell why): keep button clickable, point out the problem on press. Exception: chat input with empty content may disable the submit button.
 - `autocomplete` standard values: `email`, `username`, `current-password`, `new-password`, `one-time-code`, `tel`, `name`. Only where "user fills own data" (login, sign-up, personal settings); support agent entering a customer's data uses `autocomplete="off"`, else it autofills the agent's own email.
-- Password and verification code fields do not block paste or password managers (WCAG 3.3.8); same flow does not ask again for already-entered data (3.3.7).
+- No field blocks paste or password managers (WCAG 3.3.8): `onPaste` with `preventDefault` is removed (auto-fix). The same flow does not ask again for already-entered data (3.3.7).
+- Placeholders show an example value ("例：0912-345-678"), not the label repeated; never the only label (report-only, wording).
+- An input with `value=` and no `onChange` or `readOnly` is frozen: the user cannot type. Adding `readOnly` where the field is meant to display is auto-fix; switching to `defaultValue` turns a controlled input into an uncontrolled one, so that is report-only.
 - Liberal accept, strict store: trim whitespace; full-width digits to half-width; phone, tax ID allow spaces and `-`, normalize before storing.
 - Disabled needs a reason: actions without permission are hidden; disable only when temporarily unavailable, and explain the reason in text beside it (tooltip invisible on touch).
 - A form shows success only after the request answers. `action="#"` or an empty `action`, or `preventDefault()` followed by a success state with no request, is a fake success (report only; wiring a real endpoint is the user's call).
@@ -132,6 +138,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - Every drag or swipe needs a tap alternative (WCAG 2.5.7): Drawer has close button and "取消", drag sort has "上移／下移", swipe-revealed row actions have a menu entry. Gesture accelerates, never the only entry.
 - Press-and-hold confirm (hold to delete): progress advances at constant speed, honestly showing remaining time; released before full → snaps back quickly.
 - Reduced motion (`prefers-reduced-motion`): keep finger-following drag (user's own action); drop fling inertia and bounce, after release use only a short fade-out, no displacement.
+- Hand-written drag: while dragging, `user-select: none` on the body (restored on release) and the dragged element is `inert` or its drag image `pointer-events: none`, so text does not get selected and the pointer does not hit the thing it carries. A local fix is auto-fix; wiring a new drag handler → 「未解決」.
 
 ## 8. Viewport height, safe area and scrolling
 
@@ -186,7 +193,7 @@ Every click gets an immediate reaction.
 
 ## 10. Navigation, links and shortcuts
 
-- List filters, search, page number live in URL params; refresh and shared links restore them.
+- List filters, search, page number live in URL params; refresh and shared links restore them. The same goes for the active tab, the selected item and an expanded panel when a shared link should reopen it; state held only in `useState` that the user would expect to survive a refresh is report-only (wiring change).
 - List → detail back button: previous in-site page is that list → `history.back()` (preserves scroll position, filters, page); otherwise open the list URL last seen in this tab and scroll back. Do not use a plain `<a href>` as back button.
 - Navigate with real `<a>` (framework `Link`, or `Button render={<a />}`), not `onClick` + `router.push`, so ⌘/Ctrl-click, middle-click, right-click "open in new tab" work. Clickable table rows and cards also need real links (title is `<a>`, CSS stretches hit area over the whole row).
 - Where-am-I: the current page's nav item is marked visually and carries `aria-current="page"` (at most one per nav; a sticky in-page nav marks the section on screen). The attribute is auto-fix; a missing visual mark is report-only.
@@ -200,7 +207,9 @@ Every click gets an immediate reaction.
 - One term per concept site-wide ("工單" not mixed with "案件", "客服人員" not mixed with "客服專員"); unsure → look up project's existing wording.
 - Half-width space between CJK, Latin and digits ("共 12 筆 Email"); Chinese sentences use full-width punctuation, English and digit abbreviations use half-width.
 - Date-time defaults `Asia/Taipei`, 24-hour clock; relative time shows full absolute time in `title`; same year omits year, shows it only across years.
-- One capitalization style per element type on an English UI (buttons, menu items, headings: Title Case or Sentence case, not both on one screen). A menu item or button that opens a dialog asking for more input ends in "…" (U+2026, not three dots): "Rename…", not "Rename".
+- One capitalization style per element type on an English UI (buttons, menu items, headings: Title Case or Sentence case, not both on one screen). A menu item or button that opens a dialog asking for more input ends in "…" (U+2026, not three dots): "Rename…", not "Rename". In-progress text ends in "…" too ("送出中…", "Saving…").
+- Counts are numerals ("3 筆", "8 deployments"), not spelled out. English display text uses curly quotes and apostrophes (“ ” ’); code and JSON stay straight. Both report-only.
+- Brand names, code tokens and identifiers carry `translate="no"` so browser auto-translation does not garble them (auto-fix: attribute only).
 
 ### Copy tells (Traditional Chinese, plus language-neutral and English)
 
@@ -222,6 +231,7 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - User prefers reduced motion → fade only; gestures: see "7. Gestures".
 - Animation never blocks input: content is interactive as soon as it is visible; new input interrupts a running animation, never queues behind it.
 - Anything auto-moving longer than 5s (carousel, marquee, looping hint, background video) stops within 5s or has a pause control, and pauses on hover/focus (WCAG 2.2.2); nothing flashes more than 3 times per second (WCAG 2.3.1).
+- Decorative background video and looping animation stop under `prefers-reduced-motion` (no `autoplay`, still poster shown); auto-fix by adding the reduced-motion branch.
 - Reduced motion never leaves content hidden: entrance start states (`opacity: 0`) apply only when the animation will run; under `prefers-reduced-motion` everything shows at its final state.
 - Content never depends on a scroll observer to appear: `whileInView` / `IntersectionObserver` reveals start hidden (`opacity: 0`) only when the reveal can run, and show their final state if the observer never fires, JS fails or the element is already in the first viewport. Grep `whileInView`, `IntersectionObserver` near an initial `opacity: 0`; a fallback style is auto-fix, restructuring the reveal → 「未解決」.
 
@@ -238,5 +248,8 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - Skeleton container `role="status"` + `aria-busy="true"` + `sr-only` loading text, skeleton body `aria-hidden`; toast, unread count and other dynamic updates use appropriate `aria-live` level.
 - Table headers use `th scope`, sortable columns add `aria-sort`; `<html lang>` per locale.
 - Skip link 「跳到主要內容」 is the first Tab stop; every page has an `h1` and headings do not skip levels; no `tabindex` above 0; images have `alt` (decorative `alt=""`).
+- Compound controls (input + button group, search box with icon, segmented control): when the inner element's focus ring is clipped or hidden, show focus on the wrapper with `:focus-within` or `has-[:focus-visible]` (report-only: it moves pixels).
+- Hover, active and focus states are more prominent than the resting state (higher contrast or weight), never fainter (report-only).
+- Meaningful video and audio have `<track kind="captions">` or a transcript (missing assets → 「未解決」); decorative video is `aria-hidden` and has no `controls` in the tab order (auto-fix).
 - Toggles expose state: menu/disclosure buttons `aria-expanded`, toggle buttons `aria-pressed`. Composite widgets (tabs, menu, listbox) come from the project's primitives; do not hand-roll their keyboard handling.
-- System preferences beyond motion: `:root` declares `color-scheme: light dark` (or the scheme the app supports) so native controls, scrollbars and form fields follow dark mode; under `forced-colors: active` borders, focus rings and state stay visible (no information carried only by `background`/`box-shadow`; use `outline`/`border` or `CanvasText`/`Highlight` system colors), and decorative backgrounds may drop.
+- System preferences beyond motion: `:root` declares `color-scheme: light dark` (or the scheme the app supports) so native controls, scrollbars and form fields follow dark mode (a native `<select>` also gets explicit `background-color` and `color`, or the Windows dropdown list stays light; report-only); under `forced-colors: active` borders, focus rings and state stay visible (no information carried only by `background`/`box-shadow`; use `outline`/`border` or `CanvasText`/`Highlight` system colors), and decorative backgrounds may drop.

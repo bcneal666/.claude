@@ -194,12 +194,15 @@
   };
   // Landing-page leads (skip at atmosphere density >= 7, rendered-checks.md): more than 2 first-viewport actions.
   const heroActs = btns.filter(
-    (b) => b.getBoundingClientRect().top < innerHeight && !b.closest("header, nav"),
+    (b) =>
+      b.getBoundingClientRect().top < innerHeight && !b.closest("header, nav"),
   );
   consistency.hero_actions = {
     count: heroActs.length,
     flag: heroActs.length > 2,
-    items: heroActs.slice(0, CAP).map((b) => ({ selector: sel(b), text: text(b) })),
+    items: heroActs
+      .slice(0, CAP)
+      .map((b) => ({ selector: sel(b), text: text(b) })),
   };
   // Full-width flat background colors across the page (base, surface, inverse is the usual 3).
   const surfaces = new Map();
@@ -280,10 +283,17 @@
   if (sizes[2])
     for (const { t, el } of nodes) {
       if (el.closest("h1,h2,h3")) continue;
-      if (!/^[~<>≈+−-]?\s?[$€£]?\d[\d,.]*\s?(?:%|\+|k|m|x|×)?$/i.test(t)) continue;
+      if (!/^[~<>≈+−-]?\s?[$€£]?\d[\d,.]*\s?(?:%|\+|k|m|x|×)?$/i.test(t))
+        continue;
       const fs = parseFloat(cs(el).fontSize);
       if (fs >= sizes[2] * 1.08)
-        statBig.push({ selector: sel(el), text: t, size: r1(fs), h2: sizes[2], box: box(el) });
+        statBig.push({
+          selector: sel(el),
+          text: t,
+          size: r1(fs),
+          h2: sizes[2],
+          box: box(el),
+        });
     }
   consistency.stat_over_heading = cap(statBig);
 
@@ -483,7 +493,9 @@
 
   // Placeholder text: the text walk above never reaches it.
   const phLow = [];
-  for (const el of document.querySelectorAll("input[placeholder], textarea[placeholder]")) {
+  for (const el of document.querySelectorAll(
+    "input[placeholder], textarea[placeholder]",
+  )) {
     if (!visible(el) || !el.getAttribute("placeholder").trim()) continue;
     const bg = backdrop(el);
     if (!bg) continue;
@@ -500,7 +512,9 @@
         box: box(el),
       });
   }
-  consistency.placeholder_contrast = cap(phLow.sort((a, b) => a.ratio - b.ratio));
+  consistency.placeholder_contrast = cap(
+    phLow.sort((a, b) => a.ratio - b.ratio),
+  );
 
   // Text cut off by its own or an ancestor's overflow:hidden|clip. Ellipsis and line-clamp are intended: lead only.
   const clipped = [];
@@ -523,8 +537,10 @@
         n === el
           ? (clips(s.overflowX) && el.scrollWidth > el.clientWidth + 1) ||
             (clips(s.overflowY) && el.scrollHeight > el.clientHeight + 2)
-          : (clips(s.overflowX) && (eb.right > nb.right + 1 || eb.left < nb.left - 1)) ||
-            (clips(s.overflowY) && (eb.bottom > nb.bottom + 2 || eb.top < nb.top - 2));
+          : (clips(s.overflowX) &&
+              (eb.right > nb.right + 1 || eb.left < nb.left - 1)) ||
+            (clips(s.overflowY) &&
+              (eb.bottom > nb.bottom + 2 || eb.top < nb.top - 2));
       if (cut) {
         clipped.push({
           selector: sel(el),
@@ -556,8 +572,12 @@
     const top = b.top <= 1;
     const bottom = b.bottom >= innerHeight - 1;
     if (!top && !bottom) continue;
-    const pad = parseFloat(top ? rootS.scrollPaddingTop : rootS.scrollPaddingBottom) || 0;
-    const margins = hasTarget.map((t) => parseFloat(cs(t)[top ? "scrollMarginTop" : "scrollMarginBottom"]) || 0);
+    const pad =
+      parseFloat(top ? rootS.scrollPaddingTop : rootS.scrollPaddingBottom) || 0;
+    const margins = hasTarget.map(
+      (t) =>
+        parseFloat(cs(t)[top ? "scrollMarginTop" : "scrollMarginBottom"]) || 0,
+    );
     const margined = margins.length > 0 && margins.every((m) => m >= b.height);
     if (pad < b.height && !margined)
       bars.push({
@@ -578,8 +598,10 @@
     const b = cs(secs[i]);
     gaps.push(
       Math.round(
-        (parseFloat(a.paddingBottom) || 0) + (parseFloat(a.marginBottom) || 0) +
-          (parseFloat(b.marginTop) || 0) + (parseFloat(b.paddingTop) || 0),
+        (parseFloat(a.paddingBottom) || 0) +
+          (parseFloat(a.marginBottom) || 0) +
+          (parseFloat(b.marginTop) || 0) +
+          (parseFloat(b.paddingTop) || 0),
       ),
     );
   }
@@ -783,20 +805,28 @@
   const bgBelow = [];
   for (const el of document.querySelectorAll("body *")) {
     const s = cs(el);
-    if (!/url\(/.test(s.backgroundImage) || /svg/i.test(s.backgroundImage)) continue;
+    if (!/url\(/.test(s.backgroundImage) || /svg/i.test(s.backgroundImage))
+      continue;
     const b = el.getBoundingClientRect();
-    if (b.width * b.height < 40000 || b.top + scrollY <= innerHeight * 1.2) continue;
+    if (b.width * b.height < 40000 || b.top + scrollY <= innerHeight * 1.2)
+      continue;
     if (visible(el)) bgBelow.push({ selector: sel(el), box: box(el) });
   }
   const bySrc = new Map();
   for (const i of imgs) {
     const b = i.getBoundingClientRect();
     if (b.width * b.height < 40000 || !i.currentSrc) continue;
-    (bySrc.get(i.currentSrc) ?? bySrc.set(i.currentSrc, []).get(i.currentSrc)).push(i);
+    (
+      bySrc.get(i.currentSrc) ?? bySrc.set(i.currentSrc, []).get(i.currentSrc)
+    ).push(i);
   }
   const dupImgs = [...bySrc.entries()]
     .filter(([, l]) => l.length >= 2)
-    .map(([src, l]) => ({ src: src.slice(-60), shown: l.length, example: sel(l[0]) }));
+    .map(([src, l]) => ({
+      src: src.slice(-60),
+      shown: l.length,
+      example: sel(l[0]),
+    }));
   const dev = [...document.scripts].some((s) =>
     /@vite\/client|@react-refresh|__webpack_hmr|webpack-dev-server|\/_next\/static\/chunks\/(?:webpack|react-refresh)/.test(
       s.src || s.textContent.slice(0, 400),
@@ -828,8 +858,43 @@
           3000,
         ),
       };
+  // Cross-origin fonts and the hero image with no preconnect/dns-prefetch/preload hint (Link headers are invisible here).
+  const hinted = new Set(
+    [
+      ...document.querySelectorAll(
+        'link[rel~="preconnect"],link[rel~="dns-prefetch"],link[rel~="preload"]',
+      ),
+    ].map((l) => {
+      try {
+        return new URL(l.href, location.href).origin;
+      } catch {
+        return "";
+      }
+    }),
+  );
+  const lateOrigins = new Map();
+  for (const e of entries) {
+    let o;
+    try {
+      o = new URL(e.name).origin;
+    } catch {
+      continue;
+    }
+    if (o === location.origin || hinted.has(o)) continue;
+    const isHero = hero && e.name === hero.img.currentSrc;
+    if (kind(e) === "font" || isHero)
+      lateOrigins.set(o, { origin: o, kind: isHero ? "hero" : "font" });
+  }
+  const gifs = imgs
+    .filter((i) => {
+      const b = i.getBoundingClientRect();
+      return /\.gif(?:$|\?)/i.test(i.currentSrc) && b.width * b.height >= 40000;
+    })
+    .map((i) => ({ selector: sel(i), box: box(i) }));
   const resources = {
     dev_build_hint: dev,
+    cross_origin_no_preconnect: cap([...lateOrigins.values()]),
+    large_gif: cap(gifs),
     requests: entries.length,
     requests_by_kind: counts,
     kib_by_kind: Object.fromEntries(
@@ -1006,7 +1071,8 @@
     });
 
   // Head metadata as rendered (the SPA head after hydration, not the source file).
-  const metaOf = (q, a = "content") => (document.querySelector(q)?.getAttribute(a) || "").trim();
+  const metaOf = (q, a = "content") =>
+    (document.querySelector(q)?.getAttribute(a) || "").trim();
   const title = (document.title || "").trim();
   const description = metaOf('meta[name="description"]');
   const metaFail = [];
@@ -1017,8 +1083,10 @@
   if (!description) metaWarn.push("description-missing");
   for (const p of ["og:title", "og:description", "og:image"])
     if (!metaOf(`meta[property="${p}"]`)) metaWarn.push(`${p}-missing`);
-  if (!metaOf('meta[name="twitter:card"]')) metaWarn.push("twitter:card-missing");
-  if (!document.querySelector('link[rel~="icon"]')) metaWarn.push("icon-missing");
+  if (!metaOf('meta[name="twitter:card"]'))
+    metaWarn.push("twitter:card-missing");
+  if (!document.querySelector('link[rel~="icon"]'))
+    metaWarn.push("icon-missing");
   const meta = { title: title.slice(0, 60), fail: metaFail, warn: metaWarn };
 
   return {

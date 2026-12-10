@@ -123,6 +123,7 @@ Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rule
 
 - `scale(0)` is a finding: nothing appears from nothing. Target `scale(0.95–0.97)` + `opacity: 0`.
 - Popovers, dropdowns, tooltips scale from their trigger: Base UI `transform-origin: var(--transform-origin)`; other primitives: take the origin variable from the installed package. Modals are exempt; centered is correct.
+- SVG element rotated or scaled (CSS `animate-*`, keyframes, `transform`) with no `transform-box: fill-box` and `transform-origin: center`: it pivots around the SVG origin. Add both properties; the animation was already meant to turn in place, so this is auto-fix.
 - Pressable with no press feedback (ux-rules §5): `transform: scale(0.97)` on `:active`, `transition: transform 160ms var(--ease-out)`, range 0.95–0.98.
 
 **Interruptibility**
