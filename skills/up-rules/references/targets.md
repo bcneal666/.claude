@@ -6,7 +6,7 @@ Read at step 1. Which files this skill compresses, translates, writes or syncs.
 
 - `CLAUDE.md` (project root)
 - `./.claude/CLAUDE.md`
-- `REVIEW.md` (project root)—code review instructions read by Claude Code Review; same treatment as CLAUDE.md (fact check, compression, no-loss verification, `--lng`), but never routed to lint or `rules/` (step 5)
+- `REVIEW.md` (project root)—code review instructions read by Claude Code Review; same treatment as CLAUDE.md (fact check, compression, no-loss verification, `--lng`), but never routed to lint or `rules/` (step 4)
 - `CLAUDE.local.md` (project root) and `./.claude/CLAUDE.local.md`—personal, machine-local, usually gitignored; same treatment as CLAUDE.md (fact check, compression, no-loss verification); never add to README or commit
 - `./.claude/rules/**/*.md` (recursive, incl. subdirectories; project root is itself `.claude` directory (e.g. this repo) → `./rules/**/*.md`)
 - `./.claude/commands/**/*.md` (incl. namespaced subdirectories; project root is itself `.claude` directory (e.g. this repo) → `./commands/**/*.md`)
@@ -34,26 +34,26 @@ Only when project root has `./up-design/` directory; absent → skip all of this
 - `./.claude/skills/design-*/**/*.md` (project root is itself `.claude` directory → `./skills/design-*/**/*.md`); treated like self-made skills (SKILL.md frontmatter verbatim except `description`, anchors unchanged), but listing in `.up-skills-ignore` not needed
 - Never touch `up-design/last-run.json` or any non-`.md` file—script-written, hand edit breaks quick/full mode decision.
 - **No translation, compression only**—`--lng` does not apply (incl. `description`): `/up-design` locates sections by fixed headings (report `診斷` / `修正結果` / `未解決` / `規則變更`, DESIGN.md `Surfaces` … `Copy`) and writes later reports in template language; translating breaks lookup and mixes languages.
-- Verbatim in addition to step 6 list: all headings, tables (headers, cells, `file:line`, numbers, verdicts pass/gap/N/A/未驗證), `<!-- date：「user words」 -->` comments, `Updated:` / `Source report:` lines. `Why:` lines: drop filler only, keep reason.
+- Verbatim in addition to step 5 list: all headings, tables (headers, cells, `file:line`, numbers, verdicts pass/gap/N/A/未驗證), `<!-- date：「user words」 -->` comments, `Updated:` / `Source report:` lines. `Why:` lines: drop filler only, keep reason.
 - `reports/*.md` are history: no step 2 fact correction, no deleting, no merging reports; compress prose only.
-- Never chunk into `rules/` (step 5).
+- Never chunk into `rules/` (step 4).
 
-### Language-only targets (translate to `--lng`, never compress; not in the 3a prompt audit, `hooks/` and `agents/` are in the 3b harness audit)
+### Language-only targets (translate to `--lng`, never compress)
 
 - `./.claude/agents/**/*.md` (this repo → `./agents/**/*.md`): body prose and frontmatter `description` follow `--lng`; other frontmatter keys (`name`, `tools`, `model`, `skills`, …) verbatim. `description` drives auto-delegation → keep meaning of trigger phrases (e.g. "Use proactively …"); tool, skill, agent names verbatim
 - `./.claude/hooks/**` (this repo → `./hooks/**`): translate comments only; code, string literals, identifiers, log/output strings untouched
 - Command `description` (frontmatter of compression-target commands): follows `--lng`; flags (`--lng`, `--pr`, …), paths, command/skill names inside it verbatim. Translate only, never compress—`description` drives slash command triggering and list display
-- Language already equals `--lng` → no change; do not touch for change's sake. Not in step 3a audit scope (step 3b harness audit reads `hooks/**` and `agents/**`), no terse compression, no fact edits
+- Language already equals `--lng` → no change; do not touch for change's sake. No terse compression, no fact edits
 
-### Lint configs (write target, step 5 only)
+### Lint configs (write target, step 4 only)
 
 - The project's existing linter config files found by `rule-routing.md` § Detection (e.g. `eslint.config.*`, `.stylelintrc*`, `biome.json`, `ruff.toml` / `pyproject.toml` `[tool.ruff]`)
-- Edited only to add rules routed in step 5; keep existing format, comment style and other rules untouched
+- Edited only to add rules routed in step 4; keep existing format, comment style and other rules untouched
 - Never create a linter config where the project has no linter, never touch `package.json` dependencies or lockfiles
 - Not compressed, not translated (except `message` strings this skill writes, which follow `--lng`)
 
 ### Sync target (human-readable first, not compressed)
 
-- `./README.md` (project root)—see "Step 8"
+- `./README.md` (project root)—see "Step 7"
 
-Process only paths above (incl. lint configs); **do not** extend to `settings.json`, or to `skills/` beyond the self-made skills and up-design artifacts above. Exception: read-only sources for "Inventory sync", "Structure sync" and "Scripts sync" (step 8)—`settings.json`, `.mcp.json`, hook and statusLine scripts, `.gitignore`, `package.json`, `Makefile`, `justfile`, `pyproject.toml`, `scripts/`, `bin/`, `~/.claude/plugins/installed_plugins.json`, plugin manifests—never compress or modify those files.
+Process only paths above (incl. lint configs); **do not** extend to `settings.json`, or to `skills/` beyond the self-made skills and up-design artifacts above. Exception: read-only sources for "Inventory sync", "Structure sync" and "Scripts sync" (step 7)—`settings.json`, `.mcp.json`, hook and statusLine scripts, `.gitignore`, `package.json`, `Makefile`, `justfile`, `pyproject.toml`, `scripts/`, `bin/`, `~/.claude/plugins/installed_plugins.json`, plugin manifests—never compress or modify those files.

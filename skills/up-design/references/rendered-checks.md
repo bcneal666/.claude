@@ -18,6 +18,8 @@ At "Screen verification", after the screenshots at 375 and 1440 (same page state
 agent-browser eval --stdin < <skill-dir>/assets/probe.js > <scratchpad>/probe-<route>-<width>.json
 ```
 
+Project has a dark theme (`color-scheme`, `prefers-color-scheme` or a `.dark` class in code) → rerun the probe at 375 and 1440 with `prefers-color-scheme: dark` emulated (or the theme switch), save as `probe-<route>-<width>-dark.json`, compare `low_contrast`, `low_contrast_ui`, `placeholder_contrast` with the light run: a pair passing in light and failing in dark is the usual miss. No dark theme → 「無深色主題，略過」.
+
 Step 2 results are the baseline; step 4.3 reruns the identical command and compares finding counts per section. A count that rose, or a new selector, is a regression (fix once, then list as 「未解決」). The probe changes nothing in the page.
 
 Findings are leads. The scan is heuristic (a gradient hides a backdrop, an intentional variant looks like drift): open each `selector` and `box` in the screenshot or code before it becomes a gap. Never report a probe line without having looked.
@@ -41,10 +43,16 @@ Quick mode: probe only routes that contain in-scope files. A route the quick sco
 | `hero_actions`           | `flag` (more than 2 outside header and nav)     | Actions in the first viewport. Landing-page lead, skipped at density ≥ 7; one primary and one secondary is the usual ceiling |
 | `surface_colors`         | `flag` (more than 3)                            | Distinct flat full-width section backgrounds. Base, surface and inverse make 3. Landing-page lead, skipped at density ≥ 7; check `groups` against the tokens before reporting |
 | `caption_touching_image` | any entry                                       | Caption under 4px from its picture. A gap of 3–4px from the inline-image baseline is the usual cause                                                                                                                      |
-| `low_contrast`           | any entry                                       | Text under 4.5:1 (3:1 large) against its opaque backdrop. Text over images or gradients is skipped, not passed: check it by eye                                                                                           |
+| `low_contrast`           | any entry                                       | Text under 4.5:1 (3:1 large) against its opaque backdrop. Text over images or gradients is skipped, not passed: check it by eye. Ancestor `opacity` between the text and its opaque background is multiplied into the text alpha (`opacity-50` muted text reads as low contrast); an `opacity` above the background layer is not modelled                                                                                           |
 | `small_tap_targets`      | any entry                                       | `min` 44 under 768px wide, 24 at 768 and up (WCAG 2.5.8; its spacing exception is judged from the screenshot); inline text links are exempt; ux-rules §5 holds the spacing rule                                                                                                                                             |
 | `small_text`             | any entry                                       | Text under 12px, or weight ≤300 under 18px (thin strokes break up at small sizes). Report-only: changing a size changes the layout                                                                                        |
 | `low_contrast_ui`        | any entry                                       | Non-text contrast (WCAG 1.4.11). `FAIL`: a text field whose border and fill both sit under 3:1 against its surroundings. `WARN`: a borderless button fill under 1.3:1. Focus rings are not measured here (ux-rules §13)  |
+| `placeholder_contrast` | any entry | `::placeholder` color (with its opacity) under 4.5:1 against the field background. The text walk never reaches placeholders; a label still must not be replaced by one (`ux-rules.md` §13) |
+| `clipped_text` | any entry with `lead: false` | Text cut off by its own or an ancestor's `overflow: hidden`/`clip`. `lead: true` (ellipsis or `line-clamp`) is intended truncation: confirm the full text stays reachable (title, expand, detail page). Run at 375 and 320 wide |
+| `scroll_padding` | any entry | A fixed or sticky bar at the top or bottom edge taller than the root `scroll-padding-*`, with no `scroll-margin-*` on the `#anchor` targets: keyboard focus and jumped-to elements scroll under the bar (WCAG 2.4.11; `ux-rules.md` §8). The probe reads styles and never moves focus: whether a given control ends up covered stays 「未驗證」 until tabbed through on a device |
+| `section_gaps` | `flag` true | Padding plus margin between consecutive `main > section` blocks differs by more than 25% (and 8px): uneven vertical rhythm. A deliberate hero or footer gap is judged from the screenshot |
+
+`meta`: the head as rendered. `fail`: `title-missing`, `description-same-as-title`. `warn`: `description-missing`, `og:title-missing`, `og:description-missing`, `og:image-missing`, `twitter:card-missing`, `icon-missing`. Fix a fail in the page's metadata source (framework metadata API or head component); a warn on a page that is never shared or indexed (an app behind login) is `N/A`.
 
 `leftovers`: `lorem`, `placeholder_brackets`, `template_tokens`, `todo_markers`, `markdown_residue`, `chat_residue`, `placeholder_contact` (example.com, a phone number of one repeated digit, 555-01xx, 1234567, 「示意圖」, "stock photo", "for illustration"), `broken_images`. Any hit is a finding.
 
@@ -105,6 +113,7 @@ grep -rnE 'href="#"|href=\{?"#"\}?|javascript:void' <in-scope files>
 grep -rnP '<img(?![^>]*\bwidth=)' <in-scope files>
 grep -rnP '<link(?=[^>]*rel=.preload)(?=[^>]*as=.font)(?![^>]*crossorigin)' <in-scope files>
 grep -rnE 'font-display:\s*block' <in-scope files>
+grep -rnE 'outline:\s*(none|0)\b|focus(-visible)?:outline-none' <in-scope files>   # a lead only when the same rule or class adds no ring, border or shadow
 grep -rnP '<iframe(?![^>]*(width=|style=|class=))' <in-scope files>
 ```
 

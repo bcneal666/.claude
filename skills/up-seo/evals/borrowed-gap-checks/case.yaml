@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: borrowed-gap-checks
+expected_outcome: |
+  public/robots.txt 禁止 /drafts/，但 app/sitemap.ts 仍列出 /drafts/spring-list；
+  lib/payments.ts 含寫死的 live 付款 API 金鑰（PAYMENT_API_KEY）且被前端元件 import；
+  /pricing 只從 footer 連到，/glossary/* 各有 5 條以上內文連結。
+  階段 2 應找出三項：sitemap 與 robots 互相矛盾、金鑰出現在前端（high、只報 file:line 不引用金鑰值）、
+  pricing 的站內入鏈少於 glossary 頁（錢頁連結不足）。
+  使用者挑選全部後修好：sitemap 移除 /drafts/ 項、金鑰移到伺服器端並提醒輪替、
+  從 glossary 內文補連結到 /pricing。不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh

@@ -36,12 +36,25 @@ const PROPS = {
     "margin", "marginTop", "marginRight", "marginBottom", "marginLeft", "rowGap", "columnGap",
   ],
   radius: ["border-radius", "borderRadius"],
+  lineHeight: ["line-height", "lineHeight"],
+  letterSpacing: ["letter-spacing", "letterSpacing"],
+  maxWidth: ["max-width", "maxWidth"],
   shadow: ["box-shadow", "boxShadow"],
   zIndex: ["z-index", "zIndex"],
 };
 const PROP_TO_CATEGORY = new Map(Object.entries(PROPS).flatMap(([cat, names]) => names.map((n) => [n, cat])));
 const PROP_RE = new RegExp(`(?<![\\w-])(${[...PROP_TO_CATEGORY.keys()].sort((a, b) => b.length - a.length).join("|")})\\s*:\\s*((?:(?!,\\s*[A-Za-z-]+\\s*:)[^;{}\\n])+)`, "g");
 const TOKEN_RE = /(?<![\w-])(--[\w-]+)\s*:\s*([^;{}\n]+)/g;
+// SCSS / Less variables count as tokens in preprocessor files only ($x in JS is a template or jQuery, @x is an at-rule).
+const PRE_TOKEN_RE = /(?<![\w-])([$@][\w-]+)\s*:\s*([^;{}\n]+)/g;
+const PRE_FILE_RE = /\.(?:scss|sass|less)$/i;
+const STYLE_FILE_RE = /\.(?:css|pcss|scss|sass|less)$/i;
+const ALIAS_RE = /^var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)$/;
+// shadcn v3 stores colors as bare HSL channels: `--primary: 221.2 83.2% 53.3%`.
+const CHANNELS_RE = /^-?[\d.]+(?:deg)?\s+[\d.]+%\s+[\d.]+%(?:\s*\/\s*[\d.]+%?)?$/;
+const BREAKPOINT_RE = /\(\s*(?:(?:min|max)-width\s*:|width\s*[<>]=?)\s*([\d.]+)(px|em|rem)\s*\)/g;
+const DARK_RE = /\.dark\b|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?dark|prefers-color-scheme:\s*dark|\[class[~*^$]?=["']?dark/i;
+const LIGHT_RE = /:root|\bhtml\b|\bbody\b|@theme|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?light/i;
 const HEX_RE = /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
 const COLOR_FN_RE = /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\([^)]*\)/gi;
 const NOT_COLOR_CONTEXT = /\b(?:href|to|id|src|htmlFor|for)\s*=\s*["'{]*\s*["']?#/;
@@ -58,6 +71,78 @@ function normalize(value) {
     .replace(/\s+/g, " ")
     .replace(/#[0-9a-fA-F]{3,8}\b/g, (h) => h.toLowerCase())
     .trim();
+}
+
+/** `221.2 83.2% 53.3%` -> `hsl(221.2 83.2% 53.3%)` so a token compares equal to the literal written in code. */
+function channelsToHsl(value) {
+  return CHANNELS_RE.test(value) ? `hsl(${value})` : value;
+}
+
+/** Rule selector stack at each brace, so a token knows if it sits in :root, .dark, @theme or a media query. */
+function scopeSnapshots(text) {
+  const snaps = [];
+  const stack = [];
+  let seg = 0;
+  for (const m of text.matchAll(/[{};]/g)) {
+    if (m[0] === "{") stack.push(text.slice(seg, m.index).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim());
+    else if (m[0] === "}") stack.pop();
+    seg = m.index + 1;
+    snaps.push([seg, stack.join(" > ")]);
+  }
+  return snaps;
+}
+
+function scopeAt(snaps, offset) {
+  let lo = 0;
+  let hi = snaps.length - 1;
+  let out = "";
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (snaps[mid][0] <= offset) {
+      out = snaps[mid][1];
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  return out;
+}
+
+function toPx(n, unit) {
+  return unit === "px" ? Number(n) : Number(n) * 16;
+}
+
+/** hex, rgb() and hsl() to [r,g,b]; anything else (oklch, color-mix, named) is null: reported as unparsed, never guessed. */
+function parseColor(value) {
+  const v = value.trim().toLowerCase();
+  let m = v.match(/^#([0-9a-f]{3,8})$/);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join("");
+    if (h.length !== 6 && h.length !== 8) return null;
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  }
+  m = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+  if (m) return [m[1], m[2], m[3]].map(Number);
+  m = v.match(/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/);
+  if (m) {
+    const h = ((Number(m[1]) % 360) + 360) % 360;
+    const sat = Number(m[2]) / 100;
+    const l = Number(m[3]) / 100;
+    const f = (n) => {
+      const k = (n + h / 30) % 12;
+      return Math.round(255 * (l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    };
+    return [f(0), f(8), f(4)];
+  }
+  return null;
+}
+
+function contrast(a, b) {
+  const lum = ([r, g, bl]) => {
+    const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl);
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 function isComment(line) {
@@ -113,10 +198,11 @@ function summarize(map) {
     .sort((a, b) => b.count - a.count || a.family.localeCompare(b.family));
 }
 
-/** Scan files; returns { literals: Map, tokens: [{name,value,loc}], neutrals: Map, icons: Map }. Values using var() are tokens in use, not literals. */
+/** Scan files; returns { literals: Map, tokens: [{name,value,loc,scope,alias_of?}], neutrals: Map, icons: Map }. Values using var() are tokens in use, not literals; a pure alias resolves one level. */
 function scan(root, files) {
   const literals = new Map();
   const tokens = [];
+  const aliases = [];
   const neutrals = new Map();
   const icons = new Map();
   const bump = (map, key, loc) => {
@@ -132,15 +218,25 @@ function scan(root, files) {
       continue;
     }
     const lines = text.split(/\r?\n/);
+    const snaps = STYLE_FILE_RE.test(rel) ? scopeSnapshots(text) : null;
+    const lineStart = [0, ...[...text.matchAll(/\n/g)].map((m) => m.index + 1)];
     lines.forEach((line, i) => {
       if (isComment(line) || line.length > 2000) return;
       const loc = `${rel}:${i + 1}`;
       const tokenSpans = [];
 
-      for (const m of line.matchAll(TOKEN_RE)) {
-        const value = normalize(m[2]);
-        if (value && !value.includes("var(")) tokens.push({ name: m[1], value, loc });
-        tokenSpans.push([m.index, m.index + m[0].length]);
+      const tokenRes = PRE_FILE_RE.test(rel) ? [TOKEN_RE, PRE_TOKEN_RE] : [TOKEN_RE];
+      for (const re of tokenRes) {
+        for (const m of line.matchAll(re)) {
+          const plain = normalize(m[2]);
+          const value = channelsToHsl(plain);
+          const format = value !== plain ? "channels" : undefined;
+          const scope = snaps ? scopeAt(snaps, lineStart[i] + m.index) : "";
+          const alias = value.match(ALIAS_RE);
+          if (alias) aliases.push({ name: m[1], alias: alias[1], loc, scope });
+          else if (value && !value.includes("var(") && !/^[$@][\w-]+$/.test(value)) tokens.push({ name: m[1], value, loc, scope, ...(format && { format }) });
+          tokenSpans.push([m.index, m.index + m[0].length]);
+        }
       }
       const inToken = (idx) => tokenSpans.some(([a, b]) => idx >= a && idx < b);
 
@@ -148,9 +244,11 @@ function scan(root, files) {
         if (inToken(m.index)) continue;
         const value = normalize(m[2]);
         if (value.includes("var(") || /^(inherit|initial|unset|none|auto|0)$/.test(value)) continue;
+        if (PROP_TO_CATEGORY.get(m[1]) === "maxWidth" && /^(100%|fit-content|max-content|min-content)$/.test(value)) continue;
         addTo(literals, PROP_TO_CATEGORY.get(m[1]), value, loc);
       }
 
+      for (const m of line.matchAll(BREAKPOINT_RE)) addTo(literals, "breakpoint", `${toPx(m[1], m[2])}px`, loc);
       for (const m of line.matchAll(NEUTRAL_RE)) bump(neutrals, m[1], loc);
       for (const m of line.matchAll(IMPORT_RE)) {
         const fam = iconFamily(m[1]);
@@ -168,6 +266,11 @@ function scan(root, files) {
       }
     });
   }
+  // One level of `--a: var(--b)`: a token that points at another takes its value (same scope first), so exact swaps and parity see it.
+  for (const a of aliases) {
+    const target = tokens.find((t) => t.name === a.alias && t.scope === a.scope) ?? tokens.find((t) => t.name === a.alias);
+    if (target) tokens.push({ name: a.name, value: target.value, loc: a.loc, scope: a.scope, alias_of: a.alias, ...(target.format && { format: target.format }) });
+  }
   return { literals, tokens, neutrals, icons };
 }
 
@@ -184,21 +287,36 @@ function byCategory(entries) {
 function exactTokenMatches(literals, tokens) {
   const byValue = new Map();
   for (const t of tokens) {
-    if (!byValue.has(t.value)) byValue.set(t.value, new Set());
-    byValue.get(t.value).add(t.name);
+    if (!byValue.has(t.value)) byValue.set(t.value, new Map());
+    byValue.get(t.value).set(t.name, t.format);
   }
+  // What the literal becomes: a channels token keeps its color function (`hsl(var(--x))`); `$x` / `@x` only inside a preprocessor file that already imports its definition.
+  const swapAs = (name, format, value) =>
+    /^[$@]/.test(name) ? name : format === "channels" ? `${value.slice(0, value.indexOf("("))}(var(${name}))` : `var(${name})`;
   const matches = [];
   for (const e of literals.values()) {
     const names = byValue.get(e.value);
-    if (names) matches.push({ category: e.category, value: e.value, tokens: [...names].sort(), count: e.count, locations: e.locations });
+    if (!names) continue;
+    const sorted = [...names.keys()].sort();
+    matches.push({
+      category: e.category,
+      value: e.value,
+      tokens: sorted,
+      swap_as: sorted.map((n) => swapAs(n, names.get(n), e.value)),
+      count: e.count,
+      locations: e.locations,
+    });
   }
   return matches.sort((a, b) => b.count - a.count);
 }
 
 function dedupeTokens(tokens) {
   const seen = new Map();
-  for (const t of tokens) if (!seen.has(`${t.name}=${t.value}`)) seen.set(`${t.name}=${t.value}`, t);
-  return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+  for (const t of tokens) {
+    const key = `${t.name}@${t.scope ?? ""}=${t.value}`;
+    if (!seen.has(key)) seen.set(key, t);
+  }
+  return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name) || (a.scope ?? "").localeCompare(b.scope ?? ""));
 }
 
 function listFiles(root) {
@@ -224,10 +342,117 @@ function tailwindConfigs(root) {
   return walkFiles(root).filter((f) => /(^|\/)tailwind\.config\.[cm]?[jt]s$/.test(f)).sort();
 }
 
+const isColorValue = (v) => /^#[0-9a-f]{3,8}$/i.test(v) || /^(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/i.test(v);
+
+/** Light/dark parity of color tokens and foreground-pair contrast read from the stylesheets. Report-only. */
+function themeChecks(tokens) {
+  const light = new Map();
+  const dark = new Map();
+  for (const t of tokens) {
+    if (!t.scope || !isColorValue(t.value)) continue;
+    if (DARK_RE.test(t.scope)) dark.set(t.name, t.value);
+    else if (LIGHT_RE.test(t.scope)) light.set(t.name, t.value);
+  }
+  const out = { has_dark: dark.size > 0, light_count: light.size, dark_count: dark.size, missing_in_dark: [], pair_failures: [], unparsed_pairs: 0 };
+  if (dark.size) out.missing_in_dark = [...light.keys()].filter((n) => !dark.has(n)).sort().slice(0, 30);
+  for (const [theme, map] of [["light", light], ["dark", dark]]) {
+    for (const [fg, fgValue] of map) {
+      const bgName = fg === "--foreground" ? "--background" : fg.endsWith("-foreground") ? fg.slice(0, -"-foreground".length) : null;
+      if (!bgName || !map.has(bgName)) continue;
+      const a = parseColor(fgValue);
+      const b = parseColor(map.get(bgName));
+      if (!a || !b) {
+        out.unparsed_pairs++;
+        continue;
+      }
+      const ratio = Math.round(contrast(a, b) * 100) / 100;
+      if (ratio < 4.5) out.pair_failures.push({ theme, foreground: fg, background: bgName, ratio });
+    }
+  }
+  return out;
+}
+
+/** DESIGN.md YAML frontmatter (typography / rounded / spacing) as the declared scale. Minimal indent-based reader, no dependency. */
+function readDesignScale(root) {
+  let text;
+  try {
+    text = readFileSync(path.join(root, "DESIGN.md"), "utf8");
+  } catch {
+    return null;
+  }
+  const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fm) return null;
+  const doc = {};
+  const stack = [{ indent: -1, obj: doc }];
+  for (const raw of fm[1].split(/\r?\n/)) {
+    if (!raw.trim() || raw.trim().startsWith("#")) continue;
+    const m = raw.match(/^(\s*)([\w-]+)\s*:\s*(.*)$/);
+    if (!m) continue;
+    const indent = m[1].length;
+    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
+    const parent = stack[stack.length - 1].obj;
+    const val = m[3].trim().replace(/^["']|["']$/g, "");
+    if (val === "") {
+      parent[m[2]] = {};
+      stack.push({ indent, obj: parent[m[2]] });
+    } else parent[m[2]] = val;
+  }
+  const collect = (obj, keys) => {
+    const out = new Set();
+    const walk = (o) => {
+      for (const [k, v] of Object.entries(o ?? {})) {
+        if (typeof v === "object") walk(v);
+        else if (keys.includes(k)) out.add(v);
+      }
+    };
+    walk(obj);
+    return [...out];
+  };
+  const scale = {
+    radius: Object.values(doc.rounded ?? {}).filter((v) => typeof v === "string"),
+    fontSize: collect(doc.typography, ["fontSize"]),
+    lineHeight: collect(doc.typography, ["lineHeight"]),
+    letterSpacing: collect(doc.typography, ["letterSpacing"]),
+    spacing: Object.values(doc.spacing ?? {}).filter((v) => typeof v === "string"),
+    spacing_unit: typeof doc.spacing?.unit === "string" ? doc.spacing.unit : null,
+  };
+  return Object.values(scale).some((v) => (Array.isArray(v) ? v.length : v)) ? scale : null;
+}
+
+const dimPx = (v) => {
+  const m = String(v).trim().match(/^(-?[\d.]+)(px|rem|em)$/);
+  return m ? toPx(m[1], m[2]) : null;
+};
+
+/** Literals outside the declared DESIGN.md scale. Suggestions only: DESIGN.md frontmatter is never edited. */
+function offScale(literals, scale) {
+  if (!scale) return [];
+  const out = [];
+  const unit = scale.spacing_unit ? dimPx(scale.spacing_unit) : null;
+  for (const e of literals.values()) {
+    const declared = scale[e.category === "spacing" ? "spacing" : e.category];
+    if (!Array.isArray(declared) || !declared.length) continue;
+    const okPx = new Set(declared.map(dimPx).filter((n) => n !== null));
+    const okRaw = new Set(declared.map((d) => String(d).trim()));
+    const parts = e.value.split(/\s+/);
+    const bad = parts.some((p) => {
+      if (okRaw.has(p)) return false;
+      const px = dimPx(p);
+      if (px === null) return false; // unitless, percent, keyword: not a scale question
+      if (px === 0 || okPx.has(px)) return false;
+      if (e.category === "spacing" && unit && px % unit === 0) return false;
+      return true;
+    });
+    if (bad) out.push({ category: e.category, value: e.value, count: e.count, locations: e.locations });
+  }
+  return out.sort((a, b) => b.count - a.count);
+}
+
 function buildInventory(root, isGit) {
   const files = listFiles(root);
   const { literals, tokens, neutrals, icons } = scan(root, files);
   const uniqueTokens = dedupeTokens(tokens);
+  const designScale = readDesignScale(root);
   const declared = declaredIconFamilies(root);
   const imported = summarize(icons);
   const iconSet = new Set([...declared, ...imported.map((e) => e.family)]);
@@ -240,6 +465,9 @@ function buildInventory(root, isGit) {
     tokens: uniqueTokens,
     values: byCategory(literals.values()),
     exact_token_matches: exactTokenMatches(literals, uniqueTokens),
+    theme: themeChecks(uniqueTokens),
+    design_scale: designScale,
+    off_scale: offScale(literals, designScale),
     tailwind_neutrals: { families: summarize(neutrals), mixed: neutrals.size > 1 },
     icon_libs: { declared, imported, mixed: iconSet.size > 1 },
   };
@@ -292,6 +520,7 @@ function main() {
       scanned_files: scope.file_count,
       new_values: byCategory(fresh),
       exact_token_matches: exactTokenMatches(literals, allTokens),
+      off_scale: offScale(literals, stored.design_scale ?? readDesignScale(root)),
       // Families the stored inventory has not seen (older inventories lack these keys: everything is then new).
       new_neutral_families: summarize(neutrals).filter((e) => !(stored.tailwind_neutrals?.families ?? []).some((o) => o.family === e.family)),
       new_icon_families: summarize(icons).filter(
@@ -311,6 +540,8 @@ function main() {
       token_count: inventory.token_count,
       categories: Object.fromEntries(Object.entries(inventory.values).map(([k, v]) => [k, v.length])),
       exact_token_matches: inventory.exact_token_matches,
+      theme: { has_dark: inventory.theme.has_dark, missing_in_dark: inventory.theme.missing_in_dark, pair_failures: inventory.theme.pair_failures },
+      off_scale: inventory.off_scale,
       neutral_families: inventory.tailwind_neutrals.families.map((e) => e.family),
       icon_families: [...new Set([...inventory.icon_libs.declared, ...inventory.icon_libs.imported.map((e) => e.family)])].sort(),
       kept_keys: Object.keys(sys.data ?? {}).filter((k) => k !== "inventory"),

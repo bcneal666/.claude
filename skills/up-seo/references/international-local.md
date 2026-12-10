@@ -27,6 +27,7 @@ Head `<link rel="alternate" hreflang=… href=…>`, HTTP `Link` header and site
 - Target redirects, is `noindex` or blocked in `robots.txt` → the final indexable URL. (high)
 - No `x-default` while `/` redirects by language or a picker page exists → add it to every set, pointing at `/` or the default-locale page. Absence alone doesn't invalidate a set. (medium)
 - Tags rendered client-side only → server HTML or the sitemap. (medium)
+- Reverse-proxied locale pages whose hreflang href carries the origin host → the production host. (medium)
 
 ### 1.2 Canonical per locale
 
@@ -112,6 +113,7 @@ Markup may be injected by JS or a plugin, so a grep miss doesn't prove absence; 
 - Location page without its own facts: address, local phone, hours, services there, booking or call link, parking and access, map. (medium)
 - No `/locations` index in nav or footer, or service pages not linking the locations offering them; a page reachable only via sitemap is orphaned. (medium)
 - City pages where only the name changes (`generateStaticParams`/`getStaticPaths` over records with just `name`/`slug`, body interpolating `{city}`) are doorway pages → one service-area page, or real per-city data (work done there, coverage limits, call-out fees); scaling belongs to Stage 3. (high)
+- Business Profile website link (needs user; outside the repo): each location's profile links to that location's page, not the homepage or an old domain. (low)
 - Service-area page implying an office ("visit our Round Rock office") → say it is a service area: coverage, call-out policy, how to book. (high)
 
 ### 2.4 Map embed

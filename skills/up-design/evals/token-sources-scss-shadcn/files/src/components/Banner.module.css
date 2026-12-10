@@ -1,0 +1,19 @@
+.banner {
+  background: #294056;
+  color: #fff;
+  border-radius: 6px;
+  padding: 16px 24px;
+}
+
+.cta {
+  background: hsl(221.2 83.2% 53.3%);
+  border-radius: 8px;
+}
+
+@media (min-width: 768px) {
+  .banner { padding: 24px 40px; }
+}
+
+@media (min-width: 800px) {
+  .cta { border-radius: 12px; }
+}

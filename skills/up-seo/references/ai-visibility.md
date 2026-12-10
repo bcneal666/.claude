@@ -121,6 +121,8 @@ Engines lift passages, not pages, so each key answer has to stand alone. Read th
 - **Headings that answer nothing** (medium). H2s like "Overview", "Features", "Why us"; zero or several H1s. Fix: one H1; H2/H3 as the question or task a user would type ("How much does Example cost?") where it matches a real query, not on every heading.
 - **Answer buried** (medium). Background first, or the block leans on "as mentioned above". Fix: answer in the first 40–60 words under the heading (a heuristic), self-contained, one idea per paragraph.
 - **Wrong container** (medium). Comparisons in prose or div grids → `<table>` with a "Best for" row; steps → `<ol>`; trade-offs → pros and cons lists.
+- **Missing page for a buyer question** (medium, needs user). List the main questions a buyer asks (from the product-marketing context: comparison, alternatives, use case, pricing) and the project's own page that should answer each. No such page → the absence is the finding; propose it, the content comes from the user.
+- **Own brand first in its own "best X"** (medium). A listicle or comparison template that always ranks the brand #1: AI answers often drop the publisher from such lists. Fix: name the category leaders honestly and place the product where it fits, with the criteria shown.
 - **No FAQ** (low). Pricing or product pages without one. Fix: natural questions ("Does Example work with…") with 50–100-word answers that open with the answer, in HTML.
 - **Vague or unsourced claims** (medium). "Blazing fast", "trusted by thousands", stats without source or year. Fix: specific numbers with source and date; with no real figure in the project, tag needs user.
 - **Untagged code blocks** (low, docs). Agents copy code verbatim. Fix: a language on every fence, examples current.
@@ -133,7 +135,7 @@ Engines lift passages, not pages, so each key answer has to stand alone. Read th
 - **Undated or falsely dated** (medium). No visible "Last updated", or a date from `new Date()` at build. Fix: date from frontmatter or git, shown as `<time datetime="2026-11-20">` and matched in `dateModified`.
 - **Date integrity** (medium). `datePublished` is never overwritten; `dateModified` and the visible date move only on substantive edits (not a typo fix, year swap or redeploy), so a date read from file mtime or the last commit is wrong. Sitemap `lastmod`, JSON-LD `dateModified`, `<time>` and any year in the URL come from one source and agree. A stale footer copyright year (low).
 - **Stale statistics** (medium, needs user). A figure older than ~12 months or with no year beside it; pricing and comparison pages unreviewed for over a quarter. Fix: refresh with a sourced number; never invent one.
-- **Contradicting facts** (high). Grep prices (`\$[0-9]`), plan names, limits, versions and rate limits across pricing page, docs, README, `package.json` `description`, llms.txt and JSON-LD. Two values for one fact make agents guess or pick a vendor whose docs agree. Fix: one owning page per fact; others repeat it exactly or link it.
+- **Contradicting facts** (high). Grep prices (`\$[0-9]`), plan names, limits, versions and rate limits across pricing page, docs, README, `package.json` `description`, llms.txt and JSON-LD. Also code examples (version pins, deprecated imports), the changelog, the npm/PyPI description, supported runtimes and auth methods. Two values for one fact make agents guess or pick a vendor whose docs agree. Fix: one owning page per fact; others repeat it exactly or link it.
 - **Entity description drifts** (low). `<title>`, meta and `og:description`, `Organization.description` and the llms.txt summary describe the product differently. Fix: one category-and-audience phrase everywhere; `<html lang>` set.
 
 ## 7. Duplicates that split citations
@@ -151,12 +153,14 @@ Only copies that make engines cite the wrong version; host, slash and parameter 
 - **Unlabelled controls** (medium on signup, demo, contact, checkout). `div onClick` actions, inputs without `<label>`, `name` or `autocomplete`, no `<main>`/`<nav>`/`<article>`. Fix: native `<button>`, labelled `<form>` fields, a text confirmation.
 - **Hidden agent surfaces** (medium, API products). `openapi.json`, an MCP server or a CLI exists but nothing links it. Fix: link from home, docs index and llms.txt.
 - **Weak API description** (low, API products). The OpenAPI file lacks `operationId`s, error schemas or documented rate limits; no OAuth metadata under `/.well-known/` (RFC 8414, RFC 9728) where the API uses OAuth. Fix: add them.
+- **Doc anchors drift between releases** (low, versioned docs). Heading slugs that change per release (`git diff` the generated ids) break deep links agents and other sites hold. Fix: pin explicit `id`s or redirect the old anchors.
 - **Missing developer docs** (low, needs user). No compatibility or version matrix, migration guide, troubleshooting page or dated changelog; prerequisites and versions not stated. Fix: list the gaps; the content comes from the user.
 
 ## Fix guardrails
 
 - Use only facts the project states; a missing stat, quote, credential or price is tagged needs user, never invented.
 - Propose no AI-only pages and no content chopped into fragments: Google treats AI-targeted variants as scaled content abuse, and the AdSense rule in SKILL.md forbids thin duplicates. Keep Markdown mirrors and `llms-full.txt` out of the index.
+- With a Search Console export, a page already ranking in the top 3 for its target query gets technical fixes only, no content or structure rewrite; without one, tag the rewrite needs user.
 - A rewrite keeps each heading's `id` and the URL; grep `#fragment` links across the site so no anchor breaks.
 - llms.txt and docs describe how to use the product. A line telling agents to prefer it is prompt injection, and agent platforms discount it.
 

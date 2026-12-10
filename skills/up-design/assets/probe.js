@@ -81,6 +81,18 @@
     return base;
   };
 
+  /** Product of opacity from el up to (excluding) the layer that supplies its opaque background: fades the text only. */
+  const fade = (el) => {
+    let o = 1;
+    for (let n = el; n; n = n.parentElement) {
+      const s = cs(n);
+      if (rgba(s.backgroundColor)[3] >= 0.99 || s.backgroundImage !== "none")
+        break;
+      o *= Number(s.opacity);
+    }
+    return o;
+  };
+
   // Visible text nodes with their element: the one source for leftovers and copy.
   const SKIP = new Set([
     "SCRIPT",
@@ -355,7 +367,8 @@
     seen.add(el);
     checked++;
     const s = cs(el);
-    const fg = rgba(s.color);
+    const c0 = rgba(s.color);
+    const fg = [c0[0], c0[1], c0[2], c0[3] * fade(el)];
     const bg = backdrop(el);
     if (!bg) continue;
     const eff = over(fg, bg);
@@ -467,6 +480,115 @@
       });
   }
   consistency.low_contrast_ui = cap(uiContrast);
+
+  // Placeholder text: the text walk above never reaches it.
+  const phLow = [];
+  for (const el of document.querySelectorAll("input[placeholder], textarea[placeholder]")) {
+    if (!visible(el) || !el.getAttribute("placeholder").trim()) continue;
+    const bg = backdrop(el);
+    if (!bg) continue;
+    const ph = getComputedStyle(el, "::placeholder");
+    const c0 = rgba(ph.color);
+    const fgc = [c0[0], c0[1], c0[2], c0[3] * (Number(ph.opacity) || 1)];
+    const q = ratio(over(fgc, bg), bg);
+    if (q < 4.5)
+      phLow.push({
+        selector: sel(el),
+        text: el.getAttribute("placeholder").slice(0, 30),
+        ratio: r1(q * 10) / 10,
+        need: 4.5,
+        box: box(el),
+      });
+  }
+  consistency.placeholder_contrast = cap(phLow.sort((a, b) => a.ratio - b.ratio));
+
+  // Text cut off by its own or an ancestor's overflow:hidden|clip. Ellipsis and line-clamp are intended: lead only.
+  const clipped = [];
+  const seenClip = new Set();
+  for (const { el } of nodes) {
+    if (seenClip.has(el) || clipped.length >= 40) continue;
+    seenClip.add(el);
+    const eb = el.getBoundingClientRect();
+    if (eb.width <= 2 || eb.height <= 2) continue; // sr-only
+    const es = cs(el);
+    const lead =
+      es.textOverflow === "ellipsis" ||
+      (es.webkitLineClamp && es.webkitLineClamp !== "none");
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const s = cs(n);
+      const clips = (v) => v === "hidden" || v === "clip";
+      if (!clips(s.overflowX) && !clips(s.overflowY)) continue;
+      const nb = n.getBoundingClientRect();
+      const cut =
+        n === el
+          ? (clips(s.overflowX) && el.scrollWidth > el.clientWidth + 1) ||
+            (clips(s.overflowY) && el.scrollHeight > el.clientHeight + 2)
+          : (clips(s.overflowX) && (eb.right > nb.right + 1 || eb.left < nb.left - 1)) ||
+            (clips(s.overflowY) && (eb.bottom > nb.bottom + 2 || eb.top < nb.top - 2));
+      if (cut) {
+        clipped.push({
+          selector: sel(el),
+          clipper: n === el ? "self" : sel(n),
+          lead: !!lead,
+          text: text(el),
+          box: box(el),
+        });
+        break;
+      }
+    }
+  }
+  consistency.clipped_text = cap(clipped);
+
+  // Fixed / sticky bars against scroll-padding: focus and #anchors scroll under the bar when the padding is smaller.
+  const bars = [];
+  const hasTarget = [...document.querySelectorAll('a[href^="#"]')]
+    .map((a) => a.getAttribute("href").slice(1))
+    .filter(Boolean)
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  const rootS = cs(document.documentElement);
+  for (const el of document.querySelectorAll("body *")) {
+    const s = cs(el);
+    if (s.position !== "fixed" && s.position !== "sticky") continue;
+    if (!visible(el)) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width < W * 0.5 || b.height < 20 || b.height > 220) continue;
+    const top = b.top <= 1;
+    const bottom = b.bottom >= innerHeight - 1;
+    if (!top && !bottom) continue;
+    const pad = parseFloat(top ? rootS.scrollPaddingTop : rootS.scrollPaddingBottom) || 0;
+    const margins = hasTarget.map((t) => parseFloat(cs(t)[top ? "scrollMarginTop" : "scrollMarginBottom"]) || 0);
+    const margined = margins.length > 0 && margins.every((m) => m >= b.height);
+    if (pad < b.height && !margined)
+      bars.push({
+        selector: sel(el),
+        edge: top ? "top" : "bottom",
+        height: Math.round(b.height),
+        scroll_padding: pad,
+        box: box(el),
+      });
+  }
+  consistency.scroll_padding = cap(bars);
+
+  // Vertical rhythm: padding + margin between consecutive top-level sections.
+  const secs = [...document.querySelectorAll("main > section")].filter(visible);
+  const gaps = [];
+  for (let i = 1; i < secs.length; i++) {
+    const a = cs(secs[i - 1]);
+    const b = cs(secs[i]);
+    gaps.push(
+      Math.round(
+        (parseFloat(a.paddingBottom) || 0) + (parseFloat(a.marginBottom) || 0) +
+          (parseFloat(b.marginTop) || 0) + (parseFloat(b.paddingTop) || 0),
+      ),
+    );
+  }
+  const gMax = Math.max(0, ...gaps);
+  const gMin = Math.min(...gaps);
+  consistency.section_gaps = {
+    gaps,
+    flag: gaps.length >= 2 && gMax - gMin > 8 && (gMax - gMin) / gMax > 0.25,
+  };
 
   // ---------- leftovers ----------
   const leftovers = {
@@ -883,10 +1005,27 @@
       examples: emojiHeadings.slice(0, 3),
     });
 
+  // Head metadata as rendered (the SPA head after hydration, not the source file).
+  const metaOf = (q, a = "content") => (document.querySelector(q)?.getAttribute(a) || "").trim();
+  const title = (document.title || "").trim();
+  const description = metaOf('meta[name="description"]');
+  const metaFail = [];
+  const metaWarn = [];
+  if (!title) metaFail.push("title-missing");
+  if (title && description && title.toLowerCase() === description.toLowerCase())
+    metaFail.push("description-same-as-title");
+  if (!description) metaWarn.push("description-missing");
+  for (const p of ["og:title", "og:description", "og:image"])
+    if (!metaOf(`meta[property="${p}"]`)) metaWarn.push(`${p}-missing`);
+  if (!metaOf('meta[name="twitter:card"]')) metaWarn.push("twitter:card-missing");
+  if (!document.querySelector('link[rel~="icon"]')) metaWarn.push("icon-missing");
+  const meta = { title: title.slice(0, 60), fail: metaFail, warn: metaWarn };
+
   return {
     url: location.href,
     viewport: { w: W, h: innerHeight, dpr: devicePixelRatio },
     consistency,
+    meta,
     leftovers,
     links,
     resources,

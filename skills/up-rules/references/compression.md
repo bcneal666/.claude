@@ -1,4 +1,4 @@
-# Compression (steps 6 and 7)
+# Compression (steps 5 and 6)
 
 How to rewrite compression targets.
 
@@ -55,7 +55,7 @@ These override every terse style rule above. Keep the original sentence (do not 
 
 Test: **if compressed text has a second reasonable reading, do not compress.**
 
-## Checks (step 7, after the item-by-item comparison in SKILL.md)
+## Checks (step 6, after the item-by-item comparison in SKILL.md)
 
 Readback check: order/conditions not misread after fragmenting; technical terms, code, error strings, `@path` imports untouched verbatim; no invented abbreviations.
 

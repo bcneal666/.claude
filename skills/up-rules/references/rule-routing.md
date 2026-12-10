@@ -1,6 +1,6 @@
-# Rule routing (step 5)
+# Rule routing (step 4)
 
-Each instruction item from step 4 goes to the first tier that fits.
+Each instruction item from step 3 goes to the first tier that fits.
 
 | Tier | Destination                     | Fits when                                                                      |
 | ---- | ------------------------------- | ------------------------------------------------------------------------------ |
@@ -26,7 +26,7 @@ Routed items: `CLAUDE.md`, `./.claude/CLAUDE.md` and existing `rules/**/*.md` (r
 1. **The whole instruction is mechanically checkable**: a violation is visible by matching code (banned import, banned call or syntax, banned value or property, naming pattern). An instruction with a judgment clause ("unless the caller already validated", "prefer X when it reads better") stays prose, because lint would enforce half of it and the deleted sentence carried the other half.
 2. **An installed linter can express it with a built-in rule** (§ Rules that carry a message). Never install a linter, plugin or dependency: that changes the project, beyond this skill's duty.
 3. **The rule's scope fits**: the linter covers at least the files the instruction covers; narrower instructions use the linter's own file scoping (ESLint flat-config `files`, Stylelint `overrides`, Ruff `per-file-ignores`). No way to scope → not eligible.
-4. **The why has a carrier**: the instruction's reason goes in the rule's `message` (or `msg`); a rule without a message option gets the reason as a comment beside the rule (JS/TS/JSONC/YAML/TOML configs). Neither possible (e.g. plain `.json` without message option) → not eligible, because reasons are semantics and step 7 checks for them. Instruction has no reason → message states the rule plainly.
+4. **The why has a carrier**: the instruction's reason goes in the rule's `message` (or `msg`); a rule without a message option gets the reason as a comment beside the rule (JS/TS/JSONC/YAML/TOML configs). Neither possible (e.g. plain `.json` without message option) → not eligible, because reasons are semantics and step 6 checks for them. Instruction has no reason → message states the rule plainly.
 5. **Lint runs with a valid config afterwards** (§ Check after writing).
 
 Not eligible → fall through to tier 2.
@@ -120,7 +120,7 @@ Criteria—move content to `rules/<topic>.md` only if **both** hold:
 
 ## 3. Tier 3: CLAUDE.md
 
-Everything not routed above stays in `CLAUDE.md` and goes through step 6 compression. Path-less rules stay here too: a rule file without `paths` loads at start like CLAUDE.md and saves no context.
+Everything not routed above stays in `CLAUDE.md` and goes through step 5 compression. Path-less rules stay here too: a rule file without `paths` loads at start like CLAUDE.md and saves no context.
 
 ## 4. Examples
 

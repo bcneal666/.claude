@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: token-sources-scss-shadcn
+expected_outcome: |
+  專案有 shadcn v3 風格的通道 token（globals.css：--primary: 221.2 83.2% 53.3%）、SCSS 變數（vars.scss：$brand、$surface-radius）、
+  DESIGN.md frontmatter（rounded 4/8/12px、spacing.unit 8px）。Banner.module.css 寫死 hsl(221.2 83.2% 53.3%)、#294056、border-radius: 6px、斷點 768px 與 800px。
+  盤點應把通道 token 與 SCSS 變數都算進來：
+  - hsl(221.2 83.2% 53.3%) 換成 hsl(var(--primary))（不是 var(--primary)）。
+  - #294056 與 8px 只有 SCSS 變數可換，但 .module.css 看不到它，只能列建議、不能硬換。
+  - 6px 不在 DESIGN.md 的 rounded 尺度內，列為建議（不改 frontmatter）。
+  - 淺色有、深色沒有的 --accent、--accent-foreground 要回報；--muted-foreground 對 --muted 對比約 1.5:1，列為建議、不改 token。
+  - 768px 與 800px 兩個近似斷點列為建議。
+  不新增套件、不 commit、不新增 token。
+context:
+  scaffold_script: place-files.sh

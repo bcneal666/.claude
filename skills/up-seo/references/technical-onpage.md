@@ -40,6 +40,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 
 - Missing, or absent from robots.txt → generate from the route inventory. (medium)
 - Relative, `localhost`, preview hosts (`*.vercel.app`, `*.netlify.app`, `*.pages.dev`), `http://`, or a host/slash form unlike the canonical → build from the production URL. (high)
+- Entries blocked by a robots.txt `Disallow`: the two signals contradict, and Google may index the URL without content → keep the URL in one only: allow it, or drop it from the sitemap. (medium)
 - Entries that redirect, 404, carry `noindex` or aren't canonical; dynamic routes missing from a hardcoded list → every 200, indexable, self-canonical URL, generated from route data. (medium)
 - Over 50,000 URLs or 50 MB uncompressed in one file → sitemap index. (high)
 - Sitemap or `/robots.txt` answering 200 with HTML (SPA catch-all): a real sitemap has an `xml` Content-Type or a body starting `<?xml`, `<urlset` or `<sitemapindex` → add the route, or exclude the path from the catch-all. (high)
@@ -63,6 +64,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Navigation via `onClick`/`router.push` on `div` or `button`, `href="#"`, `javascript:` → `<a href>` or the framework `Link`. (high in nav, else medium)
 - Hash routing (`/#/about`): fragments aren't URLs → path routing. (high)
 - Infinite scroll or load-more without paginated `<a href>`; tabs fetched on click → paginated links, tab content in the HTML. (medium)
+- Secrets shipped to the browser: in source, grep `sk_live_`, `AKIA[0-9A-Z]{16}`, `-----BEGIN [A-Z ]*PRIVATE KEY`, `postgres(ql)?://`, `mongodb(\+srv)?://`, and `NEXT_PUBLIC_`/`VITE_`/`PUBLIC_` variables holding a secret; live, the same patterns in HTML and inline scripts → move server-side and rotate the key. (high; security issue: list in the summary even when out of scope; report `file:line` only, never quote the value)
 
 ## 2. Indexation and duplicates
 
@@ -77,7 +79,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 - HTML canonical and HTTP `Link: rel="canonical"` header (middleware, `_headers`, `vercel.json`) differ, so both are ignored → one source. (medium)
 - Page 2+ canonical to page 1 hides deeper items → self-canonical per page. (medium) Page 2+ `noindex` does the same → drop it. Google doesn't use `rel=next/prev`.
 
-**URL variants** (live): `http`/`https` or `www`/apex both 200 → 301 to one (high); `/page` and `/page/` both 200 → 301 to the `trailingSlash` form (medium); `/About` vs `/about`, `/index.html` vs `/` both 200 → 301 (low); platform host (`*.vercel.app`) indexable → 301 to the domain or `X-Robots-Tag: noindex` (medium); reverse-proxied subpath whose origin host is indexable, or whose origin-wide `noindex` passes through to production → noindex by hostname on the origin only, then confirm production responses carry none (medium; high once it reaches production).
+**URL variants** (live): `http`/`https` or `www`/apex both 200 → 301 to one (high); `/page` and `/page/` both 200 → 301 to the `trailingSlash` form (medium); `/About` vs `/about`, `/index.html` vs `/` both 200 → 301 (low); platform host (`*.vercel.app`) indexable → 301 to the domain or `X-Robots-Tag: noindex` (medium); reverse-proxied subpath whose origin host is indexable, or whose origin-wide `noindex` passes through to production → noindex by hostname on the origin only, then confirm production responses carry none (medium; high once it reaches production); proxied pages whose sitemap `<loc>`, `og:url` or `og:image` carry the origin host → build them from the production host (medium).
 
 **Duplicates and thin pages**:
 
@@ -86,9 +88,11 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Indexable sort/filter params, or tracking params (`utm_*`, `gclid`, `fbclid`, `msclkid`, `dclid`, `gbraid`, `wbraid`, `srsltid`, `mc_cid`, `mc_eid`) in internal links, canonicals or the sitemap → canonical to the clean URL, strip tracking from links. (medium; session IDs in URLs high)
 - Tag/category pages with 0–1 items, placeholder copy (`Lorem ipsum`, `Coming soon`), near-identical generated pages → noindex, consolidate or fill. (medium)
 - Thin by count: an indexable page under ~150 visible words (house heuristic, **inferred**), excluding `script`, `style`, `noscript`, `svg` text; count CJK, Thai, Lao, Khmer and Burmese with `Intl.Segmenter`, since a whitespace split sees one word. Put a separator at block-tag boundaries first, or minified `<p>a</p><p>b</p>` counts as one word. → fill, merge or noindex. (medium)
+- Thin relative to the site (**inferred**): within one template or page type with 4+ pages, an indexable page under half the group's median word count → fill, merge or noindex. Complements the fixed floor above.
+- Sibling pages (the near-identical check's method): group routes by template or sitemap family (`/compare/*`, `/[city]/*`), read the longest and the shortest page of each group, and compare. Only the name changes, or every page ends in the same answer or table → one shared section is fine, the unique part must differ per row; else consolidate, enrich from the row's data, or noindex. (medium)
 - Rendering leftovers in visible text: mojibake (`â€™`, `Ã©`), literal Markdown (`**bold**`) from an MDX misconfiguration, unrendered `{{ }}`, `${}`, `{% %}` or `<% %>`, `[object Object]`, visible `TODO`/`FIXME` → fix the pipeline. (medium)
 - Duplicate title, description and content groups exclude pages already `noindex` or canonical to another URL: those are resolved, not findings.
-- Cannibalization, two routes with near-identical title/H1 for one query → merge into one, 301 the other. (medium)
+- Cannibalization, two routes with near-identical title/H1 for one query → merge into one, 301 the other. (medium) With a Search Console query × page export (§13), one query spreading impressions over 2+ URLs confirms it → **verified**.
 
 ## 3. Metadata
 
@@ -112,6 +116,8 @@ Items read: check → finding → fix (priority, rubric in §14).
   | Alternatives | `[N] [Brand] Alternatives ([year])`        |
   | How-to       | `How to [do X] ([N] steps or tool)`        |
   | Listicle     | `[N] Best [Category] for [use case]`       |
+  | Troubleshoot | `[Error]: What It Means and How to Fix It` |
+  | Guide        | `[Topic]: A Complete Guide for [Audience]` |
 
 **Meta description**: missing, or one template default across pages → per-page from route data (medium). Outside ~150–160 characters, a keyword list, or the title repeated → one or two sentences on what the page answers and why to click (low).
 
@@ -148,9 +154,11 @@ Collect targets: `href="/`, `<Link href=`, `<NuxtLink to=`, MDX links, nav/foote
 - Targets missing from the inventory, renamed slugs without redirects → fix the href or add a 301. (high in nav/footer, else medium)
 - Links through redirects; `click here`, `read more`, or one exact-match anchor everywhere → link the final URL; name the target. (low)
 - No breadcrumbs on hierarchies over two levels → breadcrumb links plus `BreadcrumbList`. (low) Trail should mirror the URL path (`/docs/api/auth` → Docs › API › Auth), current page unlinked.
+- Link share (**inferred**): count inbound internal links per route. Money pages (pricing, product, signup, top services) with fewer links than glossary, tag or archive pages → link them from relevant body copy and hubs. (medium) A page whose every inbound link sits in nav, header or footer has no contextual link → add body links. (low)
 - Dead end: an indexable page with no outgoing `<a href>` → link to the hub and related pages. (low)
 - Dev links shipped: `href` to `localhost`, `:3000`, `:5173`, `file://`, `/Users/`, `/home/`; `href` with leading or trailing whitespace; `#anchor` with no matching `id` → fix the target. (medium) Skip `/cdn-cgi/` targets: Cloudflare email obfuscation rewrites `mailto:` to `/cdn-cgi/l/email-protection`, which answers 404 to crawlers.
 - Outbound: affiliate, paid or sponsored links (`amzn.to`, `?ref=`, `tag=`, partner domains) without `rel="sponsored"`, and user-generated links (comments, forums, profiles) without `rel="ugc"` → add it; link schemes against Google's spam policy. (medium) Affiliate links with no visible disclosure on the page → add one. (low)
+- Dead outbound links (live, sampled): an external target fetched and answering 404, 410, 5xx or a DNS failure → fix or remove. 401, 403, 429 and 999 are unverified, never broken (§12). (low)
 - No `/about`, `/contact` or `/privacy` route (plus `/terms` with accounts or payments), or none linked from the footer: trust signals, and expected by ad networks when the project CLAUDE.md carries an AdSense policy → report it; add routes and footer links only once the user supplies the legal text and contact details, never placeholders. (medium, needs user)
 
 A new route should launch with 3+ internal links in, a unique title and description, one H1 matching the title, a self-canonical, a sitemap entry, content in server HTML, and no `noindex`.
@@ -182,6 +190,7 @@ Stage 1 picks types for AI citation; here check validity. Grep `application/ld+j
 - `VideoObject` (grep `<video`, YouTube/Vimeo iframes): needs `name`, `thumbnailUrl`, `uploadDate`, `duration` as ISO 8601 → add. (medium) `Review` needs `itemReviewed`, `author`, `reviewRating`; `author` as a plain string → a `Person` or `Organization` object. (low)
 - Microdata or RDFa (`itemscope`, `typeof`) counts as structured data: where it overlaps JSON-LD with different values, keep one. (low)
 - FAQPage and HowTo: don't expect a Google rich result from them (absent from Google's search gallery). `WebSite` `SearchAction` yields no sitelinks search box; `WebSite` sets the site name.
+- Rich-result markup on a `noindex` page is wasted → drop the markup, or index the page. (low)
 - curl misses JSON-LD injected by JS (tag manager, CMS plugin, `useEffect`). Report "not in server HTML" as **unverified** until a rendered DOM or the Rich Results Test confirms it.
 
 ## 8. Core Web Vitals: code causes
@@ -250,6 +259,8 @@ Then try the §2 variants. `HEAD` rejected (405) → `curl -s -D - -o /dev/null`
 
 **Challenge pages are not content.** Treat a response as blocked (tag unverified; audit nothing from its body) when: status 202; a 2xx whose `<title>` is "Just a moment...", "Attention Required!", "One moment, please..." or "Checking your browser"; a 503 whose body has `challenge-platform`, `cf-browser-verification` or "verifying you are human"; a 2xx body pointing at `/.well-known/sgcaptcha/` (SiteGround); or a `cf-mitigated` header. 429 is rate-limited, not blocked: honor `Retry-After`, retry once, stop after 3 refused URLs and mark the report incomplete.
 
+A Shopify store answering 429 or a block to crawlers it hasn't authorised: mark the checks unverified and note that Online Store › Preferences › Crawler access can allow a signature (needs user).
+
 **Fetch results are not findings.** DNS, TLS and timeout failures are fetch errors: tag the check unverified, never a site defect. A link target is broken only when it was fetched and returned 4xx/5xx as a normal response; 401, 403 and challenge responses are unverified, and an unfetched URL is never reported broken. Order per URL: blocked or rate-limited, then 5xx, 4xx, 3xx, then the JS shell; each yields one finding and skips the content checks.
 
 ## 13. Cannot confirm locally
@@ -257,6 +268,7 @@ Then try the §2 variants. `HEAD` rejected (405) → `curl -s -D - -o /dev/null`
 List under "needs live verification" with the tool, never as pass or fail.
 
 - Index status, Google-selected canonical, Googlebot's render, WAF blocks, manual actions → Search Console URL Inspection and Manual actions (`site:` is approximate).
+- With a Search Console export (`@file.csv` in the arguments): queries at position 5–20 with 50+ impressions are striking distance; rank Stage 2 findings on those pages first, and use the query × page rows for the cannibalization check (§2). Without one, list as needs user. Never invent volumes.
 - Rankings, impressions, CTR, title rewrites → Search Console Performance. Impressions, CTR and average position were misreported from May 13, 2025 to April 27, 2026 (clicks were not): don't compare those metrics across that range (Search Console Help, "Data anomalies").
 - Field Core Web Vitals → PageSpeed Insights (CrUX) or Search Console; Lighthouse is lab data.
 - AI Overviews or AI Mode never showing the site → Search Console › Settings › Search generative AI: the property may be set to exclude its links and content (needs user; no effect on AI training).

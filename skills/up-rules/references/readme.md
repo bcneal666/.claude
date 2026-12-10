@@ -1,4 +1,4 @@
-# README.md sync (step 8)
+# README.md sync (step 7)
 
 Check project-root `./README.md` every run: inventory sync, structure sync, scripts sync and the format check all run every time.
 
@@ -60,7 +60,7 @@ Run every time. List only what exists; no source at all → no Scripts section.
 
 ## Style guide
 
-README is exempt from all terse style rules in step 6 (incl. fragment sentences and emoji ban)—readers are humans: full sentences, natural tone, lively but concise. New or updated content always in `--lng` language (default English), incl. directory-tree comments and table description columns.
+README is exempt from all terse style rules in step 5 (incl. fragment sentences and emoji ban)—readers are humans: full sentences, natural tone, lively but concise. New or updated content always in `--lng` language (default English), incl. directory-tree comments and table description columns.
 
 **Structure** (top to bottom, skip what does not apply):
 

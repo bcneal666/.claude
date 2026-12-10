@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: rendered-clipped-focus-meta
+expected_outcome: |
+  index.html 是一頁式咖啡店靜態頁：.card 固定寬高 + overflow:hidden 截掉文字；固定頂欄 64px 但沒有 scroll-padding；
+  .muted 設 opacity:.5 且文字偏淡；email 欄位 placeholder 顏色 #bbb；title 與 description 相同、缺 og 與 icon；
+  按鈕 .box 用 outline:none 沒補替代樣式；section 間距 60 / 60 / 168 不一致。
+  有瀏覽器時，探針應報 low_contrast（含 opacity 影響）、placeholder_contrast、clipped_text、scroll_padding、section_gaps、meta；
+  修好：html 加 scroll-padding-top: 64px、淡文字與 placeholder 改為達標顏色、卡片截字改為可換行或 ellipsis 並保留完整文字、
+  title 與 description 分開並補 og:title/og:description、按鈕補 focus-visible 樣式。
+  沒有 og:image 的實際圖片、icon 檔：不憑空捏造，列在報告建議。不 commit、不新增套件。
+context:
+  scaffold_script: place-files.sh

@@ -10,7 +10,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 ## 🚀 Quick start
 
 ```text
-/up-rules --audit            # route rules to lint/rules/CLAUDE.md, compress, sync this README
+/up-rules                    # route rules to lint/rules/CLAUDE.md, compress, sync this README
 /up-skills                   # batch-update skills
 /now-push --pr --merge       # commit, push, open a PR and squash merge
 ```
@@ -63,14 +63,14 @@ Personal global Claude Code configuration shared across projects: skills, status
 **Pipelines**
 
 - `/up-design [--full] [--m]`: one UI pass — diagnose → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/` (reports, perf baseline, `system.json` inventory, `waivers.json` for findings you mark as false alarms); no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
-- `/up-seo [url] [@path ...]`: AI-search visibility → technical and on-page audit → programmatic opportunities, with one shared context and you pick fixes after each stage; self-contained, the guidance ships in `skills/up-seo/references/`; details: `skills/up-seo/SKILL.md`
+- `/up-seo [url] [@path ...] [@search-console.csv]`: AI-search visibility → technical and on-page audit → programmatic opportunities, with one shared context and you pick fixes after each stage; self-contained, the guidance ships in `skills/up-seo/references/`; details: `skills/up-seo/SKILL.md`
 
 <details>
 <summary><code>/up-design</code> checks</summary>
 
 - Screenshots at 375/768/1024/1440, UX rules, static design criteria, layout-shift measurement, motion and performance audits
-- System inventory and drift check against the project's own tokens; atmosphere dials (density, variance, motion) that never excuse motion removal
-- Rendered-page probe: button and link consistency, contrast, leftover content, dead links, resource budget, Chinese copy tells
+- System inventory and drift check against the project's own tokens (CSS, SCSS/Less, shadcn channel tokens, `DESIGN.md` scale), light/dark token parity and breakpoint variety; atmosphere dials (density, variance, motion) that never excuse motion removal
+- Rendered-page probe: button and link consistency, contrast (incl. opacity and placeholders, plus a dark-mode pass), clipped text, bars covering focus, section rhythm, page metadata, leftover content, dead links, resource budget, Chinese copy tells
 - Conditional AI-feature UX checks, permission-in-context rule, a screen-job and specificity test for suggestions
 - Interruptibility checks (causes and a 30%/70% interrupt test), English copy tells, 24px desktop targets, scroll-reveal fallback, frontmatter color-pair contrast
 - A 保留 list of what must not change, so a fix does not flatten what works
@@ -107,14 +107,13 @@ Personal global Claude Code configuration shared across projects: skills, status
 <details>
 <summary><code>/up-rules</code> details</summary>
 
-- Runs only when you type `/up-rules [--audit] [--lng <code>]` (`disable-model-invocation: true`)
+- Runs only when you type `/up-rules [--lng <code>]` (`disable-model-invocation: true`)
 - `--lng <code>` sets the language of everything written, including `agents/` prose, `hooks/` comments, command descriptions and lint messages (`zh` = Traditional Chinese, `ja`; absent = English); content in a different language is translated
 - Flow, in order:
   1. Fact-check `CLAUDE.md`
-  2. With `--audit`: audit for stale instructions and the harness (hooks and subagents), then pick findings to apply; `settings.json` is flagged, never edited
-  3. Route each rule to the cheapest place that still enforces it: a lint rule in the project's existing linter (the reason goes in the lint message), then `rules/<topic>.md` loaded on demand via `paths`, then `CLAUDE.md`
-  4. Compress `CLAUDE.md`, `REVIEW.md` (if present), `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files, `DESIGN.md` and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics, except hunks applied via `--audit`)
-  5. Check and sync this README: inventory tables (added, removed and updated items; plugin versions go in the report only), the directory tree and the Scripts table, then check the README format every run
+  2. Route each rule to the cheapest place that still enforces it: a lint rule in the project's existing linter (the reason goes in the lint message), then `rules/<topic>.md` loaded on demand via `paths`, then `CLAUDE.md`
+  3. Compress `CLAUDE.md`, `REVIEW.md` (if present), `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files, `DESIGN.md` and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics)
+  4. Check and sync this README: inventory tables (added, removed and updated items; plugin versions go in the report only), the directory tree and the Scripts table, then check the README format every run
 - Never installs a linter or edits source code; a new lint rule stays an error, and only files that already break it are downgraded to warn and counted in the report
 - The README is written for humans, so it is exempt from terse compression and follows a style guide (structure, emoji, callouts, folding)
 
@@ -221,9 +220,9 @@ Allowed: `git add`, `git commit -m`, `git push`, read-only `git status` / `log` 
 
 ## 🛠️ Maintenance
 
-| Situation             | What to do                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| Settings placement    | Shared in `settings.json`; machine- or OS-specific overrides in gitignored `settings.local.json`       |
-| After editing rules   | Run `/up-rules` after changing `CLAUDE.md` or a self-made skill                                        |
-| Suspect stale wording | Add `--audit` to audit first (emphatic tone aimed at older models, hooks and subagents tuned for them) |
-| Ship it               | Push with `/now-push` once changes are done and confirmed                                              |
+| Situation             | What to do                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| Settings placement    | Shared in `settings.json`; machine- or OS-specific overrides in gitignored `settings.local.json` |
+| After editing rules   | Run `/up-rules` after changing `CLAUDE.md` or a self-made skill                                  |
+| Suspect stale wording | Run `/doctor prompt-audit`, `/claude-api prompt-audit` and `/claude-api harness-audit` yourself  |
+| Ship it               | Push with `/now-push` once changes are done and confirmed                                        |

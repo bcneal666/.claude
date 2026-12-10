@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Harbor Roasters</title>
+  <meta name="description" content="Harbor Roasters" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1b1b1b; background: #fff; }
+    .bar { position: fixed; top: 0; left: 0; right: 0; height: 64px; background: #1b1b1b; color: #fff; display: flex; gap: 16px; align-items: center; padding: 0 16px; }
+    .bar a { color: #fff; }
+    main { padding-top: 64px; }
+    section { padding: 48px 16px; }
+    section.tight { padding: 12px 16px; }
+    .card { width: 200px; height: 24px; overflow: hidden; white-space: nowrap; border: 1px solid #ccc; }
+    .muted { opacity: 0.5; color: #777; }
+    input.email { display: block; width: 260px; padding: 8px; border: 1px solid #555; }
+    input.email::placeholder { color: #bbb; }
+    .box { outline: none; }
+  </style>
+</head>
+<body>
+  <div class="bar"><strong>Harbor Roasters</strong><a href="#beans">Beans</a><a href="#visit">Visit</a></div>
+  <main>
+    <section>
+      <h1>Small-batch coffee, roasted weekly</h1>
+      <div class="card">Single-origin Ethiopian Yirgacheffe, washed, floral and bright</div>
+      <p class="muted">Orders placed before Thursday ship on Friday.</p>
+      <input class="email" type="email" placeholder="you@example.com" aria-label="Email" />
+      <button class="box" style="margin-top:8px">Subscribe</button>
+    </section>
+    <section id="beans" class="tight"><h2>Beans</h2><p>Three single origins and one blend.</p></section>
+    <section id="visit"><h2>Visit</h2><p>Open daily 8 to 4 at the old pier.</p></section>
+    <section id="contact" style="padding:120px 16px"><h2>Contact</h2><p>hello@harbor-roasters.test</p></section>
+  </main>
+</body>
+</html>

@@ -143,7 +143,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - No same-direction nested scroll containers (vertical inside vertical); horizontal inside vertical is fine.
 - Horizontally scrolling rows (chips, tabs, cards) show they scroll: the last visible item is cut off or the edge fades; never a hidden scrollbar with items that happen to fit exactly.
 - No scroll-jacking: do not override wheel/touch scroll speed or direction, or snap whole sections; no parallax on text.
-- Sticky top or bottom bars: scroll container gets `scroll-padding-top`/`scroll-padding-bottom`, anchor targets `scroll-margin-top`, so focused or jumped-to elements are not hidden by fixed bars (WCAG 2.4.11).
+- Sticky top or bottom bars: scroll container gets `scroll-padding-top`/`scroll-padding-bottom`, anchor targets `scroll-margin-top`, so focused or jumped-to elements are not hidden by fixed bars (WCAG 2.4.11). The probe's `scroll_padding` reports a bar taller than the padding.
 
 ## 9. Loading, feedback and error states
 
@@ -190,6 +190,7 @@ Every click gets an immediate reaction.
 - List → detail back button: previous in-site page is that list → `history.back()` (preserves scroll position, filters, page); otherwise open the list URL last seen in this tab and scroll back. Do not use a plain `<a href>` as back button.
 - Navigate with real `<a>` (framework `Link`, or `Button render={<a />}`), not `onClick` + `router.push`, so ⌘/Ctrl-click, middle-click, right-click "open in new tab" work. Clickable table rows and cards also need real links (title is `<a>`, CSS stretches hit area over the whole row).
 - Where-am-I: the current page's nav item is marked visually and carries `aria-current="page"` (at most one per nav; a sticky in-page nav marks the section on screen). The attribute is auto-fix; a missing visual mark is report-only.
+- Page metadata (probe `meta`): every page has a `<title>` and a description that is not the title repeated; shareable pages also carry `og:title`, `og:description`, `og:image`, `twitter:card` and an icon. The title and description are the page's own, not one template default (SEO depth belongs to `/up-seo`).
 - External links: `target="_blank"`, `rel="noopener noreferrer"`, external-link icon (`aria-hidden`) and "（另開新分頁）" `sr-only` text; internal links do not open new tabs.
 - Shortcuts: do not override browser and system shortcuts (⌘R, ⌘W, ⌘F); show ⌘ or Ctrl by platform (use `Kbd`); single-key shortcuts do not fire while an input or editable area has focus; every shortcut action also has an ordinary click entry; custom shortcuts only for the most frequent commands, standard keys keep their meaning (Esc cancels, ⌘/Ctrl+Z undoes).
 
@@ -226,6 +227,7 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 
 ## 13. Accessibility
 
+- Never remove the focus outline without a replacement: `outline: none` / `focus:outline-none` needs a ring, border or shadow in the same rule or class (`focus-visible:ring-*`); grep per `rendered-checks.md` §5. A bare removal is a gap.
 - Interactive elements use `button`/`a`, not clickable `div`. Icon-only buttons have `aria-label`; decorative icons `aria-hidden`.
 - Every field has a visible label (placeholder does not replace it); errors linked with `aria-invalid` + `aria-describedby`; required not conveyed by color alone.
 - `Dialog`/`Drawer` have a title (may be `sr-only`), close on Esc, focus trap, focus returns to trigger on close.

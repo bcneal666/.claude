@@ -1,7 +1,7 @@
 ---
 name: up-seo
 description: Run one SEO pass on the current project in three stages (AI-search visibility, technical and on-page audit, programmatic opportunities) with one shared context; the user picks what to fix after each stage. Optional site URL or @path scope.
-argument-hint: "[url] [@path ...]"
+argument-hint: "[url] [@path ...] [@search-console.csv]"
 disable-model-invocation: true
 ---
 
@@ -25,7 +25,7 @@ Arguments: `$ARGUMENTS`
 ## Steps
 
 1. **Gather context once** so no stage re-asks.
-   - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop.
+   - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop. A `@path` ending `.csv` is a Search Console export, not scope: read its query/page/position/impression columns once and carry them through every stage; none given → skip, do not ask.
    - Read project `CLAUDE.md`, `.agents/product-marketing.md` / `.claude/product-marketing.md` (or a root `product-marketing-context.md`) if present.
    - Detect framework, i18n/locales, rendering mode, local presence (visible address, `areaServed`, location routes), sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
    - Print a short context block: URL, framework, locales, rendering mode, local business (yes/no/unknown), scope. Carry it through every stage.
