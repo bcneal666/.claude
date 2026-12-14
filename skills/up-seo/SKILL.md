@@ -1,7 +1,7 @@
 ---
 name: up-seo
 description: Run one SEO pass on the current project in three stages (AI-search visibility, technical and on-page audit, programmatic opportunities) with one shared context; the user picks what to fix after each stage. Optional site URL or @path scope.
-argument-hint: "[url] [@path ...] [@search-console.csv]"
+argument-hint: "[url] [@path ...] [@search-console.csv [@later.csv]]"
 disable-model-invocation: true
 ---
 
@@ -15,18 +15,18 @@ Arguments: `$ARGUMENTS`
 
 `<skill-dir>` = directory of this SKILL.md. Everything the run needs ships here; read each file at the stage that names it. The references are written for auditing: they list findings with fixes and do not edit files, because the user picks first.
 
-| File                                | Read at                                                                  | Purpose                                                          |
-| ----------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `references/ai-visibility.md`       | Stage 1                                                                  | llms.txt, AI-crawler access, citable structure, structured data  |
-| `references/technical-onpage.md`    | Stage 2                                                                  | Crawlability, indexation, metadata, structured data, performance |
-| `references/international-local.md` | Stage 2, only with multiple locales or a local business (yes or unknown) | hreflang, locale URLs, LocalBusiness markup                      |
-| `references/search-console.md`      | Stage 2, only when a `.csv` export was given                             | CSV shape, brand split, CTR gap, striking distance, coverage     |
-| `references/programmatic.md`        | Stage 3                                                                  | Playbook fit, go/no-go, quality safeguards, pilot plan           |
+| File                                | Read at                                                                  | Purpose                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `references/ai-visibility.md`       | Stage 1                                                                  | llms.txt, AI-crawler access, citable structure, structured data                                |
+| `references/technical-onpage.md`    | Stage 2                                                                  | Crawlability, indexation, metadata, structured data, performance                               |
+| `references/international-local.md` | Stage 2, only with multiple locales or a local business (yes or unknown) | hreflang, locale URLs, LocalBusiness markup                                                    |
+| `references/search-console.md`      | Stage 2, only when a `.csv` export was given                             | CSV shape, brand split, CTR gap, striking distance, coverage, question queries, period compare |
+| `references/programmatic.md`        | Stage 3                                                                  | Playbook fit, go/no-go, quality safeguards, pilot plan                                         |
 
 ## Steps
 
 1. **Gather context once** so no stage re-asks.
-   - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop. A `@path` ending `.csv` is a Search Console export, not scope: read its header once and carry its rows through every stage (Stage 1's top-3 rule uses them); Stage 2 reads `references/search-console.md` for the checks; none given → skip, do not ask.
+   - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop. A `@path` ending `.csv` is a Search Console export, not scope: read its header once and carry its rows through every stage (Stage 1's top-3 rule uses them); two `.csv` files of the same shape are an earlier and a later period; Stage 2 reads `references/search-console.md` for the checks; none given → skip, do not ask.
    - Read project `CLAUDE.md`, `.agents/product-marketing.md` / `.claude/product-marketing.md` (or a root `product-marketing-context.md`) if present.
    - Detect framework, i18n/locales, rendering mode, local presence (visible address, `areaServed`, location routes), sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
    - Print a short context block: URL, framework, locales, rendering mode, local business (yes/no/unknown), scope. Carry it through every stage.

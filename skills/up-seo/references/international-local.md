@@ -72,6 +72,10 @@ Locale pages with untranslated main content count as duplicates, and Google's he
 - Word-count thin checks (technical-onpage.md §2) count CJK locales with `Intl.Segmenter`, not whitespace.
 - Fix: translate, or stop generating that locale's route and drop it from hreflang and sitemap. Noindex and cross-language canonicals contradict hreflang, so they are not fixes. (high) at volume, (medium) for a few pages
 
+### 1.6b Wording per market
+
+`zh-TW` and `zh-CN` (or `zh-Hant` and `zh-Hans`) twins whose text differs only by script conversion, with the same vocabulary (軟件 on both, 視頻 on both) → localize the wording and search terms per market (technical-onpage.md §3), or treat the weaker twin as untranslated (§1.6). (medium, **inferred**; the wording is needs user) Same for `en-US`/`en-GB` and `es-ES`/`es-MX` pairs that differ only in spelling.
+
 ### 1.7 Locale sitemap
 
 Each locale URL gets its own `<url>` carrying the same `xhtml:link` alternates (every locale plus `x-default`).

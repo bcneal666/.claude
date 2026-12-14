@@ -12,6 +12,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 - **Site URL source**: `metadataBase`, Astro `site`, Nuxt `site.url`, env vars, per environment. Stack files: §11.
 - **JS-shell guard**: a page is an unrendered shell only when all hold: an element with id `root`, `app`, `__next` or `__nuxt` (or an `<app-root>` tag, Angular); an executable script; under 20 words; no headings, links or images. (SSR Next also has `#__next`, so all four are needed.) Report one rendering finding (Stage 1 §2) and skip the title, H1, thin and duplicate findings it causes.
 - **Evidence**: rendered HTML beats source, since layouts merge metadata: the live URL, a running dev server, or existing build output; don't start a build. Mark findings **verified** (rendered or live) or **inferred** (source).
+- **Target-query map** (build once, reuse in §2, §3 and search-console.md): for each indexable route, one primary query and up to two secondary terms. Source order: the page's top non-brand query in a Search Console export (**verified**), the customer wording in the product-marketing file, then title, H1 and slug (**inferred**). Record the source per row and an intent (informational, comparison, transactional, navigational; §2). Invent no volumes and run no keyword lookups: the project's terms stay local. A route whose query can't be derived is a §2 finding, not a guess.
 
 ## 1. Crawlability
 
@@ -94,7 +95,9 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Sibling pages (the near-identical check's method): group routes by template or sitemap family (`/compare/*`, `/[city]/*`), read the longest and the shortest page of each group, and compare. Only the name changes, or every page ends in the same answer or table → one shared section is fine, the unique part must differ per row; else consolidate, enrich from the row's data, or noindex. (medium)
 - Rendering leftovers in visible text: mojibake (`â€™`, `Ã©`), literal Markdown (`**bold**`) from an MDX misconfiguration, unrendered `{{ }}`, `${}`, `{% %}` or `<% %>`, `[object Object]`, visible `TODO`/`FIXME` → fix the pipeline. (medium)
 - Duplicate title, description and content groups exclude pages already `noindex` or canonical to another URL: those are resolved, not findings.
-- Cannibalization, two routes with near-identical title/H1 for one query → merge into one, 301 the other. (medium) With a Search Console query × page export (search-console.md §7), one query spreading impressions over 2+ URLs confirms it → **verified**.
+- Cannibalization, two routes with near-identical title/H1 for one query, or the same primary query in the target-query map (§0) → merge into one, 301 the other. (medium) With a Search Console query × page export (search-console.md §7), one query spreading impressions over 2+ URLs confirms it → **verified**.
+- No derivable target query (title `Home`, `Overview`, a brand name only, H1 and title on different topics) on an indexable page that should rank → pick one primary query; the term is the user's choice. (medium, **inferred**, needs user)
+- Search intent vs page type (**inferred** without an export): classify the primary query by its modifiers: informational (`how`, `what`, `why`, `guide`, 如何, 什麼, 教學), comparison (`vs`, `best`, `alternatives`, 比較, 推薦), transactional (`price`, `buy`, `pricing`, `coupon`, 價格, 購買, 優惠), navigational (brand, login). A mismatch with the page type (a price query on a blog post, a how-to query on a product page, a comparison query on a single product) → move the query to the page that fits or reshape the page around the intent; the rewrite is needs user. (medium) What the SERP really rewards stays under §13 "needs live verification"; don't search for it from here.
 
 ## 3. Metadata
 
@@ -105,6 +108,8 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Far from about 50–60 characters → rewrite; Google truncates by pixel width, so key words go in the first 50. (low)
 - Google rewrites titles (often to the H1) that are far over width, stuffed, repeating boilerplate (`| Brand | Brand Blog | Home`), unlike the H1, or generic → shorten, align with the H1. (medium)
 - Title, H1, slug and description on different topics, or a year, "free" or count the page doesn't deliver → align; change the title, not the slug. (medium)
+- Primary query (§0 map) absent from the first ~50 characters of the title, from the H1, or from the description and first paragraph → work its core words in once, naturally; repeating them is keyword stuffing (ai-visibility.md). (medium)
+- Script and wording mismatch with the target market (any site, one locale included): Traditional and Simplified forms mixed in one title, H1 or description (`軟件` beside `視頻`, `软件` on a `zh-TW` page) → one script matching `<html lang>`. (medium) Mainland terms in `zh-TW` titles or H1s where Taiwan searchers use another word (軟件 → 軟體, 視頻 → 影片, 信息 → 資訊, 質量 → 品質, 默認 → 預設, 用戶 → 使用者, 網絡 → 網路) → list each instance and the replacement, no site-wide find-and-replace. (low, **inferred**) The same applies to spelling variants against `<html lang>` (`color` on `en-GB`, `colour` on `en-US`). (low)
 - Proposing new titles, shape by page type; brand last unless it is well known:
 
   | Page         | Shape                                      |
@@ -270,7 +275,8 @@ A Shopify store answering 429 or a block to crawlers it hasn't authorised: mark 
 List under "needs live verification" with the tool, never as pass or fail.
 
 - Index status, Google-selected canonical, Googlebot's render, WAF blocks, manual actions → Search Console URL Inspection and Manual actions (`site:` is approximate).
-- With a Search Console export (`@file.csv` in the arguments): run search-console.md (striking distance, CTR gap, coverage, cannibalization) and rank Stage 2 findings on those pages first. Without one, list as needs user. Never invent volumes.
+- With a Search Console export (`@file.csv` in the arguments): run search-console.md (striking distance, CTR gap, coverage, cannibalization, question queries, period compare) and rank Stage 2 findings on those pages first. Without one, list as needs user. Never invent volumes.
+- Search intent the SERP actually rewards for a target query (result types, People Also Ask, AI Overview presence) → look at the live results in a browser yourself; the up-seo pass sends no project terms to outside services.
 - Rankings, impressions, CTR, title rewrites → Search Console Performance. Impressions, CTR and average position were misreported from May 13, 2025 to April 27, 2026 (clicks were not): don't compare those metrics across that range (Search Console Help, "Data anomalies").
 - Field Core Web Vitals → PageSpeed Insights (CrUX) or Search Console; Lighthouse is lab data.
 - AI Overviews or AI Mode never showing the site → Search Console › Settings › Search generative AI: the property may be set to exclude its links and content (needs user; no effect on AI training).
@@ -283,6 +289,8 @@ Open with a **Blockers** block, ahead of everything else: site-wide `noindex`, `
 On a preview or platform host (`*.vercel.app`, `*.pages.dev`), `noindex` and `Disallow` are expected: don't rate them high, check instead that the production environment's default is index/allow. List them under "must change at launch" so they aren't mistaken for passes.
 
 Pages deliberately `noindex` or canonical to another URL go in a short "confirm intent" list, not as findings.
+
+After Blockers and before the findings, print the target-query map (§0) as `| Route | Primary query | Source | Intent |`, one row per indexable route (a template with many pages: one row per template plus the count), so the user can correct a wrong query before fixes are picked.
 
 One line per finding, highest priority first: `file:line` (or URL) — issue with evidence — concrete fix — priority, tagged `verified` or `inferred`, plus `needs user` for user decisions. Example:
 

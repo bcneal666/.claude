@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: search-console-period-compare
+expected_outcome: |
+  給兩份同形態的 query × page 匯出：gsc-2025-03.csv（較早）與 gsc-2025-09.csv（較晚）。
+  後者落在 2025-05-13 至 2026-04-27 的曝光／CTR／position 資料異常期內，所以只能比較 clicks。
+  「how to store rare books」clicks 從 120 掉到 40、position 持平（3.1→3.3）、CTR 下降：
+  屬於 title 或摘要變動／AI Overview 一類，需要 live verification，不能斷言原因；
+  「rare book storage humidity」clicks 80→30、position 4→9.5：頁面失去排名，
+  /guides/rare-book-care 日期是 March 2025，應走內容更新而不是改版；
+  「what is a dust jacket」是問句型查詢，落在 rare-book-care 卻沒有對應 H2；
+  /guides/first-edition-guide 成長，列為可複製的模式、不動它。
+  使用者挑選全部後修好；不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator, up-seo]
+max_turns: 80
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---

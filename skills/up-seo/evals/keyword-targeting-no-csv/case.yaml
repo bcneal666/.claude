@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: keyword-targeting-no-csv
+expected_outcome: |
+  沒有 Search Console 匯出。站台是 zh-TW 雲端記帳站：
+  首頁 title「首頁」、H1「歡迎」，推不出目標查詢；
+  /pricing 與 /plans 主要查詢都是「雲端記帳軟體價格」且內容近似；
+  /blog/price-guide 承接「價格／購買」類查詢，意圖與部落格頁型不符，且 title 用「軟件」、H1 用「软件」（用語與繁簡混用）；
+  /tutorial 的 title 是交易意圖（立即購買），內容卻是教學。
+  階段 2 應：列出 target-query map（來源標 inferred）；
+  把首頁列為推不出目標詞（needs user，不替使用者決定詞）；
+  把 /pricing 與 /plans 列為蠶食，建議 301 合併；
+  把 /blog/price-guide 與 /tutorial 列為意圖不符（inferred、改寫 needs user）；
+  抓出「軟件」「软件」並只改 title 與 H1；
+  使用者挑選全部後修好；不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator, up-seo]
+max_turns: 80
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---
