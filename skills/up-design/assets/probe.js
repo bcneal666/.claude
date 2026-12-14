@@ -612,6 +612,81 @@
     flag: gaps.length >= 2 && gMax - gMin > 8 && (gMax - gMin) / gMax > 0.25,
   };
 
+  // Content extent of top-level blocks: leaf elements (text, media, controls) bound each block's content.
+  const leafSel =
+    "img, picture, video, canvas, svg, button, input, textarea, select, a, h1, h2, h3, h4, h5, h6, p, li, span, figcaption";
+  const contentBounds = (root) => {
+    let l = Infinity,
+      r = -Infinity,
+      t = Infinity,
+      bt = -Infinity,
+      n = 0;
+    for (const el of root.querySelectorAll(leafSel)) {
+      if (n > 400) break;
+      if (!visible(el)) continue;
+      const hasText = [...el.childNodes].some(
+        (c) => c.nodeType === 3 && c.textContent.trim(),
+      );
+      if (
+        !hasText &&
+        !/^(IMG|PICTURE|VIDEO|CANVAS|SVG|INPUT|TEXTAREA|SELECT)$/i.test(
+          el.tagName,
+        )
+      )
+        continue;
+      const b = el.getBoundingClientRect();
+      l = Math.min(l, b.left);
+      r = Math.max(r, b.right);
+      t = Math.min(t, b.top);
+      bt = Math.max(bt, b.bottom);
+      n++;
+    }
+    return n ? { left: l, right: r, top: t, bottom: bt } : null;
+  };
+  // Sparse section: a tall block whose content spans under half its height (lead; merging or filling is structural).
+  const sparse = [];
+  for (const s of secs) {
+    const sb = s.getBoundingClientRect();
+    if (sb.height < innerHeight * 0.6) continue;
+    const c = contentBounds(s);
+    if (!c) continue;
+    const used = (c.bottom - c.top) / sb.height;
+    if (used < 0.5)
+      sparse.push({
+        selector: sel(s),
+        height: Math.round(sb.height),
+        content_share: r1(used),
+        box: box(s),
+      });
+  }
+  consistency.sparse_sections = cap(sparse);
+
+  // Content edges: header, sections and footer start on the same left line (jitter of 1-8px is misaligned_lists).
+  const blocks = [
+    ...document.querySelectorAll(
+      "body > header, main > header, main > section, body > footer, main > footer",
+    ),
+  ].filter(visible);
+  const edges = [];
+  for (const b of blocks) {
+    const c = contentBounds(b);
+    if (c)
+      edges.push({
+        selector: sel(b),
+        left: Math.round(c.left),
+        right: Math.round(c.right),
+      });
+  }
+  const lefts = [];
+  for (const e of edges.map((x) => x.left).sort((a, b) => a - b))
+    if (!lefts.length || e - lefts[lefts.length - 1] > 8) lefts.push(e);
+  consistency.content_edges = {
+    blocks: edges.length,
+    left_lines: lefts,
+    flag: edges.length >= 3 && lefts.length >= 3,
+    items: edges.slice(0, CAP),
+  };
+
   // ---------- leftovers ----------
   const leftovers = {
     lorem: cap(scanText(/lorem ipsum|dolor sit amet|consectetur adipiscing/i)),

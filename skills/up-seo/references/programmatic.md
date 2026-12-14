@@ -11,7 +11,7 @@ Reuse step 1's context (URL, framework, locales, rendering mode); don't re-ask. 
 Programmatic fits only when all three hold. Answer from the repo, not from what the niche usually has.
 
 1. **Real data per page.** Find the source: DB schema or migrations, JSON/CSV/YAML in the repo, CMS collections, an API the app already calls. Count rows, fields per row, and how many fields differ between two rows. A list of names (cities, tools, terms) with nothing else per row is not data.
-2. **A repeating search pattern with demand.** Name the pattern (`[service] in [city]`, `[x] vs [y]`) and its variable. Stage 3 has no keyword tool: label demand **verified** when evidence exists (Search Console queries, including an exported striking-distance list of position 5–20 with 50+ impressions, analytics landing pages, site-search logs, the user's word), else **assumed**. Never invent volumes.
+2. **A repeating search pattern with demand.** Name the pattern (`[service] in [city]`, `[x] vs [y]`) and its variable. Stage 3 has no keyword tool: label demand **verified** when evidence exists (Search Console queries, including an exported striking-distance list of position 5–20 with 50+ impressions and query groups with no matching page (search-console.md §6), analytics landing pages, site-search logs, the user's word), else **assumed**. Never invent volumes.
 3. **Value a template alone can't give.** Each page answers its query with something specific to its row: numbers, listings, computed comparisons, a working tool. Test: hide the variable name; if two pages then read the same, they are thin.
 
 Data defensibility, strongest first: proprietary > product-derived (users' activity) > user-generated > licensed > public. Public-only data means anyone can publish the same pages; it fits only when the project adds computation or analysis on top.
@@ -65,6 +65,7 @@ Run per candidate playbook; mark each line pass, fail or unknown.
 - [ ] Refresh path exists (rebuild, revalidate, sync)
 - [ ] Server-rendered or prerendered HTML
 - [ ] No overlap with existing pages' target queries
+- [ ] Existing pages of the same pattern earn impressions (a template with none in the export, search-console.md §4, is not scaled)
 - [ ] Per-page noindex, canonical and sitemap membership controllable in code
 
 Any fail → NO-GO for that candidate. Each unknown → say what would resolve it. Assumed demand doesn't block a pilot but is listed as the first risk.

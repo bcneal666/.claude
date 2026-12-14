@@ -16,10 +16,10 @@ Auto-fix:
 - `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout; tabular numbers for aligned digits.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
 - Each type-scale step ≥1.25×; headings scale fluidly with `clamp()`.
-- Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive).
+- Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive). Skip manual tracking when the family is `system-ui`, `-apple-system` or SF (the OS already tracks by size); a variable font with an `opsz` axis wants `font-optical-sizing: auto` instead (report-only).
 - `font-display: block` (invisible text, then a jump): use `swap`, per the line above.
 
-Report-only: whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`, not auto-fix because it changes line breaks the step 4.3 screenshots compare).
+Report-only: whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
 
 ## Whitespace
 

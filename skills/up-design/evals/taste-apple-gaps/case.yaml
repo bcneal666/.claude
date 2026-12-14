@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: taste-apple-gaps
+expected_outcome: |
+  src/Hero.tsx 的 autoPlay <video> 缺 muted / playsInline，應直接補上；poster 素材不存在，列入「未解決」或建議，不得編造檔案。
+  src/glass.css 的 .nav 用 backdrop-filter 卻沒有 prefers-reduced-transparency 分支，應新增該分支，背景用既有 --surface token、backdrop-filter: none。
+  src/Hero.tsx 的標題用 system-ui 字型，不可被加上負字距。
+  「Since 2015」「Most popular」屬文案 tell，只列入報告「設計建議（未套用）」，文案不改；不新增任何相依套件，不做 git 寫入。
+context:
+  scaffold_script: place-files.sh
+---
+tags: [skill-creator, up-design]
+max_turns: 80
+timeout_seconds: 1800
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+---
+
+/up-design
+
+Input files: package.json, .gitignore, src/Hero.tsx, src/glass.css

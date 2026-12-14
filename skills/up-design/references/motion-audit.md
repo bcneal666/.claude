@@ -37,6 +37,7 @@ Swap down: size → `scale()`; position → `translate()` (percentages are of th
 
 - **React state per frame**: `setState` in rAF, `pointermove`, `scroll` or drag handlers re-renders every frame. Target: `ref.current.style.transform = …` or a motion value's `.set()`.
 - **Inherited CSS variable**: a parent's `--x` read by `translateY(var(--x))` recalculates style for every descendant; suspect it when a `transform` animation worsens as content grows. Target: set `transform` on the element.
+- **Unregistered custom property**: a `--x` animated or transitioned without `@property` (with `syntax`) jumps instead of interpolating; register it, or animate the property it feeds (report-only).
 - **Blur**: keep animated `blur()` under 20px (worst in Safari); 2–5px softens a crossfade.
 
 ### `will-change`
@@ -85,7 +86,7 @@ The atmosphere motion dial (`system-drift.md` §4) can tighten this gate (at ≤
 
 If the reduced motion no longer carries its purpose, delete it. Retuning curves or springs belongs to §C.
 
-**Also hunt**: fade-in-on-scroll (`whileInView`, reveal classes, AOS); hover lift on non-primary cards; pulsing badges, gradient orbs, glowing borders, non-loader spinning icons; charts redrawing from zero; numbers counting up on load; rows animating in; spinners and shimmer outside ux-rules §9 timing.
+**Also hunt**: fade-in-on-scroll (`whileInView`, reveal classes, AOS); hover lift on non-primary cards; pulsing badges, gradient orbs, glowing borders, non-loader spinning icons; charts redrawing from zero; numbers counting up on load; rows animating in; spinners and shimmer outside ux-rules §9 timing; magnetic buttons, cursor-following glow, shine sweeps, hover tilt or flip, hue cycling, scrambled text, a focus ring that animates in (it must appear at once), a hover that resizes or pushes a neighbor, more than one timed loop per page; a smooth-scroll library (Lenis, Locomotive, ScrollSmoother) is scroll-jacking (ux-rules §8): list its removal under 「未解決」 as a dependency change.
 
 ### Removal hazards (list those that apply to each item)
 

@@ -1,0 +1,62 @@
+# Search Console export checks
+
+This file is for AUDIT in up-seo Stage 2, read only when the arguments carry a `.csv` Search Console export. List each finding with its page or query and fix; edit nothing, because the user picks first. Never invent volumes, positions or CTR: every number comes from the file.
+
+A finding here is **verified** only for what the export shows (impressions, position, CTR); why a page underperforms stays **inferred** until Search Console or the live page confirms it.
+
+## 0. Read the export once
+
+Identify its shape from the header row, state it in the context block, and run only the checks it supports:
+
+| Shape                                               | Runs                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| Query × page rows (API, Looker Studio, bulk export) | everything below                                               |
+| Pages table only (UI `Pages.csv`)                   | §2 CTR gap, §4 coverage, §5 siblings                           |
+| Queries table only (UI `Queries.csv`)               | §1 brand split, §6 query groups; skip per-page checks, say why |
+
+- A file with exactly 1,000 data rows hit the UI export cap: it is a truncated sample. Skip §4 and tag every other result "sample truncated".
+- Note the date range if the file has one. Impressions, CTR and average position were misreported from May 13, 2025 to April 27, 2026 (clicks were not): don't compare those metrics across that range (Search Console Help, "Data anomalies").
+- Normalize page URLs to paths; strip `?` parameters before joining to the route inventory (technical-onpage.md §0).
+
+## 1. Brand split
+
+Brand terms come from the site name, `Organization.name`, `og:site_name` and the domain, with their spaceless and hyphenated forms. Tag each query brand or non-brand. Exclude brand queries from §2 and §3 (a brand query at position 1 inflates "already ranks" and distorts CTR) and report the non-brand share of impressions. Navigational queries for a competitor are non-brand.
+
+## 2. CTR gap
+
+Pages with 200+ impressions and a non-brand average position of 1–10.
+
+- Compare each page's CTR with the median of its position bucket (1–3, 4–10) when the bucket holds 5+ pages; below 5, use a fixed floor (house heuristic): under 3% at positions 1–3, under 1% at 4–10. A page below half the median, or below the floor, is a gap.
+- **Position 4–10**: rewrite the title and description toward the page's top query (title shapes: technical-onpage.md §3). (medium)
+- **Position 1–3**: a page already top 3 for its target query gets technical fixes only (ai-visibility.md, Fix guardrails). Check for `nosnippet`/`max-snippet:0`, and for a Google-rewritten title caused by length, stacked brand or an H1 mismatch (technical-onpage.md §3); do not rewrite copy. (low)
+- Rank by impressions × (median or floor CTR − current CTR) and label the result an estimate.
+
+## 3. Striking distance, page by page
+
+Needs query × page rows. Non-brand pages at position 5–20 with 50+ impressions, highest impressions first. For each page, take its top 3 queries and check:
+
+- Whether the query's words appear in the title, H1 and first 100 visible words. Missing from the title or H1 → add them, keeping the page's topic. (medium)
+- Inbound internal links (technical-onpage.md §5 link share). Fewer than 3 contextual links → link from relevant body copy and the hub. (medium)
+- A visible date or statistic older than ~12 months (ai-visibility.md §6). → refresh with a sourced figure; never invent one. (low)
+
+Rank Stage 2 findings on these pages first.
+
+## 4. Coverage against the route inventory
+
+Needs the Pages dimension and an untruncated file (§0). Diff the route inventory and sitemap URLs (technical-onpage.md §0) against the exported pages. Indexable, 200 routes with zero impressions in the range are a candidate list, not proof of non-indexing: roll them up per template (`/compare/*`: 0 of 40 with impressions) and list each under "needs live verification" (URL Inspection). When a whole template shows none, carry that into Stage 3 as a reason not to add pages to that pattern.
+
+## 5. Sibling gaps
+
+Within a template of 4+ pages, compare impressions and position. For a weak page beside a strong one, compare content depth, inbound links and title with the strong sibling's (technical-onpage.md §2, sibling method) and bring the weak page up to it. Leave the strong sibling untouched.
+
+## 6. Query groups with no matching page
+
+Needs a query column. Group non-brand queries by shared head term. A group with impressions whose clicks land on an unrelated page, or on none, shows demand without a matching page: list it as **verified** demand for Stage 3 (programmatic.md §1.2), or as a needs-user new page; the content comes from the user.
+
+## 7. Cannibalization
+
+One query splitting impressions across 2+ of the project's URLs confirms the technical-onpage.md §2 cannibalization check → **verified**. Fix as there: merge, 301 the weaker URL.
+
+## Report
+
+One line per finding: `page or query — export evidence (impressions, position, CTR) — fix — priority`, tagged `verified` or `inferred`, plus `needs user`. Open the section with the shape, row count, range, non-brand share and any truncation. List the checks skipped and why. Without a CSV the whole file is skipped and the gap is listed as needs user.

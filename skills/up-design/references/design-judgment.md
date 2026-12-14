@@ -61,8 +61,8 @@ Judge existing translucent surfaces; turning opaque chrome translucent is a rede
 - Text over blur: no flat mid-gray; raise contrast, slightly heavier weight, small letter-spacing bump (floor: ux-rules §13). Put color on a solid layer.
 - Bigger surfaces read thicker (stronger blur, deeper shadow) than chips; shadow heavier over busy content, lighter over plain.
 - Modal task → dim scrim, background pushed back. Non-blocking parallel panel → translucency or offset, no scrim, so flow isn't broken.
-- Glass surfaces enter by animating blur and scale together, not opacity alone, so they read as material arriving (mind blur cost).
-- Honor `prefers-reduced-transparency: reduce` (opaque background, no blur) and `prefers-contrast: more` (near-solid background, defined border); translucency is where these users lose legibility first.
+- Glass surfaces enter by animating blur and scale together, not opacity alone, so they read as material arriving (mind blur cost); under `prefers-reduced-motion` the entry is a plain fade with no blur, scale or depth (auto-fix: add the branch).
+- Honor `prefers-reduced-transparency: reduce` (opaque background, no blur) and `prefers-contrast: more` (near-solid background, defined border); translucency is where these users lose legibility first. Grep `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch: adding `@media (prefers-reduced-transparency: reduce)` with an existing surface token and `backdrop-filter: none` changes nothing for default users (auto-fix; no fitting token → suggestion). The `prefers-contrast` branch is report-only.
 - Sticky header over scrolling content: a short fade or blur mask beats a 1px divider **[report-only]**.
 
 ## 7. Motion performance
@@ -78,7 +78,7 @@ See `motion-audit.md` §A and `motion-review.md` 3.7.
 
 **Screen job.** For each in-scope route write one sentence: the screen's single job, and the most characteristic thing about it, from its code, screenshots and copy (the report's 「畫面任務」). Originality and hierarchy are judged against it. A fragment or wireframe that cannot show it → record that as a limit, not a gap; a screen whose job cannot be stated in one sentence is itself a hierarchy finding.
 
-**Specificity test** for every report-only item before it goes in the report: would the same sentence fit an unrelated product? Then it is a default, not a diagnosis. Rewrite it around this product's own element, content and value, or drop it. "Make the hero more distinctive" fails; "the hero shows a stock dashboard screenshot while the product's real differentiator, the live queue view at `QueueBoard.tsx`, sits below the fold" passes.
+**Specificity test** for every report-only item before it goes in the report: would the same sentence fit an unrelated product? Then it is a default, not a diagnosis. Rewrite it around this product's own element, content and value, or drop it. "Make the hero more distinctive" fails; "the hero shows a stock dashboard screenshot while the product's real differentiator, the live queue view at `QueueBoard.tsx`, sits below the fold" passes. For copy add the **rival-name test**: put a competitor's name into the h1, sub-line and section headings; if each still reads true it is generic, so rewrite it around this product's own content or list the question the user must answer.
 
 Measurable checks live in `criteria.md`; this section judges intent. A trait the project's DESIGN.md or tokens deliberately choose is not a gap.
 
@@ -92,7 +92,7 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
 
 **[report-only]**, each with a concrete alternative (element, value, location), never "make it more distinctive":
 
-- Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons).
+- Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons); an unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
 - One word in a headline accented by italic, bold or color; all-caps labels; label lines above content that add no information.
 - Numbered markers (01 / 02 / 03) or other structural devices on content that isn't a sequence; borders, dividers, eyebrows and numbers should encode information, not decorate.
 - Hero defaulting to big number + small label + stats + gradient accent; suggest opening with the subject's most characteristic thing (real content, live demo, image).

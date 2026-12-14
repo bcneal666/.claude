@@ -1,0 +1,10 @@
+query,page,clicks,impressions,ctr,position
+corner books,https://corner-books.example/,540,900,0.6,1
+corner books bookstore,https://corner-books.example/,210,350,0.6,1.2
+corner books hours,https://corner-books.example/,90,180,0.5,1.4
+rare book storage humidity,https://corner-books.example/guides/rare-book-care,2,500,0.004,6.1
+how to care for rare books,https://corner-books.example/guides/rare-book-care,1,300,0.0033,5.8
+dust jacket protection,https://corner-books.example/guides/rare-book-care,1,200,0.005,6.4
+how to identify a first edition,https://corner-books.example/guides/first-edition-guide,8,320,0.025,12.3
+first edition book signs,https://corner-books.example/guides/first-edition-guide,3,140,0.021,11.8
+first edition number line,https://corner-books.example/guides/first-edition-guide,2,90,0.022,13.1

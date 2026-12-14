@@ -60,9 +60,9 @@ Items read: check → finding → fix (priority, rubric in §14).
 
 **Server HTML** (client-rendered main content is Stage 1's, ai-visibility.md §2):
 
-- Back-button hijacking: `history.pushState`/`replaceState` on load, or a `popstate` handler that redirects, including ad and tag scripts → remove; Google's spam policies name it, and on an AdSense site it is also a policy risk. (high)
+- Back-button hijacking: `history.pushState`/`replaceState` on load, or a `popstate` handler that redirects, including ad and tag scripts → remove; Google's spam policies name it, and on an AdSense site it is also a policy risk. (high) With agent-browser available, confirm in a browser (**verified**): open a landing page with `?utm_source=x&gclid=test`, wait for third-party tags, press Back, and check that it returns to the referrer without a redirect or overlay; a static grep misses hijacks injected by ad scripts.
 - Navigation via `onClick`/`router.push` on `div` or `button`, `href="#"`, `javascript:` → `<a href>` or the framework `Link`. (high in nav, else medium)
-- Hash routing (`/#/about`): fragments aren't URLs → path routing. (high)
+- Hash routing (`/#/about`) or the retired AJAX scheme (`/#!/path`, `<meta name="fragment" content="!">`): fragments aren't URLs → path routing. (high; a bare `href="#!"` placeholder doesn't count)
 - Infinite scroll or load-more without paginated `<a href>`; tabs fetched on click → paginated links, tab content in the HTML. (medium)
 - Secrets shipped to the browser: in source, grep `sk_live_`, `AKIA[0-9A-Z]{16}`, `-----BEGIN [A-Z ]*PRIVATE KEY`, `postgres(ql)?://`, `mongodb(\+srv)?://`, and `NEXT_PUBLIC_`/`VITE_`/`PUBLIC_` variables holding a secret; live, the same patterns in HTML and inline scripts → move server-side and rotate the key. (high; security issue: list in the summary even when out of scope; report `file:line` only, never quote the value)
 
@@ -77,6 +77,8 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Two canonical tags (static + helmet, layout + page, plugin + manual), or one in `<body>`, which Google ignores → one tag in `<head>`. (medium)
 - Canonical tag carrying `hreflang`, `media`, `type` or `lang` is ignored; a `#fragment` in the href → plain `<link rel="canonical" href>` with the bare URL. (medium)
 - HTML canonical and HTTP `Link: rel="canonical"` header (middleware, `_headers`, `vercel.json`) differ, so both are ignored → one source. (medium)
+- Canonical forms mixed across templates (collect each template's host, scheme and trailing slash; some `www`, some apex, or slash and no-slash) → one base URL helper builds every canonical. (medium)
+- `rel="amphtml"` or `rel="alternate" media="…max-width…"` (separate mobile URL): the target must answer 200 and its canonical must point back to this page; a self-canonical or dead target makes a duplicate → fix the pairing, or remove the tags when the AMP or `m.` site is retired. (medium)
 - Page 2+ canonical to page 1 hides deeper items → self-canonical per page. (medium) Page 2+ `noindex` does the same → drop it. Google doesn't use `rel=next/prev`.
 
 **URL variants** (live): `http`/`https` or `www`/apex both 200 → 301 to one (high); `/page` and `/page/` both 200 → 301 to the `trailingSlash` form (medium); `/About` vs `/about`, `/index.html` vs `/` both 200 → 301 (low); platform host (`*.vercel.app`) indexable → 301 to the domain or `X-Robots-Tag: noindex` (medium); reverse-proxied subpath whose origin host is indexable, or whose origin-wide `noindex` passes through to production → noindex by hostname on the origin only, then confirm production responses carry none (medium; high once it reaches production); proxied pages whose sitemap `<loc>`, `og:url` or `og:image` carry the origin host → build them from the production host (medium).
@@ -92,7 +94,7 @@ Items read: check → finding → fix (priority, rubric in §14).
 - Sibling pages (the near-identical check's method): group routes by template or sitemap family (`/compare/*`, `/[city]/*`), read the longest and the shortest page of each group, and compare. Only the name changes, or every page ends in the same answer or table → one shared section is fine, the unique part must differ per row; else consolidate, enrich from the row's data, or noindex. (medium)
 - Rendering leftovers in visible text: mojibake (`â€™`, `Ã©`), literal Markdown (`**bold**`) from an MDX misconfiguration, unrendered `{{ }}`, `${}`, `{% %}` or `<% %>`, `[object Object]`, visible `TODO`/`FIXME` → fix the pipeline. (medium)
 - Duplicate title, description and content groups exclude pages already `noindex` or canonical to another URL: those are resolved, not findings.
-- Cannibalization, two routes with near-identical title/H1 for one query → merge into one, 301 the other. (medium) With a Search Console query × page export (§13), one query spreading impressions over 2+ URLs confirms it → **verified**.
+- Cannibalization, two routes with near-identical title/H1 for one query → merge into one, 301 the other. (medium) With a Search Console query × page export (search-console.md §7), one query spreading impressions over 2+ URLs confirms it → **verified**.
 
 ## 3. Metadata
 
@@ -268,7 +270,7 @@ A Shopify store answering 429 or a block to crawlers it hasn't authorised: mark 
 List under "needs live verification" with the tool, never as pass or fail.
 
 - Index status, Google-selected canonical, Googlebot's render, WAF blocks, manual actions → Search Console URL Inspection and Manual actions (`site:` is approximate).
-- With a Search Console export (`@file.csv` in the arguments): queries at position 5–20 with 50+ impressions are striking distance; rank Stage 2 findings on those pages first, and use the query × page rows for the cannibalization check (§2). Without one, list as needs user. Never invent volumes.
+- With a Search Console export (`@file.csv` in the arguments): run search-console.md (striking distance, CTR gap, coverage, cannibalization) and rank Stage 2 findings on those pages first. Without one, list as needs user. Never invent volumes.
 - Rankings, impressions, CTR, title rewrites → Search Console Performance. Impressions, CTR and average position were misreported from May 13, 2025 to April 27, 2026 (clicks were not): don't compare those metrics across that range (Search Console Help, "Data anomalies").
 - Field Core Web Vitals → PageSpeed Insights (CrUX) or Search Console; Lighthouse is lab data.
 - AI Overviews or AI Mode never showing the site → Search Console › Settings › Search generative AI: the property may be set to exclude its links and content (needs user; no effect on AI training).
