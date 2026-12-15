@@ -40,6 +40,9 @@ jobs/
 feedback/
 state/
 
+# rm-guard 執行期產物（以 UUID 命名的目錄，本機專屬）
+rm-guard/
+
 # Project-specific session logs & tool results
 projects/
 
