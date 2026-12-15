@@ -22,7 +22,8 @@ import os from "node:os";
 
 // 用 os.homedir() 而非 process.env.HOME：harness 呼叫本腳本時是否保留 HOME
 // 不確定，os.homedir() 在 Windows 上會正確走 USERPROFILE，等義於 shell 的 `~`
-const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
+const CLAUDE_DIR =
+  process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
 
 // ---------- 圖示 ----------
 //
@@ -40,7 +41,14 @@ const ICONS = IN_HERDR
       branch: "\u{E725}", // nf-dev-git_branch
       ctx: "\u{F0079}", // nf-md-battery
     }
-  : { model: "💀", effort: "🔥", vim: "🔠", dir: "🚩", branch: "🔱", ctx: "🔋" };
+  : {
+      model: "💀",
+      effort: "🔥",
+      vim: "🔠",
+      dir: "🚩",
+      branch: "🔱",
+      ctx: "🔋",
+    };
 
 // ---------- stdin / settings.json 讀取（全程不可拋出到呼叫端） ----------
 
@@ -70,7 +78,7 @@ function readStdinSafe() {
         sleepSyncMs(5);
         continue;
       }
-      // EOF（err.code === "EOF"）或其他錯誤：结束讀取，回傳已讀到的內容
+      // EOF（err.code === "EOF"）或其他錯誤：結束讀取，回傳已讀到的內容
       break;
     }
     if (n === 0) break; // 正常 EOF
@@ -102,7 +110,6 @@ function defaultFields() {
     pct: 0,
     cost: 0,
     costTier: "good",
-    durationMs: 0,
     dir: "",
     vimMode: null,
     ctxSize: null,
@@ -122,8 +129,16 @@ function clampPercentOrNull(v) {
 function extractRateLimits(rl) {
   if (!rl || typeof rl !== "object") return null;
   const out = {};
-  const fiveHour = clampPercentOrNull(rl.five_hour && typeof rl.five_hour === "object" ? rl.five_hour.used_percentage : undefined);
-  const overage = clampPercentOrNull(rl.overage && typeof rl.overage === "object" ? rl.overage.used_percentage : undefined);
+  const fiveHour = clampPercentOrNull(
+    rl.five_hour && typeof rl.five_hour === "object"
+      ? rl.five_hour.used_percentage
+      : undefined,
+  );
+  const overage = clampPercentOrNull(
+    rl.overage && typeof rl.overage === "object"
+      ? rl.overage.used_percentage
+      : undefined,
+  );
   if (fiveHour !== null) out.fiveHour = fiveHour;
   if (overage !== null) out.overage = overage;
   return Object.keys(out).length > 0 ? out : null;
@@ -134,37 +149,80 @@ function extractFields(stdinObj, settings) {
   const s = settings && typeof settings === "object" ? settings : {};
 
   const model =
-    (o.model && typeof o.model === "object" && typeof o.model.display_name === "string" && o.model.display_name) ||
+    (o.model &&
+      typeof o.model === "object" &&
+      typeof o.model.display_name === "string" &&
+      o.model.display_name) ||
     "?";
 
+  const modelId =
+    o.model && typeof o.model === "object" && typeof o.model.id === "string"
+      ? o.model.id
+      : "";
+  const perModel =
+    modelId && s.modelSettings && typeof s.modelSettings === "object"
+      ? s.modelSettings[modelId]
+      : undefined;
   const effort =
-    (o.effort && typeof o.effort === "object" && typeof o.effort.level === "string" && o.effort.level) ||
+    (o.effort &&
+      typeof o.effort === "object" &&
+      typeof o.effort.level === "string" &&
+      o.effort.level) ||
+    (perModel &&
+      typeof perModel === "object" &&
+      typeof perModel.effortLevel === "string" &&
+      perModel.effortLevel) ||
     (typeof s.effortLevel === "string" && s.effortLevel) ||
     "medium";
 
-  const pct = clampPercentOrNull(o.context_window && typeof o.context_window === "object" ? o.context_window.used_percentage : undefined) ?? 0;
+  const pct =
+    clampPercentOrNull(
+      o.context_window && typeof o.context_window === "object"
+        ? o.context_window.used_percentage
+        : undefined,
+    ) ?? 0;
 
-  let cost = o.cost && typeof o.cost === "object" ? o.cost.total_cost_usd : undefined;
+  let cost =
+    o.cost && typeof o.cost === "object" ? o.cost.total_cost_usd : undefined;
   if (typeof cost !== "number" || Number.isNaN(cost)) cost = 0;
   const costTier = cost > 5 ? "bad" : cost > 1 ? "warn" : "good";
 
-  let durationMs = o.cost && typeof o.cost === "object" ? o.cost.total_duration_ms : undefined;
-  if (typeof durationMs !== "number" || Number.isNaN(durationMs)) durationMs = 0;
-  durationMs = Math.floor(durationMs);
-
   const dir =
-    (o.workspace && typeof o.workspace === "object" && typeof o.workspace.current_dir === "string" && o.workspace.current_dir) ||
+    (o.workspace &&
+      typeof o.workspace === "object" &&
+      typeof o.workspace.current_dir === "string" &&
+      o.workspace.current_dir) ||
     "";
 
   const vimMode =
-    (o.vim && typeof o.vim === "object" && typeof o.vim.mode === "string" && o.vim.mode) || null;
+    (o.vim &&
+      typeof o.vim === "object" &&
+      typeof o.vim.mode === "string" &&
+      o.vim.mode) ||
+    null;
 
-  let ctxSize = o.context_window && typeof o.context_window === "object" ? o.context_window.context_window_size : undefined;
-  ctxSize = typeof ctxSize === "number" && Number.isFinite(ctxSize) && ctxSize > 0 ? Math.floor(ctxSize) : null;
+  let ctxSize =
+    o.context_window && typeof o.context_window === "object"
+      ? o.context_window.context_window_size
+      : undefined;
+  ctxSize =
+    typeof ctxSize === "number" && Number.isFinite(ctxSize) && ctxSize > 0
+      ? Math.floor(ctxSize)
+      : null;
 
   const rateLimits = extractRateLimits(o.rate_limits);
 
-  return { model, effort, pct, cost, costTier, durationMs, dir, vimMode, ctxSize, rateLimits };
+  return {
+    model,
+    effort,
+    pct,
+    cost,
+    costTier,
+    dir,
+    vimMode,
+    ctxSize,
+    rateLimits,
+  };
 }
 
 // ---------- 配色（對應 STATUSLINE_THEME：default / mono / light） ----------
@@ -182,18 +240,43 @@ function getPalette(theme) {
 
   switch (theme) {
     case "mono":
-      return { RESET, BOLD, DIM, C_MODEL: BOLD, C_DIR: "", C_BRANCH: DIM, C_SEP: DIM, C_GOOD: "", C_WARN: BOLD, C_BAD: BOLD };
+      return {
+        RESET,
+        BOLD,
+        DIM,
+        C_MODEL: BOLD,
+        C_DIR: "",
+        C_BRANCH: DIM,
+        C_SEP: DIM,
+        C_GOOD: "",
+        C_WARN: BOLD,
+        C_BAD: BOLD,
+      };
     case "light":
       return {
-        RESET, BOLD, DIM,
-        C_MODEL: BOLD + BLUE, C_DIR: BLUE, C_BRANCH: DIM, C_SEP: DIM,
-        C_GOOD: GREEN, C_WARN: YELLOW, C_BAD: RED,
+        RESET,
+        BOLD,
+        DIM,
+        C_MODEL: BOLD + BLUE,
+        C_DIR: BLUE,
+        C_BRANCH: DIM,
+        C_SEP: DIM,
+        C_GOOD: GREEN,
+        C_WARN: YELLOW,
+        C_BAD: RED,
       };
     default:
       return {
-        RESET, BOLD, DIM,
-        C_MODEL: BOLD + CYAN, C_DIR: CYAN, C_BRANCH: GREY, C_SEP: GREY,
-        C_GOOD: GREEN, C_WARN: YELLOW, C_BAD: RED,
+        RESET,
+        BOLD,
+        DIM,
+        C_MODEL: BOLD + CYAN,
+        C_DIR: CYAN,
+        C_BRANCH: GREY,
+        C_SEP: GREY,
+        C_GOOD: GREEN,
+        C_WARN: YELLOW,
+        C_BAD: RED,
       };
   }
 }
@@ -240,10 +323,14 @@ function rateLimitsSegment(rateLimits, palette) {
   const { DIM, RESET, C_SEP, C_GOOD, C_WARN, C_BAD } = palette;
   const parts = [];
   if (typeof rateLimits.fiveHour === "number") {
-    parts.push(`5h ${tierColor(rateLimits.fiveHour, { C_GOOD, C_WARN, C_BAD })}${rateLimits.fiveHour}%${RESET}`);
+    parts.push(
+      `5h ${tierColor(rateLimits.fiveHour, { C_GOOD, C_WARN, C_BAD })}${rateLimits.fiveHour}%${RESET}`,
+    );
   }
   if (typeof rateLimits.overage === "number") {
-    parts.push(`ov ${tierColor(rateLimits.overage, { C_GOOD, C_WARN, C_BAD })}${rateLimits.overage}%${RESET}`);
+    parts.push(
+      `ov ${tierColor(rateLimits.overage, { C_GOOD, C_WARN, C_BAD })}${rateLimits.overage}%${RESET}`,
+    );
   }
   if (parts.length === 0) return "";
   return ` ${C_SEP}|${RESET} ${parts.join(` ${DIM}·${RESET} `)}`;
@@ -319,9 +406,30 @@ function readBranchSafe(dir) {
 // ---------- 組裝輸出（三行） ----------
 
 function render(fields, theme) {
-  const { model, effort, pct, cost, costTier, dir, vimMode, ctxSize, rateLimits } = fields;
+  const {
+    model,
+    effort,
+    pct,
+    cost,
+    costTier,
+    dir,
+    vimMode,
+    ctxSize,
+    rateLimits,
+  } = fields;
   const P = getPalette(theme);
-  const { RESET, BOLD, DIM, C_MODEL, C_DIR, C_BRANCH, C_SEP, C_GOOD, C_WARN, C_BAD } = P;
+  const {
+    RESET,
+    BOLD,
+    DIM,
+    C_MODEL,
+    C_DIR,
+    C_BRANCH,
+    C_SEP,
+    C_GOOD,
+    C_WARN,
+    C_BAD,
+  } = P;
 
   const barColor = pct >= 90 ? C_BAD : pct >= 70 ? C_WARN : C_GOOD;
   const BAR_WIDTH = 5;
@@ -329,18 +437,28 @@ function render(fields, theme) {
   const empty = BAR_WIDTH - filled;
   const bar = "█".repeat(filled) + "░".repeat(empty);
 
-  const costColor = costTier === "bad" ? C_BAD : costTier === "warn" ? C_WARN : C_GOOD;
+  const costColor =
+    costTier === "bad" ? C_BAD : costTier === "warn" ? C_WARN : C_GOOD;
 
   let effortColor;
-  if (effort === "lite" || effort === "low" || effort.startsWith("min")) effortColor = DIM + C_GOOD;
-  else if (effort === "high" || effort === "xhigh" || effort === "max" || effort === "ultra") effortColor = BOLD + C_BAD;
+  if (effort === "lite" || effort === "low" || effort.startsWith("min"))
+    effortColor = DIM + C_GOOD;
+  else if (
+    effort === "high" ||
+    effort === "xhigh" ||
+    effort === "max" ||
+    effort === "ultra"
+  )
+    effortColor = BOLD + C_BAD;
   else effortColor = C_WARN;
 
   const vimTag = vimModeTag(vimMode, { DIM, C_WARN, BOLD, C_MODEL, RESET });
 
   const shortDir = shortenDir(dir);
   const branch = readBranchSafe(dir);
-  const branchSegment = branch ? ` ${C_SEP}|${RESET} ${C_BRANCH}${ICONS.branch} ${branch}${RESET}` : "";
+  const branchSegment = branch
+    ? ` ${C_SEP}|${RESET} ${C_BRANCH}${ICONS.branch} ${branch}${RESET}`
+    : "";
 
   const sep = `${C_SEP}|${RESET}`;
   const costFmt = `$${cost.toFixed(2)}`;
@@ -390,7 +508,9 @@ function main() {
       process.stdout.write(render(defaultFields(), theme));
     } catch {
       // 最壞情況（render 本身出錯）：純字面量輸出，不呼叫任何可能再度出錯的函式
-      process.stdout.write(`${ICONS.model} [?] ${ICONS.effort} medium\n${ICONS.dir} \n${ICONS.ctx} ░░░░░░░░░░ 0% | $0.00\n`);
+      process.stdout.write(
+        `${ICONS.model} [?] ${ICONS.effort} medium\n${ICONS.dir} \n${ICONS.ctx} ░░░░░ 0% | $0.00\n`,
+      );
     }
   }
 }
