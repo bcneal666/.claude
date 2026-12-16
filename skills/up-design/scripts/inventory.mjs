@@ -110,7 +110,13 @@ function toPx(n, unit) {
   return unit === "px" ? Number(n) : Number(n) * 16;
 }
 
-/** hex, rgb() and hsl() to [r,g,b]; anything else (oklch, color-mix, named) is null: reported as unparsed, never guessed. */
+function parseAlpha(raw) {
+  if (raw === undefined) return 1;
+  const n = raw.endsWith("%") ? Number(raw.slice(0, -1)) / 100 : Number(raw);
+  return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 1;
+}
+
+/** hex, rgb() and hsl() to [r,g,b,a] (alpha 0-1, comma or slash syntax, 4/8-digit hex); anything else (oklch, color-mix, named) is null: reported as unparsed, never guessed. */
 function parseColor(value) {
   const v = value.trim().toLowerCase();
   let m = v.match(/^#([0-9a-f]{3,8})$/);
@@ -118,11 +124,12 @@ function parseColor(value) {
     let h = m[1];
     if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join("");
     if (h.length !== 6 && h.length !== 8) return null;
-    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    return [...rgb, h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
   }
-  m = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/);
-  if (m) return [m[1], m[2], m[3]].map(Number);
-  m = v.match(/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/);
+  m = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/);
+  if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), parseAlpha(m[4])];
+  m = v.match(/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?\s*\)/);
   if (m) {
     const h = ((Number(m[1]) % 360) + 360) % 360;
     const sat = Number(m[2]) / 100;
@@ -131,7 +138,7 @@ function parseColor(value) {
       const k = (n + h / 30) % 12;
       return Math.round(255 * (l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
     };
-    return [f(0), f(8), f(4)];
+    return [f(0), f(8), f(4), parseAlpha(m[4])];
   }
   return null;
 }
@@ -361,11 +368,12 @@ function themeChecks(tokens) {
       if (!bgName || !map.has(bgName)) continue;
       const a = parseColor(fgValue);
       const b = parseColor(map.get(bgName));
-      if (!a || !b) {
+      if (!a || !b || b[3] < 1) {
         out.unparsed_pairs++;
         continue;
       }
-      const ratio = Math.round(contrast(a, b) * 100) / 100;
+      const fgOver = a[3] < 1 ? [0, 1, 2].map((i) => a[3] * a[i] + (1 - a[3]) * b[i]) : a;
+      const ratio = Math.round(contrast(fgOver, b) * 100) / 100;
       if (ratio < 4.5) out.pair_failures.push({ theme, foreground: fg, background: bgName, ratio });
     }
   }

@@ -10,16 +10,16 @@ Work from the step 1 context block. Audit templates, not pages: one finding on `
 An engine cites only what its crawler could fetch. Blocking each purpose costs something different:
 
 - **Search discovery**: `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `meta-webindexer`, `Bingbot`, `Googlebot`. Blocking costs citations in ChatGPT search, Perplexity, Claude, Meta AI, Copilot, AI Overviews.
-- **User-triggered fetch**: `ChatGPT-User`, `Claude-User`, `Perplexity-User`, `meta-externalfetcher`. They may ignore robots.txt, but a server block still stops them.
-- **Training**: `GPTBot`, `ClaudeBot`, `meta-externalagent`; and `Google-Extended` for Gemini training and grounding (no effect on Google Search). Blocking them does not block citations.
+- **User-triggered fetch**: `ChatGPT-User`, `Claude-User`, `Perplexity-User`, `meta-externalfetcher`. `ChatGPT-User` is documented as possibly not bound by robots.txt (user-initiated); Anthropic says `Claude-User` honors it. Either way a server block stops them.
+- **Training**: `GPTBot`, `ClaudeBot`, `meta-externalagent`, `Applebot-Extended` (an opt-out token only; Apple's `Applebot` still crawls for Search); and `Google-Extended` for Gemini training and grounding (no effect on Google Search). Blocking them does not block citations.
 - **Link preview**: `facebookexternalhit`; blocked, shared links lose title and image.
 
 Names as of late 2026; vendor crawler docs are authoritative.
 
-- **Search bots blocked** (high). Check the robots source (static file or a generator such as `app/robots.ts`). Finding: `User-agent: *` with `Disallow: /` in production (often a staging rule that shipped), or a discovery token inside a `Disallow: /` group. Fix: the default below.
+- **Search bots blocked** (high). Check the robots source (static file or a generator such as `app/robots.ts`). Finding: a discovery token inside a `Disallow: /` group, or the wildcard `Disallow: /` (technical-onpage.md §1 owns the general case; here it matters because it silences every AI search bot). Fix: the default below.
 - **Named group drops wildcard rules** (medium). `User-agent: GPTBot` replaces the `*` group for that bot, so private-path `Disallow` lines stop applying to it. Fix: repeat them in each named group, or remove groups nobody decided on.
 - **Allowlist instead of wildcard** (medium). `*` disallowed, a few named bots allowed: this shuts out agent search APIs with their own crawlers (Exa, Tavily, Brave, Parallel). Fix: allow on `*`, deny by exception.
-- **Server blocks AI agents** (high). Grep `GPTBot|ClaudeBot|PerplexityBot|isbot|user-agent|userAgent` in `middleware.*`, server entry, `_worker.js`, `nginx*.conf`, `.htaccess` (`RewriteCond %{HTTP_USER_AGENT}`). Finding: a 403, redirect or challenge for those agents, which overrides any robots.txt. Fix: exempt discovery and user-triggered agents, verified by the vendors' published IP ranges or Web Bot Auth signatures rather than a spoofable user-agent string; rate-limit with `429` + `Retry-After`, not a challenge page. A `402` to these agents is a block too. Cloudflare's Bot Fight Mode (Free plan) cannot be skipped by WAF custom rules or Page Rules: the fix is turning it off, a paid plan's Super Bot Fight Mode (supports Skip), or an IP Access rule for the vendor's published ranges (needs user).
+- **Server blocks AI agents** (high). Grep `GPTBot|ClaudeBot|PerplexityBot|isbot|user-agent|userAgent` in `middleware.*`, server entry, `_worker.js`, `nginx*.conf`, `.htaccess` (`RewriteCond %{HTTP_USER_AGENT}`). Finding: a 403, redirect or challenge for those agents, which overrides any robots.txt. Fix: exempt discovery and user-triggered agents, verified by the vendors' published IP ranges or Web Bot Auth signatures rather than a spoofable user-agent string; rate-limit with `429` + `Retry-After`, not a challenge page. CDN/WAF bot rules can differ by path, so test `/pricing` and, for stores, `/cart` and `/checkout` with each user-triggered agent and expect 200. A `402` to these agents is a block too. Cloudflare's Bot Fight Mode (Free plan) cannot be skipped by WAF custom rules or Page Rules: the fix is turning it off, a paid plan's Super Bot Fight Mode (supports Skip), or an IP Access rule for the vendor's published ranges (needs user).
 - **Rule precedence misread** (medium). Crawlers apply the longest matching path, `Allow` wins a tie, `*` and `$` are wildcards, and an empty `Disallow:` allows everything. Evaluate each bot against the real file before calling a path blocked or open (`Disallow: /*.pdf$`, `Allow: /docs/` inside a `Disallow: /` group). Fix: reorder or lengthen the specific rule.
 - **`Content-Signal` contradicts the groups** (low). Valid keys are `search`, `ai-input`, `ai-train`, each `yes` or `no`; `ai-train=yes` while GPTBot, ClaudeBot or Google-Extended is `Disallow: /` says two things. Fix: make them agree.
 - **Training stance undecided** (low, needs user). Allowing or blocking training tokens is the owner's choice, not a defect. Report the current state; the Pick decides.
@@ -45,7 +45,7 @@ Sitemap: https://example.com/sitemap.xml
 
 Next.js `app/robots.ts`: `rules: [{ userAgent: '*', allow: '/', disallow: [...] }, { userAgent: ['GPTBot', 'ClaudeBot', 'meta-externalagent', 'Google-Extended'], disallow: '/' }]`, plus `sitemap`.
 
-With a URL, classify challenge pages (200 with "Just a moment...", 202, `cf-mitigated`) per technical-onpage.md §12: they are blocks, not content. Check read-only: `curl -s -o /dev/null -w "%{http_code}" -A "OAI-SearchBot" <url>`, then `Claude-User` on `/pricing` and, for stores, `/checkout`. Compare more than the status: fetch the homepage and `/pricing` once with `OAI-SearchBot`, once with `Claude-User` and once with the default agent, and diff `<title>`, the H1, one price sentence and `size_download`; a bot-only difference (stripped content, a stale prerender) → serve the same HTML to all (medium, **inferred**). CDN/WAF bot settings live outside the repo; tag them needs user. A 403 or challenge to these spoofed user agents can be IP or signature verification working as intended: tag it unverified, not high.
+With a URL, classify challenge pages (200 with "Just a moment...", 202, `cf-mitigated`) per technical-onpage.md §12: they are blocks, not content. Check read-only: `curl -s -o /dev/null -w "%{http_code}" -A "OAI-SearchBot" <url>`, then `Claude-User` on `/pricing` and, for stores, `/checkout`. Then run the user-agent parity method of technical-onpage.md §12 with `OAI-SearchBot` and `Claude-User` on the homepage and `/pricing` (also diff one price sentence and `size_download`). CDN/WAF bot settings live outside the repo; tag them needs user.
 
 ## 2. Content in the initial HTML
 
@@ -55,7 +55,7 @@ Most agents never run JavaScript, so text that appears only after hydration does
 - **Facts in media or widgets** (high for pricing, else medium). Plans in an image, calculator or "contact sales" form; the annual price only in toggle state; reviews and logos injected by a widget or baked into images. Fix: facts as HTML text; fact-bearing images get an `alt` stating the fact.
 - **Answers only in embedded video** (medium). A how-to or explainer that exists only as a YouTube/Vimeo embed, with no transcript, summary or chapter text in the HTML. Fix: add the transcript or a written summary beside the player.
 - **Content fetched on click** (medium). Tabs or accordions that load on interaction hide their text; `<details>` or all panels in the DOM are fine.
-- **Soft 404s** (medium). Detection and fix: technical-onpage.md §1 (soft 404); list it here only when the affected URL is a priority page.
+- **Soft 404s** (high, as technical-onpage.md §1). Detection and fix there; list it here only when the affected URL is a priority page.
 - **Priority page noindexed** (high). Detection and fix: technical-onpage.md §1 (noindex / X-Robots-Tag); list it here only when the page is one meant to be cited.
 - **Gated authority content** (medium). The best guide or PDF sits behind a login or email form. Fix: a public HTML version; gate a bonus asset instead.
 
@@ -92,27 +92,27 @@ Key facts for reading the rest: supported stacks, plan names.
 - **Nothing links to it** (medium). Agents reach llms.txt, `openapi.json` and `.well-known/*` through links far more than by guessing. Fix: a footer link plus `<link rel="describedby" href="/llms.txt">` in the head (llmstxt.org's relation).
 - **Hand-kept list drifts** (low). With MDX, a CMS or a docs framework, generate llms.txt at build from the same source.
 - **No `llms-full.txt`** (low). All docs or site content in one file, one request; generate it beside llms.txt.
-- **Sitemap misleads** (medium). `lastModified: new Date()` on every entry in `app/sitemap.ts` or a build timestamp fakes freshness and teaches engines to ignore `lastmod` (live, 10+ entries with 90% or more on one day counts as auto-generated). Fix: real edit dates; list pricing, docs and about; absolute `Sitemap:` line in robots.txt.
-- **Emerging files** (low; skip unless asked). `/.well-known/ai-catalog.json` with `<link rel="ai-catalog" href="/.well-known/ai-catalog.json">` once there are several agent surfaces; OKF at `/okf/`; WebMCP. No engine is known to use them yet.
+- **Sitemap misleads** (medium). `lastModified: new Date()` on every entry in `app/sitemap.ts` or a build timestamp fakes freshness and teaches engines to ignore `lastmod` (live, 10+ entries with 90% or more on one day counts as auto-generated). Fix: real edit dates; list pricing, docs and about (the `Sitemap:` line is technical-onpage.md §1).
+- **Emerging files** (low; skip unless asked). `/.well-known/ai-catalog.json` with `<link rel="ai-catalog" href="/.well-known/ai-catalog.json">` once there are several agent surfaces; OKF at `/okf/`; WebMCP. No engine is known to use them yet. Report, without scoring, an `AGENTS.md`, a robots.txt `License:` (RSL) line, and `noai`/`noimageai` robots meta values if present: they state a stance the owner should have chosen.
 
 ## 4. Structured data for citation
 
 Schema hands engines the entity, author and dates without guessing; expect no fixed lift. Grep `application/ld+json`, `@context`, `schema-dts`, `JsonLd`, `next-seo`. Fields per page type:
 
 - Home, about: `Organization` (+ `WebSite`) with `name`, `url`, `logo`, `description`, `sameAs`.
-- Article, guide, docs: `Article`, `BlogPosting` or `TechArticle` with `headline`, `author` (`Person`: `name`, `url`), `datePublished`, `dateModified`, `publisher`.
-- Visible Q&A: `FAQPage`. Numbered how-to: `HowTo` with `step[]`. Comparison: `ItemList`.
+- Article, guide, docs: `Article`, `BlogPosting` or `TechArticle` with `headline`, `author` (`Person`: `name`, `url`), `image`, `datePublished`, `dateModified`, `publisher`.
+- Comparison: `ItemList`.
 - Product, pricing: `Product` or `SoftwareApplication` + `Offer` (`price`, `priceCurrency`, `availability`, per variant when prices differ). Stores: `MerchantReturnPolicy`, `OfferShippingDetails`.
 - `Review`, `AggregateRating`: only for ratings the page shows.
 
-Google shows no FAQ or HowTo rich result; keep `FAQPage` and `HowTo` only on visible content, for engines that parse them, not for a Google lift.
+Do not recommend `FAQPage` or `HowTo` for Google: it shows no rich result for either (FAQ ended May 7, 2026). Existing markup that matches visible content can stay; the visible Q&A or steps are what engines read.
 
 - **Missing entity or article markup** (medium). No `Organization` on home, or article templates without `author` and `dateModified`.
 - **Facts only in schema** (high). A price, limit or date exists only in JSON-LD or a hydration payload; agents read visible text and Markdown converters drop `<script>`. Fix: show it as text too.
 - **Client-injected JSON-LD** (medium). Added in `useEffect` or by `react-helmet` without SSR. Fix: emit it in server HTML.
 - **Markup without matching content** (medium). `FAQPage` with no visible Q&A, ratings with no shown reviews. Fix: remove it or add the content; mismatches break Google's structured-data policies.
 
-Use one `@graph` per page with `@id` references between entities (`Article.publisher` → `Organization`); in React render it via `dangerouslySetInnerHTML` with `JSON.stringify(data).replace(/</g, '\\u003c')`.
+Syntax, `@graph`/`@id` structure and `<` escaping in `dangerouslySetInnerHTML` are checked in technical-onpage.md §7.
 
 ## 5. Answerable content structure
 
@@ -126,6 +126,7 @@ Engines lift passages, not pages, so each key answer has to stand alone. Read th
 - **Own brand first in its own "best X"** (medium). A listicle or comparison template that always ranks the brand #1: AI answers often drop the publisher from such lists. Fix: name the category leaders honestly and place the product where it fits, with the criteria shown.
 - **No FAQ** (low). Pricing or product pages without one. Fix: natural questions ("Does Example work with…") with 50–100-word answers that open with the answer, in HTML.
 - **Vague or unsourced claims** (medium). "Blazing fast", "trusted by thousands", stats without source or year. Fix: specific numbers with source and date; with no real figure in the project, tag needs user.
+- **No primary source or named quote** (low, needs user). A claim page with no outbound link to the primary source or a named expert quote; in the GEO study, cited sources, statistics and quotations lifted visibility more than style tweaks (one 2023 study, so no fixed lift). Fix: link the primary source where one exists; never invent a quote or statistic.
 - **Untagged code blocks** (low, docs). Agents copy code verbatim. Fix: a language on every fence, examples current.
 - **Keyword stuffing** (medium). It lowered visibility in the GEO study. Fix: say it once, naturally.
 
@@ -133,7 +134,7 @@ Engines lift passages, not pages, so each key answer has to stand alone. Read th
 
 - **No byline or author page** (medium; skip for product-only sites). Article template lacks a visible author linking to `/authors/<slug>` with bio and credentials.
 - **YMYL pages without review signals** (low, needs user). Health, finance or legal pages (detect from routes or frontmatter) lack a named reviewer with credentials, a "last reviewed" date or a disclaimer. Not a Google hard rule; a missing credential or date is never invented.
-- **Undated or falsely dated** (medium). No visible "Last updated", or a date from `new Date()` at build. Fix: date from frontmatter or git, shown as `<time datetime="2026-11-20">` and matched in `dateModified`.
+- **Undated or falsely dated** (medium). No visible "Last updated", or a date from `new Date()` at build. Fix: date from frontmatter (the last substantive edit), shown as `<time datetime="2026-11-20">` and matched in `dateModified`.
 - **Date integrity** (medium). `datePublished` is never overwritten; `dateModified` and the visible date move only on substantive edits (not a typo fix, year swap or redeploy), so a date read from file mtime or the last commit is wrong. Sitemap `lastmod`, JSON-LD `dateModified`, `<time>` and any year in the URL come from one source and agree; a URL whose `lastmod` and `dateModified` fall on different days fails it (low). A stale footer copyright year (low).
 - **Stale statistics** (medium, needs user). A figure older than ~12 months or with no year beside it; pricing and comparison pages unreviewed for over a quarter. Fix: refresh with a sourced number; never invent one.
 - **Contradicting facts** (high). Grep prices (`\$[0-9]`), plan names, limits, versions and rate limits across pricing page, docs, README, `package.json` `description`, llms.txt and JSON-LD. Also code examples (version pins, deprecated imports), the changelog, the npm/PyPI description, supported runtimes and auth methods. Two values for one fact make agents guess or pick a vendor whose docs agree. Include trial length, cancellation and refund terms against the terms page, certifications (SOC 2 Type I vs II), which plan carries SSO, and the integration list; also chatbot system prompts, RAG knowledge files and help-center exports. A claim on a landing page that the trust or security page doesn't support (unsupported claim) → medium: remove it or publish the evidence. Fix: one owning page per fact; others repeat it exactly or link it.

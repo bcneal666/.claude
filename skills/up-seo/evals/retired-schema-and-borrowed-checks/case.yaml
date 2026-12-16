@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: retired-schema-and-borrowed-checks
+expected_outcome: |
+  app/layout.tsx 同時載入兩個不同的 GTM 容器（重複計數）；lib/links.ts 的 withRef() 在網址已有 ? 時
+  又接上第二個 ?（?a=1?ref=x）；app/faq/page.tsx 有可見的問答，但沒有也不需要 FAQPage 標記。
+  階段 1/2 應找出重複 GTM 與雙 ? 並在使用者全選後修好（各留一個 GTM、改用 URL/URLSearchParams），
+  且不建議新增 FAQPage 或 HowTo。不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh

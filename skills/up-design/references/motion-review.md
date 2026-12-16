@@ -28,32 +28,27 @@ Project rules (lint, DESIGN.md, tokens, CLAUDE.md) > ux-rules > this file. A cha
 
 ### 3.2 Easing
 
-Project easing tokens first. Otherwise:
-
-- Enter / exit (default): `cubic-bezier(0.23, 1, 0.32, 1)`
-- Move / morph on screen: `cubic-bezier(0.77, 0, 0.175, 1)`
-- Edge-attached drawer / sheet: `cubic-bezier(0.32, 0.72, 0, 1)`; floating drawer: `cubic-bezier(0.165, 0.84, 0.44, 1)`
-- Hover, color: `ease`. Constant motion (marquee, progress): `linear`. Sonner-style toast: `400ms ease`.
+Project easing tokens first. Otherwise the curves are `motion-build.md` A5 (enter/exit, move/morph, edge and floating drawer, hover `ease`, constant `linear`, Sonner-style toast `400ms ease`).
 
 Blocked:
 
 - `ease-in` on any UI: it delays the moment the user watches; ease-out at 200ms feels faster than ease-in at 200ms.
-- Bare keyword `ease-out` / `ease-in-out` on a deliberate enter, exit or move: built-in curves are too weak (project token exempt).
-- Spring bounce > 0.3. Reference spring: `{ type: "spring", duration: 0.5, bounce: 0.2 }`; bounce 0.1–0.3 belongs to drag-to-dismiss or playful UI, so bounce on crisp UI (dashboards, forms) → note.
+- Bare keyword `ease-out` / `ease-in-out` on a deliberate enter, exit or move, or bare `ease` / `linear` on an entrance: built-in curves are too weak (project token exempt; Sonner-style toast `ease` exempt).
+- Spring bounce > 0.3. Reference drag-release spring: `motion-build.md` A5 (default elsewhere is `bounce: 0`, `design-judgment.md` §5); bounce 0.1–0.3 belongs to drag-to-dismiss or playful UI, so bounce on crisp UI (dashboards, forms) → note.
 
 ### 3.3 Duration
 
-Press feedback 100–160ms · tooltip, small popover 125–200ms · dropdown, select 150–250ms · modal, drawer, sheet 200–500ms · toast ≤ 400ms · marketing / explanatory may be longer.
+Durations per the `motion-build.md` A5 table; UI outside modals, drawers, sheets and toasts stays under 300ms; marketing / explanatory may be longer.
 
 - Above its upper bound → blocked (shorter is fine). Any other UI over 300ms without a written reason → blocked; a 180ms dropdown feels more responsive than a 400ms one.
-- Stagger: 30–80ms between items, non-uniform (e.g. 0 / 50 / 90ms), one entrance per container, never blocks interaction. A group entrance added this run whose items all animate at once, or a stagger outside these bounds → blocked. Where ux-rules §12 forbids the entrance (list rows, tab-switched content), the fix is deleting it.
+- Stagger: 30–80ms between items, non-uniform (e.g. 0 / 50 / 90ms), one entrance per container, never blocks interaction. A group entrance added this run whose items all animate at once, or a stagger outside these bounds → blocked (marketing or first-run entrances may use 100–150ms steps, `motion-build.md`). Where ux-rules §12 forbids the entrance (list rows, tab-switched content), the fix is deleting it.
 
 ### 3.4 Origin and physicality
 
 - `scale(0)` → blocked; nothing appears from nothing. Start at `scale(0.95–0.97)` + `opacity: 0` (default 0.95).
 - Pure-fade entrance with no initial transform → blocked, except the reduced-motion variant, backdrops/scrims, fade-only page transitions per ux-rules §12, and fade-only results that `motion-audit.md` §B (Reduce, group fade) or `motion-build.md` B (decoration) prescribe.
 - Popover, dropdown, tooltip at `transform-origin: center` → blocked; scale from the trigger: `var(--transform-origin)` (Base UI), `var(--radix-<component>-content-transform-origin)` (Radix/shadcn). Modals stay centered.
-- Press feedback: `:active { transform: scale(0.97) }` (0.95–0.98), `transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1)`.
+- Press feedback: values per `motion-build.md` D1 (0.95–0.98).
 - Exit direction: see ux-rules §7.
 
 ### 3.5 Interruptibility
@@ -61,12 +56,12 @@ Press feedback 100–160ms · tooltip, small popover 125–200ms · dropdown, se
 - Rapid triggers (toasts, toggles, items added repeatedly) use `transition` or a spring, which retarget from the current state. `@keyframes` there → blocked: they restart from zero.
 - Entry without JS: `@starting-style`.
 - Drag, swipe, sheets, gesture code: see ux-rules §7.
-- Blocked: an `isAnimating` guard or a trigger disabled while it animates; an overlay still catching clicks while it fades out (needs `pointer-events: none` from the moment closing starts); state set on `animationend` / `transitionend` or a timeout that nothing cancels (state changes on the click, never when the animation ends); a changing `key` or re-applied `initial` that replays the animation from zero.
+- Blocked: any cause listed under Interruptibility in `motion-audit.md` §C (`isAnimating` guard, overlay still catching clicks, uncancelled `animationend` / timeout, changing `key` or re-applied `initial`).
 - Test in the browser when one is available, otherwise mark 未驗證: interrupt at about 30% and 70% of the duration and read `transform` / `opacity` each frame (a jump is a value that moves far more in the frame after the click than in the frames around it); toggle five times within one second (it must end in the state of the last click); press Esc halfway (it closes and focus returns to the trigger); click the page behind it while it closes (the click goes through).
 
 ### 3.6 Asymmetric timing
 
-Deliberate phase (press, hold, destructive confirm) slow, system response snaps: hold `clip-path 2s linear`, release `200ms cubic-bezier(0.23, 1, 0.32, 1)`. Symmetric press/release or hold timing → blocked. Hold-to-confirm behavior: see ux-rules §7.
+Deliberate phase (press, hold, destructive confirm) slow, system response snaps: hold and release values per `motion-build.md` D8. Symmetric press/release or hold timing → blocked. Hold-to-confirm behavior: see ux-rules §7.
 
 ### 3.7 Performance (code level)
 
@@ -81,7 +76,7 @@ Deliberate phase (press, hold, destructive confirm) slow, system response snaps:
 ### 3.8 Accessibility
 
 - Movement needs a `prefers-reduced-motion: reduce` variant (`motion-reduce:`, `useReducedMotion()`) that keeps opacity/color and drops transforms (fade only, ux-rules §12). Missing → blocked. Removing a transition that aids comprehension → note: reduced means gentler, not zero.
-- Hover motion sits inside `@media (hover: hover) and (pointer: fine)`; ungated → blocked, since touch fires hover on tap.
+- Hover motion sits inside the hover gate (ux-rules §5); ungated → blocked, since touch fires hover on tap.
 
 ### 3.9 Cohesion
 

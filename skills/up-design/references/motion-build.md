@@ -72,7 +72,7 @@ In this table and in B, C and D, "ease-out" and "ease-in-out" name the A5 curves
 
 UI stays under 300ms; modals, drawers and toasts are the exceptions.
 
-Spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }`. Bounce 0.1–0.3 after a drag, 0 otherwise; smaller elements need more bounce to read the same. A spring that feels off usually needs more damping.
+Drag-release spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }`; elsewhere the default stays `bounce: 0` (`design-judgment.md` §5). Bounce 0.1–0.3 after a drag, 0 otherwise; smaller elements need more bounce to read the same. A spring that feels off usually needs more damping.
 
 **A6. Interruption.**
 
@@ -83,7 +83,7 @@ Spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }
 
 - Overlays and in-container views leave the way they came (ux-rules §7); page transitions are enter-only (ux-rules §12).
 - Exits are shorter, simpler and simultaneous; no reverse stagger, since the user already decided to leave.
-- Asymmetric where the user decides: hold fill 2s linear, release 200ms ease-out.
+- Asymmetric where the user decides: hold fill and release: D8.
 
 **A8. Reduced motion and hover gating.** Reduced motion = fade only (ux-rules §12), same timing: transitions keep only `opacity`; keyframe entrances swap `animation-name` to an opacity-only `fade`.
 
@@ -183,11 +183,11 @@ Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Base UI 
 `transform: scale(0.97)` on `:active`, `transition: transform 160ms var(--ease-out)`.
 
 **D2. Popover, dropdown, tooltip, modal.**
-`transform-origin: var(--transform-origin)`; `opacity` and `transform` transition 200ms `var(--ease-out)`; starting/ending state (`[data-starting-style]`, `[data-ending-style]`) is `opacity: 0` + `scale(0.95)`.
-Tooltip: 125ms and `scale(0.97)`; once one is open, neighbours open with no delay and `transition-duration: 0ms`. Modal: 250ms, `scale(0.96)`, `transform-origin: center`, backdrop opacity on the same 250ms so both read as one surface.
+`transform-origin: var(--transform-origin)`; `opacity` and `transform` transition 200ms `var(--ease-out)` (enter; exit ≈ 0.8× that); starting/ending state (`[data-starting-style]`, `[data-ending-style]`) is `opacity: 0` + `scale(0.95)`.
+Tooltip: 125ms and `scale(0.97)`; once one is open, neighbours open with no delay and `transition-duration: 0ms`. Modal: 250ms enter, `scale(0.96)`, `transform-origin: center`, backdrop opacity on the same 250ms so both read as one surface.
 
-**D3. Drawer without drag.** Floating drawer: 200ms on the floating curve, overlay included. Reduced motion: closed = `opacity: 0`, no offset.
-Edge sheet: `transform` 500ms `var(--ease-drawer)`, closed state `translateY(100%)` (`[data-closed]`).
+**D3. Drawer without drag.** Floating drawer: 200ms enter (exit ≈ 0.8×) on the floating curve, overlay included. Reduced motion: closed = `opacity: 0`, no offset.
+Edge sheet: `transform` 500ms enter (exit ≈ 0.8×) `var(--ease-drawer)`, closed state `translateY(100%)` (`[data-closed]`).
 
 **D4. Toast** (no toast library only; Sonner projects tune Sonner). `ease` at 400ms suits a toast better than the UI budget. No `@starting-style` → a `data-mounted` flag set after mount. Stacked toast reflow: tune opacity against height on a recording.
 

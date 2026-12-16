@@ -11,7 +11,7 @@ Reuse step 1's context (URL, framework, locales, rendering mode); don't re-ask. 
 Programmatic fits only when all three hold. Answer from the repo, not from what the niche usually has.
 
 1. **Real data per page.** Find the source: DB schema or migrations, JSON/CSV/YAML in the repo, CMS collections, an API the app already calls. Count rows, fields per row, and how many fields differ between two rows. A list of names (cities, tools, terms) with nothing else per row is not data.
-2. **A repeating search pattern with demand.** Name the pattern (`[service] in [city]`, `[x] vs [y]`) and its variable. Stage 3 has no keyword tool: label demand **verified** when evidence exists (Search Console queries, including an exported striking-distance list of position 5–20 with 50+ impressions and query groups with no matching page (search-console.md §6), analytics landing pages, site-search logs, the user's word), else **assumed**. Never invent volumes.
+2. **A repeating search pattern with demand.** Name the pattern (`[service] in [city]`, `[x] vs [y]`) and its variable. Stage 3 has no keyword tool: label demand **verified** when evidence exists (Search Console queries, including an exported striking-distance list of position 5–20 with 50+ impressions and query groups with no matching page (search-console.md §3 and §6), analytics landing pages, site-search logs, the user's word), else **assumed**. Never invent volumes.
 3. **Value a template alone can't give.** Each page answers its query with something specific to its row: numbers, listings, computed comparisons, a working tool. Test: hide the variable name; if two pages then read the same, they are thin.
 
 Data defensibility, strongest first: proprietary > product-derived (users' activity) > user-generated > licensed > public. Public-only data means anyone can publish the same pages; it fits only when the project adds computation or analysis on top.
@@ -32,20 +32,20 @@ Alternatives: hand-written pages for the few strongest variables; one hub page w
 
 ## 3. Playbook catalog
 
-| Playbook     | Query                     | URL                      | Data per page                                | Main risk                        |
-| ------------ | ------------------------- | ------------------------ | -------------------------------------------- | -------------------------------- |
-| Templates    | `[type] template`         | `/templates/[type]/`     | Usable templates, several variations         | Preview-only pages               |
-| Curation     | `best [category]`         | `/best/[category]/`      | Criteria, real testing, update date          | Rankings with no testing         |
-| Conversions  | `[x] to [y]`              | `/convert/[x]-to-[y]/`   | Accurate rates or formulas, working tool     | Wrong numbers; per-amount clones |
-| Comparisons  | `[x] vs [y]`              | `/compare/[x]-vs-[y]/`   | Real feature and price data, verdict per use | One-sided; `a-vs-b` + `b-vs-a`   |
-| Examples     | `[type] examples`         | `/examples/[type]/`      | Real examples with analysis                  | Scraped gallery, no commentary   |
-| Locations    | `[service] in [city]`     | `/[service]/[city]/`     | Local listings, prices, rules                | City-name swap (doorway page)    |
-| Personas     | `[product] for [role]`    | `/for/[persona]/`        | Segment features, use cases, testimonials    | Audience noun swapped            |
-| Integrations | `[a] [b] integration`     | `/integrations/[b]/`     | Working integration, setup steps             | Integrations that don't exist    |
-| Glossary     | `what is [term]`          | `/glossary/[term]/`      | Definition, examples, related terms          | Dictionary-depth or generated    |
-| Translations | any query, other language | `/[lang]/[page]/`        | Human-reviewed localization, hreflang        | Machine translation = auto-spun  |
-| Directory    | `[category] tools`        | `/directory/[category]/` | Details per listing, filters, updates        | Name-only listings               |
-| Profiles     | `[entity] [attribute]`    | `/companies/[name]/`     | Sourced facts plus own aggregation           | Wikipedia rehash                 |
+| Playbook     | Query                     | URL                      | Data per page                                | Main risk                                           |
+| ------------ | ------------------------- | ------------------------ | -------------------------------------------- | --------------------------------------------------- |
+| Templates    | `[type] template`         | `/templates/[type]/`     | Usable templates, several variations         | Preview-only pages                                  |
+| Curation     | `best [category]`         | `/best/[category]/`      | Criteria, real testing, update date          | Rankings with no testing                            |
+| Conversions  | `[x] to [y]`              | `/convert/[x]-to-[y]/`   | Accurate rates or formulas, working tool     | Wrong numbers; per-amount clones                    |
+| Comparisons  | `[x] vs [y]`              | `/compare/[x]-vs-[y]/`   | Real feature and price data, verdict per use | One-sided; `a-vs-b` + `b-vs-a`                      |
+| Examples     | `[type] examples`         | `/examples/[type]/`      | Real examples with analysis                  | Scraped gallery, no commentary                      |
+| Locations    | `[service] in [city]`     | `/[service]/[city]/`     | Local listings, prices, rules                | City-name swap (doorway page)                       |
+| Personas     | `[product] for [role]`    | `/for/[persona]/`        | Segment features, use cases, testimonials    | Audience noun swapped                               |
+| Integrations | `[a] [b] integration`     | `/integrations/[b]/`     | Working integration, setup steps             | Integrations that don't exist                       |
+| Glossary     | `what is [term]`          | `/glossary/[term]/`      | Definition, examples, related terms          | Dictionary-depth or generated                       |
+| Translations | any query, other language | `/[lang]/[page]/`        | Human-reviewed localization, hreflang        | Unreviewed machine translation at scale = auto-spun |
+| Directory    | `[category] tools`        | `/directory/[category]/` | Details per listing, filters, updates        | Name-only listings                                  |
+| Profiles     | `[entity] [attribute]`    | `/companies/[name]/`     | Sourced facts plus own aggregation           | Wikipedia rehash                                    |
 
 **Match assets.** Proprietary data → Directory, Profiles, Curation. Product with integrations → Integrations. Design or creative product → Templates, Examples. Multi-segment audience → Personas. Local presence → Locations. Tool or utility → Conversions. Content or expertise → Glossary, Curation. International audience → Translations. Competitor landscape → Comparisons.
 
@@ -80,7 +80,7 @@ Build these into the template; they ship with the pilot, not after.
 - **Canonical.** Absolute self-referencing canonical on every page. One URL per entity: normalize case, trailing slash and synonyms (`nyc` vs `new-york-city`) and 301 the rest; comparisons use one order (alphabetical) and 301 the reverse; sort, filter and tracking params canonicalize to the clean URL; `?page=N` stays self-canonical.
 - **Metadata.** Unique title, description and H1 built from data fields, not only the variable. Structured data only for what the page visibly shows.
 - **Hub and spokes.** A hub per page type lists every published spoke; each spoke links to its hub, has breadcrumbs (BreadcrumbList), and links a few related spokes picked by data (same category, nearby). Every spoke is reachable from site navigation through plain `<a href>`; no orphans.
-- **Pagination.** A long hub paginates with plain links (`/compare/page/2/`), each page self-canonical. Don't canonical page 2 to page 1 or hide spokes behind link-less infinite scroll.
+- **Pagination.** A long hub paginates with plain links (`/compare/page/2/`), each page self-canonical (technical-onpage.md §2). Don't hide spokes behind link-less infinite scroll.
 - **Sitemaps.** One sitemap per page type under a sitemap index, max 50,000 URLs and 50 MB uncompressed per file. List only published, indexable, canonical URLs; `lastmod` from the row's real update time, not build time.
 - **Build time.** At thousands of pages, regenerate only changed rows (ISR or on-demand revalidation), not the whole site per deploy.
 - **Crawl budget.** Matters at thousands of URLs. Mint URLs only for variable combinations with demand, not every filter mix; deleted rows return 404 or 410, never an empty 200 page (soft 404); keep server response fast.

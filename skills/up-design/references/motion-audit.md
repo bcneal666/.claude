@@ -103,38 +103,29 @@ If the reduced motion no longer carries its purpose, delete it. Retuning curves 
 
 ## C. Improve existing (2.10; skip when no animation is in scope)
 
-Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rules §7/§12, shadscan, `stress-mobile.md` §2). Skip anything §B deletes.
+Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rules §7/§12, shadscan). Skip anything §B deletes.
 
 **Easing and duration**
 
 - Enter/exit → ease-out; on-screen move/morph → ease-in-out; hover/color → ease; constant motion (marquee, progress) → linear; default ease-out.
 - `ease-in` on UI is always a finding: it starts slow just when the user watches. Bare `ease`/`linear` on entrances is a finding (Sonner-style toasts excepted).
-- Built-in curves are too weak for deliberate motion. Use project tokens; with none, target:
-
-```css
---ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* UI enter/exit */
---ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
---ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-like edge sheet */
-/* floating drawer: cubic-bezier(0.165, 0.84, 0.44, 1) */
-```
-
-- Durations: press 100–160ms; tooltip, small popover 125–200ms; dropdown, select 150–250ms; modal, drawer 200–500ms; Sonner-style toast 400ms `ease`; marketing may run longer. Other UI stays under 300ms. In a toolbar, tooltips after the first are instant.
+- Built-in curves are too weak for deliberate motion. Use project tokens; with none, the curve literals and the duration table are `motion-build.md` A5. Other UI stays under 300ms. In a toolbar, tooltips after the first are instant.
 
 **Physicality and origin**
 
 - `scale(0)` is a finding: nothing appears from nothing. Target `scale(0.95–0.97)` + `opacity: 0`.
 - Popovers, dropdowns, tooltips scale from their trigger: Base UI `transform-origin: var(--transform-origin)`; other primitives: take the origin variable from the installed package. Modals are exempt; centered is correct.
 - SVG element rotated or scaled (CSS `animate-*`, keyframes, `transform`) with no `transform-box: fill-box` and `transform-origin: center`: it pivots around the SVG origin. Add both properties; the animation was already meant to turn in place, so this is auto-fix.
-- Pressable with no press feedback (ux-rules §5): `transform: scale(0.97)` on `:active`, `transition: transform 160ms var(--ease-out)`, range 0.95–0.98.
+- Pressable with no press feedback (ux-rules §5): press values per `motion-build.md` D1 (range 0.95–0.98).
 
 **Interruptibility**
 
 - Transitions retarget mid-flight; keyframes restart from zero. Rapid or reversible UI (stacking toasts, toggles, expand/collapse) on `@keyframes` is a finding. Entry without JS: `@starting-style` (fallback: `data-mounted` set in an effect).
 - Causes of a motion that cannot be interrupted, each a finding with its fix: an `isAnimating` guard or a trigger disabled during the animation (delete it); an overlay that keeps catching clicks while it fades out (`pointer-events: none` as soon as closing starts); an old `setTimeout` / `animationend` that fires after quick toggles (cancel it on every change and read the current state before unmounting); a changing `key` or re-applied `initial` that restarts from zero (keep the element mounted and change its state). The rule underneath: state changes on the click, never when the animation ends.
 - Asymmetric timing: deliberate phases (press, hold, destructive confirm) slow, the system's response snaps. Symmetric press/release is a finding.
-- Gestures, only inside the project's existing Drawer or gesture component (ux-rules §7 bans hand-written ones and new packages; else 「未解決」): springs carry velocity, `{ type: "spring", duration: 0.5, bounce: 0.2 }`, bounce 0.1–0.3, visible bounce only for drag-to-dismiss; dismiss on velocity `Math.abs(distance) / elapsedMs > ~0.11`, not distance alone; rising friction at boundaries, not hard stops.
+- Gestures, only inside the project's existing Drawer or gesture component (ux-rules §7 bans hand-written ones and new packages; else 「未解決」): springs carry velocity, dismissal reads velocity not distance alone, rising friction at boundaries; values in `motion-build.md` A5 and §C.
 
-**Accessibility** (beyond ux-rules §12, §7): reduced motion means fewer and gentler, not zero; keep opacity/color feedback, drop movement. A branch that kills all feedback is a finding. JS: branch transform values on `useReducedMotion()`. Gate hover motion with `@media (hover: hover) and (pointer: fine)`; touch fires false hovers on tap.
+**Accessibility** (beyond ux-rules §12, §7): reduced motion means fewer and gentler, not zero; keep opacity/color feedback, drop movement. A branch that kills all feedback is a finding. JS: branch transform values on `useReducedMotion()`. Hover motion gating: ux-rules §5.
 
 **Cohesion and tokens**
 
@@ -162,7 +153,7 @@ Quick mode: skip and note it; missing motion needs the whole app. Input: queued 
 
 ### Where real opportunities hide
 
-- **Feedback gaps**: pressables with no `:active` → §C press values. Destructive one-click actions where hold-to-confirm prevents slips → `clip-path: inset(0 100% 0 0)` overlay, 2s linear on press, 200ms `var(--ease-out)` snap-back (behaviour per ux-rules §7).
+- **Feedback gaps**: pressables with no `:active` → §C press values. Destructive one-click actions where hold-to-confirm prevents slips → `clip-path: inset(0 100% 0 0)` overlay, values in `motion-build.md` D8, behaviour per ux-rules §7.
 - **Teleporting state**: conditional renders, swapped content, expanding sections → enter from `scale(0.95–0.97)` + `opacity: 0`, ease-out, `@starting-style`. Snapping accordions → height + opacity. Add/remove on a low-frequency list → transitions, not keyframes.
 - **Missing spatial story** (panel or menu unlinked to its trigger) → §C trigger origin; modals exempt. **Group entrances** (an occasional grid popping in at once) → §C stagger. **Gesture seams** (drags that snap with no physics) → §C gesture values, same component limit.
 - **Delight budget**: rare high-emotion moments (first run, empty state, success) rendered flat; the only place for bounce or a longer beat.

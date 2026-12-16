@@ -32,10 +32,9 @@ Head `<link rel="alternate" hreflang=… href=…>`, HTTP `Link` header and site
 ### 1.2 Canonical per locale
 
 - Translations self-canonical (`/de/preise` → itself). A canonical from `/de/…` to `/en/…` folds German into English, and Google ignores hreflang on a canonicalized page. (high)
-- `alternates.canonical` in a layout or CMS default is inherited by every page that doesn't override it, so all pages canonical to `/` or `/en` → set it per page. (high)
+- A layout-level `alternates.canonical` inherited by every locale page: technical-onpage.md §2 (high).
 - Same-language twins (`en-US`, `en-GB`, identical text) may share one preferred canonical inside the cluster; Google may fold them anyway → differentiate (currency, prices, contact) or consolidate. (medium)
-- Paginated locale pages self-canonical, not to page 1. (medium)
-- Canonical, hreflang and sitemap use absolute URLs from one base (`metadataBase`, `baseUrl`, `site`) and agree on protocol, host, case and trailing slash. (medium)
+- Paginated pages, absolute URLs from one base, and consistent host, case and trailing slash: technical-onpage.md §2. Here, only check that canonical, hreflang and sitemap agree with each other. (medium)
 
 Next.js (`metadataBase` in the root layout): `alternates: { canonical: path[locale], languages: { ...path, "x-default": path.en } }` with `path = { en: "/en/pricing", de: "/de/preise" }`.
 

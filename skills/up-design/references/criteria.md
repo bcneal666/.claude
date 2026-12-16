@@ -13,7 +13,7 @@ Auto-fix:
 
 - At most 2 font families; ≤3 weights; no faux bold / italic.
 - Body 16–20px, line-height 1.5–1.7, line length 45–75ch; headings line-height 1.0–1.25.
-- `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout; tabular numbers for aligned digits.
+- `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
 - Each type-scale step ≥1.25×; headings scale fluidly with `clamp()`.
 - Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive). Skip manual tracking when the family is `system-ui`, `-apple-system` or SF (the OS already tracks by size); a variable font with an `opsz` axis wants `font-optical-sizing: auto` instead (report-only).
@@ -25,7 +25,7 @@ Report-only: whether the display / body pairing is intentional, not default syst
 
 Auto-fix:
 
-- Spacing sits on one 4/8px scale; section padding consistent; gutter / margin consistent.
+- Spacing on one 4/8px scale: an exact-value token swap only (`system-drift.md` §3); a value off the scale (`13px`) moves pixels, so it is report-only. Section padding consistent; gutter / margin consistent.
 - No crowded edges.
 
 Report-only: whether section padding is generous enough (e.g. desktop 96–160px; at atmosphere density ≥7 (`system-drift.md` §4) expect tighter, 48–96px, and do not suggest more), whether whitespace looks deliberate or unfinished.
@@ -47,7 +47,7 @@ Auto-fix:
 - Colors come from tokens, no hard-coded values (an exact-value swap is safe; evidence and non-exact cases: `system-drift.md` §2–3); if dark mode is supported, it is re-tuned, not inverted. A literal palette class with no `dark:` pair in such a project (`bg-white`, `text-gray-900`) swaps to the matching semantic token (`bg-background`, `text-foreground`) only when that token resolves to the same light-mode value (no pixel changes, `system-drift.md` §3); otherwise report it.
 - Fade-out gradients (scroll edges, image overlays) show no visible band: add stops along an ease curve, not a 2-stop linear. Stops are alpha steps of the token color (`color-mix(in srgb, var(--token) 40%, transparent)`) or the fade is a `mask-image` gradient, never literal colors.
 
-Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient); in dark mode a popover, dialog or card surface that is not lighter than `--background` and has no border (depth disappears); one color, one meaning (the accent or link color also styling non-interactive text, a status color used as decoration, so a user cannot tell what is clickable or what is an alert).
+Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid default template palettes (white background with purple gradient); in dark mode a popover, dialog or card surface that is not lighter than `--background` and has no border (depth disappears); white-background logos, screenshots or PNGs shown unchanged under a dark theme glare: suggest a dark `<picture>` source (`media="(prefers-color-scheme: dark)"`) or a slight dimming (pixels change, so no probe key); one color, one meaning (the accent or link color also styling non-interactive text, a status color used as decoration, so a user cannot tell what is clickable or what is an alert).
 
 ## Responsive (375 / 768 / 1024 / 1440, plus 320 reflow)
 

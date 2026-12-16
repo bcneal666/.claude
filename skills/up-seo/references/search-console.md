@@ -16,12 +16,12 @@ Identify its shape from the header row, state it in the context block, and run o
 | Two exports of the same shape (`@a.csv @b.csv`)     | the rows above, plus §9 period compare                                       |
 
 - A file with exactly 1,000 data rows hit the UI export cap: it is a truncated sample. Skip §4 and tag every other result "sample truncated".
-- Note the date range if the file has one. Impressions, CTR and average position were misreported from May 13, 2025 to April 27, 2026 (clicks were not): don't compare those metrics across that range (Search Console Help, "Data anomalies").
+- Note the date range if the file has one. Search Console Help, "Data anomalies", lists logging errors and changes to check against the export's range: impressions, CTR and average position under-reported May 13, 2025 – April 27, 2026 (clicks were not); Generative AI in Search impressions low Aug 13–17 and Nov 9–11, 2026; bulk export missing Feb 28 – Mar 1, 2026 (not recovered); from Dec 5, 2026 branded-query filtering changed (§1 numbers shift); FAQ rich results gone from May 7, 2026. Don't compare affected metrics across those ranges.
 - Normalize page URLs to paths; strip `?` parameters before joining to the route inventory (technical-onpage.md §0).
 
 ## 1. Brand split
 
-Brand terms come from the site name, `Organization.name`, `og:site_name` and the domain, with their spaceless and hyphenated forms. Tag each query brand or non-brand. Exclude brand queries from §2 and §3 (a brand query at position 1 inflates "already ranks" and distorts CTR) and report the non-brand share of impressions. Navigational queries for a competitor are non-brand.
+Brand terms come from the site name, `Organization.name`, `og:site_name` and the domain, with their spaceless and hyphenated forms. Tag each query brand or non-brand. Exclude brand queries from §2 and §3 (a brand query at position 1 inflates "already ranks" and distorts CTR) and report the non-brand share of impressions. Navigational queries for a competitor are non-brand. Search Console's own brand filter was reclassified from Dec 5, 2026 (§0), so don't compare its totals across that date.
 
 ## 2. CTR gap
 

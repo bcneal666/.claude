@@ -63,7 +63,7 @@ Mobile keeps no floating dropdown, menu, Popover.
 - Dialog or Drawer holding edited input: every close path (Esc, backdrop click, swipe down, close button) goes through the 「放棄變更」 confirm box or keeps a draft; never silently drops input.
 - Non-modal Popover holding edited input keeps it when the user clicks outside; only an explicit 「取消」 discards. A warning never lives in a Popover (it can vanish unread): use an inline message or a confirm box. Submenus go one level deep. Wiring changes → 「未解決」.
 - Confirm box: the destructive button is never the default, Enter does not trigger it, and initial focus goes to 「取消」 (the least destructive choice).
-- No dialog, alert or permission prompt on page load; show cached content with an inline banner instead.
+- No dialog or alert on page load (permission prompts: see the permissions rule in §9); show cached content with an inline banner instead.
 
 ## 3. Narrow layouts
 
@@ -85,7 +85,7 @@ Mobile keeps no floating dropdown, menu, Popover.
   - Numbers, amounts, dates and any value users compare are not truncated; give enough space.
 - Numbers with thousands separators via `Intl.NumberFormat` by locale, no hand-written separators. Relative time ("3 天前") beyond ~1 week switches to absolute date; use `Intl.RelativeTimeFormat` / `Intl.DateTimeFormat`. Pick the language from `Accept-Language` / `navigator.languages` or the user's saved choice, never from the IP address (report-only).
 - Empty states: 0 records and no search results both get explicit, separate empty states. Pagination and "共 N 筆" must not break at exactly one page vs one record more. ≥ 1,000 records → paginate or virtual scroll.
-- Number columns and figures users compare (prices, counts, stats) use `font-variant-numeric: tabular-nums` and right-align, so digits line up (report-only: it moves pixels). Live-updating digits are in `stress-mobile.md` §4.
+- Number columns and figures users compare (prices, counts, stats) use `font-variant-numeric: tabular-nums` and right-align, so digits line up (report-only: it moves pixels). Live-updating digits are in `stress-mobile.md` §1.
 - A list of roughly 50–1,000 heavy rows that is neither paginated nor virtualized: `content-visibility: auto` with `contain-intrinsic-size: auto <row height>` on each row skips off-screen rendering without a dependency (report-only; check current platform limits via `modern-web-guidance.md` first). ≥ 1,000 stays paginate or virtualize.
 
 ## 5. Touch and input
@@ -146,7 +146,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - Set `viewport-fit=cover`; fixed top bars, bottom bars, edge-hugging elements pad `env(safe-area-inset-*)`, also left/right in mobile landscape.
 - Soft keyboard must not cover inputs and bottom-fixed buttons: scroll focused field into view; bottom-fixed bar moves up with keyboard (`viewport` meta `interactive-widget=resizes-content`, or `visualViewport`). Verify on real device only.
 - Scrollbar gutter: `<html>` sets `scrollbar-gutter: stable` so layout does not jump as content grows/shrinks; no extra padding/margin offsetting the scrollbar, no `100vw` layout. Blocks scrolled by an inner `overflow-auto` container whose content height changes add their own `scrollbar-gutter: stable` (html's setting does not apply).
-- Scroll areas inside Drawer, dialog, chat panel add `overscroll-behavior: contain` so scrolling past the end does not pass to the page behind.
+- Scroll areas inside Drawer, dialog, chat panel add `overscroll-behavior: contain` so scrolling past the end does not pass to the page behind. Suppressing the page's own rubber-band bounce on desktop only: `overscroll-behavior: none` on `<html>` inside `@media (pointer: fine)`, keeping coarse-pointer defaults for pull-to-refresh; `none` also disables scroll chaining and native swipe navigation, so test hybrid touch devices.
 - No same-direction nested scroll containers (vertical inside vertical); horizontal inside vertical is fine.
 - Horizontally scrolling rows (chips, tabs, cards) show they scroll: the last visible item is cut off or the edge fades; never a hidden scrollbar with items that happen to fit exactly.
 - No scroll-jacking: do not override wheel/touch scroll speed or direction, or snap whole sections; no parallax on text.
@@ -183,7 +183,7 @@ Every click gets an immediate reaction.
   - 500: "我們這邊出問題", offer retry.
   - Offline: show offline banner, auto-retry on reconnect; content submitted offline is not lost.
 - Several people on the same data (common in support): when others update it show a banner, never overwrite what the user is viewing or editing; live-arriving list items are not inserted where the user is looking, show an "N 筆新資料" button instead, load on click.
-- Unread count > 99 shows `99+`. Browser notification permission requested only after a user-initiated action, not on page load.
+- Unread count > 99 shows `99+`.
 - Browser permissions (notifications, camera, microphone, geolocation, clipboard read, persistent storage) follow one pattern: request only after the person triggers the feature that needs it, never on load or mount; show an in-page line first saying what is requested and why, because a denied browser prompt cannot be re-asked from code. Ask for the least that works: coarse location when that suffices, a file picker instead of camera access when the person only needs to attach a picture, `clipboard.writeText` needs no permission. Check `navigator.permissions.query` before asking and do not re-prompt in the same session after a denial. Denied state: say how to re-enable it and keep a non-permission path (manual address entry, file upload).
 
 **Performance floor**
