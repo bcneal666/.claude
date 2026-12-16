@@ -50,6 +50,7 @@ Demo data is picked to make the design look good: names that fit, counts without
 | `1970-01-01`, `-08:00`, `1,284 hours` | Epoch as a date; wrong day; no roll-up  | Treat 0 as missing; project TZ (§11); roll up   |
 | Avatar 404s; no avatar                | Broken-image icon; odd fallback size    | `onError` → initials at real avatar size        |
 | 4000×200 image; slow image; dark logo | Distorted; layout shift; logo invisible | `object-fit: cover`, `aspect-ratio`; logo plate |
+| All-white, all-black or no hero image | Overlaid text unreadable; empty hole    | Scrim or plate behind text; fallback (report)   |
 | API error; partial data               | Raw `TypeError`; misaligned rows        | Error with retry (§9); same row structure       |
 | No permission; current user in list   | Layout shifts; self-actions offered     | Same layout; "You" label, hide self-actions     |
 

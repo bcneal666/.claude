@@ -63,6 +63,7 @@ Judge existing translucent surfaces; turning opaque chrome translucent is a rede
 - Modal task → dim scrim, background pushed back. Non-blocking parallel panel → translucency or offset, no scrim, so flow isn't broken.
 - Glass surfaces enter by animating blur and scale together, not opacity alone, so they read as material arriving (mind blur cost); under `prefers-reduced-motion` the entry is a plain fade with no blur, scale or depth (auto-fix: add the branch).
 - Honor `prefers-reduced-transparency: reduce` (opaque background, no blur) and `prefers-contrast: more` (near-solid background, defined border); translucency is where these users lose legibility first. Grep `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch: adding `@media (prefers-reduced-transparency: reduce)` with an existing surface token and `backdrop-filter: none` changes nothing for default users (auto-fix; no fitting token → suggestion). The `prefers-contrast` branch is report-only.
+- Highlights and shadows on one page agree on a single light source from above; a shadow cast sideways or upward on one card is a finding **[report-only]**.
 - Sticky header over scrolling content: a short fade or blur mask beats a 1px divider **[report-only]**.
 
 ## 7. Motion performance
@@ -95,6 +96,7 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
 **[report-only]**, each with a concrete alternative (element, value, location), never "make it more distinctive":
 
 - Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons); an unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
+- Borders used before space and surface color; group with spacing or a background tint first, and keep any remaining border as light as it can be. A callout with a colored left border plus rounded corners is a template tell.
 - One word in a headline accented by italic, bold or color; all-caps labels; label lines above content that add no information.
 - Numbered markers (01 / 02 / 03) or other structural devices on content that isn't a sequence; borders, dividers, eyebrows and numbers should encode information, not decorate.
 - Hero defaulting to big number + small label + stats + gradient accent; suggest opening with the subject's most characteristic thing (real content, live demo, image).

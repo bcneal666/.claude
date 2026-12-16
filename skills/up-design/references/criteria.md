@@ -19,7 +19,7 @@ Auto-fix:
 - Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive). Skip manual tracking when the family is `system-ui`, `-apple-system` or SF (the OS already tracks by size); a variable font with an `opsz` axis wants `font-optical-sizing: auto` instead (report-only).
 - `font-display: block` (invisible text, then a jump): use `swap`, per the line above.
 
-Report-only: whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
+Report-only: more than 3 font sizes on one screen or section (try weight, color, case or spacing before another size), or one text role (title, body, label, value, action, metadata) styled differently in different places; whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
 
 ## Whitespace
 
@@ -28,7 +28,7 @@ Auto-fix:
 - Spacing on one 4/8px scale: an exact-value token swap only (`system-drift.md` §3); a value off the scale (`13px`) moves pixels, so it is report-only. Section padding consistent; gutter / margin consistent.
 - No crowded edges.
 
-Report-only: whether section padding is generous enough (e.g. desktop 96–160px; at atmosphere density ≥7 (`system-drift.md` §4) expect tighter, 48–96px, and do not suggest more), whether whitespace looks deliberate or unfinished.
+Report-only: gaps inside a group not clearly tighter than the gaps between groups (grouping by proximity fails); whether section padding is generous enough (e.g. desktop 96–160px; at atmosphere density ≥7 (`system-drift.md` §4) expect tighter, 48–96px, and do not suggest more), whether whitespace looks deliberate or unfinished.
 
 ## Visual hierarchy
 
@@ -37,7 +37,9 @@ Report-only (all taste):
 - One focal point per viewport; reading order matches importance.
 - ≤3 emphasis levels; primary CTA recognizable at a glance, secondary clearly weaker; at most 1–2 primary-styled buttons per view (the probe's `consistency.buttons.groups` shows the looks; read which is primary).
 - Nested radii: an inner element's radius = outer radius − the gap between them (not below ~6px for visible corners); equal radii on both look loose.
-- Nothing competes with the main visual.
+- Nothing competes with the main visual; supporting items (dividers, quiet backgrounds, metadata) sit visibly quieter than primary ones.
+- Action weight matches consequence: the forward step is strongest, a destructive action is set apart and never wears the primary style.
+- Optical correction: an icon in a circle, a play triangle or a button label that is mathematically centered but looks off needs an eye-tuned offset.
 - At atmosphere density ≥8, a data-first screen legitimately has several focal regions; judge reading order and emphasis levels, not the single-focal-point rule.
 
 ## Subtraction
