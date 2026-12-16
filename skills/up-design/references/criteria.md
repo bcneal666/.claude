@@ -40,6 +40,13 @@ Report-only (all taste):
 - Nothing competes with the main visual.
 - At atmosphere density ≥8, a data-first screen legitimately has several focal regions; judge reading order and emphasis levels, not the single-focal-point rule.
 
+## Subtraction
+
+Report-only (removing text or elements changes content, never auto-fix):
+
+- Taglines, helper text and secondary labels that restate what the control, heading or value already says. If the screen only makes sense with them, the fix is the layout (grouping, order, a clearer primary label), not more words. Name each one with `file:line` and what to delete or restructure.
+- Skip text that carries information the UI cannot: a format hint on an input, a unit, an error cause, a consequence of a destructive action (ux-rules §4, §6).
+
 ## Color
 
 Auto-fix:

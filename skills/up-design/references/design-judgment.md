@@ -80,6 +80,8 @@ See `motion-audit.md` §A and `motion-review.md` 3.7.
 
 **Specificity test** for every report-only item before it goes in the report: would the same sentence fit an unrelated product? Then it is a default, not a diagnosis. Rewrite it around this product's own element, content and value, or drop it. "Make the hero more distinctive" fails; "the hero shows a stock dashboard screenshot while the product's real differentiator, the live queue view at `QueueBoard.tsx`, sits below the fold" passes. For copy add the **rival-name test**: put a competitor's name into the h1, sub-line and section headings; if each still reads true it is generic, so rewrite it around this product's own content or list the question the user must answer.
 
+**Subtraction test.** Against the screen job, ask of each element and line of copy: if it were removed, would the screen still do its job? Yes → candidate to remove. Cluster candidates by kind (decorative cards, repeated labels, badges, dividers, stat blocks) and report the cluster with `file:line` and the screen-job reason, not a percentage target. A fixed quota ("remove 75%") makes the judgment arbitrary. Report-only, because it changes content. Never a candidate: anything a ux-rules gap, an accessibility need or the preserve list protects. Text-level cases are in `criteria.md` › Subtraction.
+
 Measurable checks live in `criteria.md`; this section judges intent. A trait the project's DESIGN.md or tokens deliberately choose is not a gap.
 
 Fix-eligible:
