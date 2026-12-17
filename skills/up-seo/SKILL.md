@@ -26,7 +26,7 @@ Arguments: `$ARGUMENTS`
 ## Steps
 
 1. **Gather context once** so no stage re-asks.
-   - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop. A `@path` ending `.csv` is a Search Console export, not scope: read its header once and carry its rows through every stage (Stage 1's top-3 rule uses them); two `.csv` files of the same shape are an earlier and a later period; Stage 2 reads `references/search-console.md` for the checks; none given → skip, do not ask.
+   - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop. A `@path` ending `.csv` is a Search Console export, not scope: read its header once and carry its rows through every stage (Stage 1's top-3 rule uses them); two `.csv` files of the same shape are an earlier and a later period; none given → skip, do not ask.
    - Read project `CLAUDE.md`, `.agents/product-marketing.md` / `.claude/product-marketing.md` (or a root `product-marketing-context.md`) if present.
    - Detect framework, i18n/locales, rendering mode, local presence (visible address, `areaServed`, location routes), sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
    - Print a short context block: URL, framework, locales, rendering mode, local business (yes/no/unknown), scope. Carry it through every stage.
@@ -34,13 +34,23 @@ Arguments: `$ARGUMENTS`
 2. **Stage 1 — AI visibility.** Read `references/ai-visibility.md` and audit the in-scope files against it; output prioritized findings with concrete file-level fixes.
    - Pick findings; apply the selected fixes in scope, then re-run each applied finding's grep or curl and record fixed or still failing. None picked → continue.
 
-3. **Stage 2 — technical and on-page.** Read `references/technical-onpage.md`, plus `references/international-local.md` when the context block shows multiple locales or a local business (yes or unknown). With a `.csv`, also read `references/search-console.md` and put its findings in the same pick. Audit crawlability, indexation, metadata, canonical/hreflang, structured data and performance; run the live-URL checks when a URL is available; output prioritized findings with fixes. Same pick-and-apply flow, including the re-check. Skip items already fixed in stage 1.
+3. **Stage 2 — technical and on-page.** Read `references/technical-onpage.md` plus the conditional references the table names, and put the Search Console findings in the same pick. Audit crawlability, indexation, metadata, canonical/hreflang, structured data and performance; run the live-URL checks when a URL is available; output prioritized findings with fixes. Same pick-and-apply flow, including the re-check. Skip items already fixed in stage 1.
    - After applying, also re-run the checks of areas that passed earlier and that the edited files touch; report any that now fail as regressions.
 
 4. **Stage 3 — programmatic.** Read `references/programmatic.md`. Evaluate which playbooks fit this project's real data and propose a plan: pattern, URL structure, template, unique value per page, quality safeguards. Plan only; do not generate pages.
    - Present the plan; the user picks via AskUserQuestion. Implement only the template/route scaffolding selected, with a small pilot set, never mass pages. The answer "programmatic does not fit here" is a valid plan; when no candidate passes the go/no-go, give the reason and the alternative and skip the pick.
 
-5. **Summarize.** Lead with the top 3–5 findings and the quick wins (with a CSV, add each one's estimated clicks, labelled estimate); then context; findings per stage (applied / skipped / needs user); changes (`file:line`); what needs live verification (indexing, rankings and AI citations cannot be confirmed locally).
+5. **Summarize.** Lead with the top 3–5 findings and the quick wins (with a CSV, add each one's estimated clicks, labelled estimate; say where the gain comes from, count overlapping queries once, and use "total potential" when there is no baseline); then a "Checked, not in the top findings" table, one row per candidate that was not picked (starting with the runner-up) with a real reason, and one sentence on why the leader beats it; then context; findings per stage (applied / skipped / needs user); changes (`file:line`); what needs live verification (indexing, rankings and AI citations cannot be confirmed locally).
+
+## Finding format
+
+Every reference reports findings the same way, highest priority first, one per root cause with the count of routes or pages it hits:
+
+`priority — file:line (or URL, route, query) — issue with evidence — fix`, then tags.
+
+- Tags: `verified` (rendered, live or in the export), `inferred` (source or heuristic), `needs user` (a decision or content only the user has), `needs live verification` (name the tool).
+- **high**: stops crawling, indexing or an engine reading a priority page, breaks a signal across many pages, or serves wrong or contradicting facts. **medium**: weakens a page's signals or creates duplicates. **low**: polish or an emerging signal.
+- A reference may add tags of its own (AR IDs in ai-visibility.md); it does not redefine the format.
 
 ## Rules
 

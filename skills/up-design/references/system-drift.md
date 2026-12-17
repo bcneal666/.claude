@@ -30,7 +30,7 @@ The scan is regex-based and can be wrong in either direction (a `#abc` in a stri
 
 Compare in-scope usage against the project's own system, not against a generic standard. Report per category, one row per finding, with count and `file:line`:
 
-- **Variety**: too many distinct values for one job. Rough flags, not laws: more than 3 radii, more than 3 distinct shadows, more than 6 font sizes, z-index values with no scale (1, 2, 5, 9, 10, 99, 999, 9999), more than 3 distinct durations or 2 easings. A scale the project clearly chose (documented tokens, a DESIGN.md section) is not variety.
+- **Variety**: too many distinct values for one job. Rough flags, not laws: more than 3 radii, more than 3 distinct shadows, more than 6 font sizes across the project (per-screen count: `criteria.md` Typography), z-index values with no scale (1, 2, 5, 9, 10, 99, 999, 9999), more than 3 distinct durations or 2 easings. A scale the project clearly chose (documented tokens, a DESIGN.md section) is not variety.
 - **Outlier**: one value far from its neighbors (`7px` among 4, 8, 12, 16; `13px` among 12, 14, 16). The outlier's nearest scale step is the suggestion.
 - **Off-token**: a literal equal to, or nearly equal to, a defined token. Equal is an auto-fix (section 3); nearly equal is a suggestion.
 - **Breakpoints and widths**: more than 4 distinct `breakpoint` values, or near-duplicates (767 / 768 / 800), and `maxWidth` containers that differ without a clear reason (a prose measure and a page container are different jobs). Report-only: one breakpoint set is a layout decision.

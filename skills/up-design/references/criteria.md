@@ -15,11 +15,11 @@ Auto-fix:
 - Body 16–20px, line-height 1.5–1.7, line length 45–75ch; headings line-height 1.0–1.25.
 - `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
-- Each type-scale step ≥1.25×; headings scale fluidly with `clamp()`.
+- Headings scale fluidly with `clamp()`.
 - Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive). Skip manual tracking when the family is `system-ui`, `-apple-system` or SF (the OS already tracks by size); a variable font with an `opsz` axis wants `font-optical-sizing: auto` instead (report-only).
 - `font-display: block` (invisible text, then a jump): use `swap`, per the line above.
 
-Report-only: more than 3 font sizes on one screen or section (try weight, color, case or spacing before another size), or one text role (title, body, label, value, action, metadata) styled differently in different places; whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
+Report-only: type-scale steps closer than 1.25× (probe `heading_scale`); more than 3 font sizes on one screen or section (per screen; project-wide count: `system-drift.md` §2; try weight, color, case or spacing before another size), or one text role (title, body, label, value, action, metadata) styled differently in different places; whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
 
 ## Whitespace
 
@@ -34,11 +34,9 @@ Report-only: gaps inside a group not clearly tighter than the gaps between group
 
 Report-only (all taste):
 
-- One focal point per viewport; reading order matches importance.
-- ≤3 emphasis levels; primary CTA recognizable at a glance, secondary clearly weaker; at most 1–2 primary-styled buttons per view (the probe's `consistency.buttons.groups` shows the looks; read which is primary).
+- One focal point per viewport, nothing competing with the main visual; supporting items (dividers, quiet backgrounds, metadata) sit visibly quieter than primary ones; reading order matches importance.
+- ≤3 emphasis levels; primary CTA recognizable at a glance, secondary clearly weaker; at most 1–2 primary-styled buttons per view (the probe's `consistency.buttons.groups` shows the looks; read which is primary). Action weight matches consequence: the forward step is strongest, a destructive action is set apart and never wears the primary style.
 - Nested radii: an inner element's radius = outer radius − the gap between them (not below ~6px for visible corners); equal radii on both look loose.
-- Nothing competes with the main visual; supporting items (dividers, quiet backgrounds, metadata) sit visibly quieter than primary ones.
-- Action weight matches consequence: the forward step is strongest, a destructive action is set apart and never wears the primary style.
 - Optical correction: an icon in a circle, a play triangle or a button label that is mathematically centered but looks off needs an eye-tuned offset.
 - At atmosphere density ≥8, a data-first screen legitimately has several focal regions; judge reading order and emphasis levels, not the single-focal-point rule.
 
@@ -72,5 +70,5 @@ Report-only: whether the layout is rearranged by design or merely shrunk.
 Report-only:
 
 - At least one distinctive idea a template cannot produce (layout, type treatment, illustration, interaction concept).
-- Consistent visual language; not the common hero + three cards + footer layout.
+- Consistent visual language; not a template layout (`design-judgment.md` §9 template tells).
 - Originality must not cost readability, accessibility or AdSense policy.

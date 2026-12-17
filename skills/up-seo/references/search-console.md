@@ -8,12 +8,15 @@ A finding here is **verified** only for what the export shows (impressions, posi
 
 Identify its shape from the header row, state it in the context block, and run only the checks it supports:
 
-| Shape                                               | Runs                                                                         |
-| --------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Query × page rows (API, Looker Studio, bulk export) | everything below                                                             |
-| Pages table only (UI `Pages.csv`)                   | §2 CTR gap, §4 coverage, §5 siblings                                         |
-| Queries table only (UI `Queries.csv`)               | §1 brand split, §6 query groups, §8 questions; skip per-page checks, say why |
-| Two exports of the same shape (`@a.csv @b.csv`)     | the rows above, plus §9 period compare                                       |
+| Shape                                               | Runs                                                                                     |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Query × page rows (API, Looker Studio, bulk export) | everything below                                                                         |
+| Pages table only (UI `Pages.csv`)                   | §2 CTR gap, §4 coverage, §5 siblings                                                     |
+| Queries table only (UI `Queries.csv`)               | §1 brand split, §6 query groups, §8 questions; skip per-page checks, say why             |
+| Devices table (UI `Devices.csv`)                    | mobile vs desktop position or CTR gap → mobile parity (technical-onpage.md §3)           |
+| Countries table (UI `Countries.csv`)                | impressions from a market with no locale → demand hint for international-local.md Part 1 |
+| Dates table (UI `Dates.csv`)                        | the day traffic dropped, checked against the anomaly list below                          |
+| Two exports of the same shape (`@a.csv @b.csv`)     | the rows above, plus §9 period compare                                                   |
 
 - A file with exactly 1,000 data rows hit the UI export cap: it is a truncated sample. Skip §4 and tag every other result "sample truncated".
 - Note the date range if the file has one. Search Console Help, "Data anomalies", lists logging errors and changes to check against the export's range: impressions, CTR and average position under-reported May 13, 2025 – April 27, 2026 (clicks were not); Generative AI in Search impressions low Aug 13–17 and Nov 9–11, 2026; bulk export missing Feb 28 – Mar 1, 2026 (not recovered); from Dec 5, 2026 branded-query filtering changed (§1 numbers shift); FAQ rich results gone from May 7, 2026. Don't compare affected metrics across those ranges.
@@ -30,7 +33,7 @@ Pages with 200+ impressions and a non-brand average position of 1–10.
 - Compare each page's CTR with the median of its position bucket (1–3, 4–10) when the bucket holds 5+ pages; below 5, use a fixed floor (house heuristic): under 3% at positions 1–3, under 1% at 4–10. A page below half the median, or below the floor, is a gap.
 - **Position 4–10**: rewrite the title and description toward the page's top query (title shapes: technical-onpage.md §3). (medium)
 - **Position 1–3**: a page already top 3 for its target query gets technical fixes only (ai-visibility.md, Fix guardrails). Check for `nosnippet`/`max-snippet:0`, and for a Google-rewritten title caused by length, stacked brand or an H1 mismatch (technical-onpage.md §3); do not rewrite copy. (low)
-- Rank by impressions × (median or floor CTR − current CTR) and label the result an estimate.
+- Rank by impressions × (median or floor CTR − current CTR) and label the result an estimate. Say where a gain would come from (a new ranking, a higher position, or more clicks at the same position); size a query group once, never adding overlapping queries; with no baseline call it "total potential"; with no number give a direction.
 
 ## 3. Striking distance, page by page
 
@@ -53,7 +56,7 @@ Within a template of 4+ pages, compare impressions and position. For a weak page
 
 ## 6. Query groups with no matching page
 
-Needs a query column. Group non-brand queries by shared head term. A group with impressions whose clicks land on an unrelated page, or on none, shows demand without a matching page: list it as **verified** demand for Stage 3 (programmatic.md §1.2), or as a needs-user new page; the content comes from the user.
+Needs a query column. Group non-brand queries by intent and page type, not by shared words; with query × page rows, queries whose clicks land on one URL belong to one group. Put each group in one bucket: an existing page, a new page, or do not target / later. A group with impressions whose clicks land on an unrelated page, or on none, shows demand without a matching page: list it as **verified** demand for Stage 3 (programmatic.md §1.2), or as a needs-user new page; the content comes from the user.
 
 ## 7. Cannibalization
 
@@ -65,7 +68,7 @@ Needs a query column. Non-brand queries with impressions that open with `how`, `
 
 ## 9. Period compare
 
-Needs two exports of the same shape. Order them by the date range or the file's dates, else by filename; unclear → ask once. A query or page that lost 30%+ of clicks and had 50+ clicks in the earlier file is a decline. Compare clicks only when either range falls inside May 13, 2025 to April 27, 2026 (§0); impressions, CTR and position are comparable outside it.
+Needs two exports of the same shape. Order them by the date range or the file's dates, else by filename; unclear → ask once. A query or page that lost 30%+ of clicks and had 50+ clicks in the earlier file is a decline. Compare clicks only when either range falls inside the §0 under-reporting range; impressions, CTR and position are comparable outside it.
 
 - First check position and CTR on the declined row. Position fell → the page lost ground: content age (§3 date and statistic check), then a sibling or new page taking the query (§7).
 - Position held but CTR fell → title or snippet change (technical-onpage.md §3), or an AI Overview ahead of the result (needs live verification).
@@ -74,4 +77,4 @@ Needs two exports of the same shape. Order them by the date range or the file's 
 
 ## Report
 
-One line per finding: `page or query — export evidence (impressions, position, CTR) — fix — priority`, tagged `verified` or `inferred`, plus `needs user`. Open the section with the shape, row count, range, non-brand share and any truncation. List the checks skipped and why. Without a CSV the whole file is skipped and the gap is listed as needs user.
+One line per finding in the SKILL.md Finding format, with the export evidence (impressions, position, CTR) in the issue. Open the section with the shape, row count, range, non-brand share and any truncation. List the checks skipped and why. Without a CSV the whole file is skipped and the gap is listed as needs user.

@@ -7,9 +7,9 @@
 //
 // Prints JSON to stdout: project_root, is_git, head, mode, reason, mobile, uses_sonner, uses_ai, last_run, file_count, files.
 
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import {
   STATE_DIR, git, hasFlag, head, nonEmptyLines, printJson, projectRoot, readLastRun, toPosix,
 } from "./_common.mjs";
@@ -167,6 +167,15 @@ export function computeScope({ full = false, mobile = false } = {}) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** True when this file is the entry point; resolves symlinks, which `import.meta.url` already has. */
+function isMain() {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   printJson(computeScope({ full: hasFlag("--full", "full"), mobile: hasFlag("--m", "m") }));
 }

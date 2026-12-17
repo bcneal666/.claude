@@ -95,14 +95,14 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
 
 **[report-only]**, each with a concrete alternative (element, value, location), never "make it more distinctive":
 
-- Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons); an unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
-- Borders used before space and surface color; group with spacing or a background tint first, and keep any remaining border as light as it can be. A callout with a colored left border plus rounded corners is a template tell.
-- One word in a headline accented by italic, bold or color; all-caps labels; label lines above content that add no information.
+- Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons; a callout with a colored left border plus rounded corners); an unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
+- Borders used before space and surface color; group with spacing or a background tint first, and keep any remaining border as light as it can be.
+- One word in a headline accented by italic, bold or color; all-caps labels (restating labels: `criteria.md` › Subtraction).
 - Numbered markers (01 / 02 / 03) or other structural devices on content that isn't a sequence; borders, dividers, eyebrows and numbers should encode information, not decorate.
 - Hero defaulting to big number + small label + stats + gradient accent; suggest opening with the subject's most characteristic thing (real content, live demo, image).
 - Fade-and-slide-up on every section and hover transitions on every card read as generated; suggest one orchestrated moment per page. Remove in the removal phase only what fails section 1's frequency or purpose test.
-- Typefaces defaulted rather than chosen for the subject; two families should be clearly distinct; display type as an active design element.
-- Boldness spread everywhere: suggest one memorable element with everything around it quiet, and removing one decorative element per view.
+- Typefaces not chosen for the subject (default faces: template tells above); two families should be clearly distinct; display type as an active design element.
+- Boldness spread everywhere: suggest one memorable element with everything around it quiet; removal candidates come from the Subtraction test above.
 - Labels named after system internals instead of what users manage ("webhook config" vs "notifications"); navigation items named for their content ("Library", "Invoices") rather than vague umbrellas ("Home", "Dashboard") when the screen holds one kind of thing.
 - A screen that cannot answer where am I, where can I go, what is here and how do I get out (current-location marking, a visible way back or home, a title).
 

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: hreflang-consent-checks
+expected_outcome: |
+  英文 layout 的 hreflang languages 用了相對網址（"/"、"/de"），應改成絕對 https 網址；
+  德文頁的 hreflang 裡 en 與 en-GB 兩個代碼指向同一個網址，應各給一個網址或移除多的代碼；
+  layout 載入 Google tag 卻沒有 gtag('consent','default') 也沒有 consent 工具，且 CLAUDE.md 說廣告服務 EEA/UK，
+  應列為需要使用者決定的 consent 問題，不可自行新增廣告或 consent 套件。
+  layout 的 description 約 130 字元，是正常長度，不應被標成太短或太長。
+  階段 2 找出前三項，使用者挑選後修好 hreflang；consent 標為 needs user。不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh

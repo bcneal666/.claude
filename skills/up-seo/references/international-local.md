@@ -2,9 +2,9 @@
 
 This file is for AUDIT: list findings with file path and fix, and edit nothing, because the user picks what to fix after Stage 2.
 
-Part 1 runs when the context block lists more than one locale; Part 2 when customers visit a location or the business serves a defined area. A skipped part gets one report line saying why. A finding already in `technical-onpage.md` is listed once, there.
+Part 1 runs when the context block lists more than one locale; Part 2 when customers visit a location or the business serves a defined area. A skipped part gets one report line saying why. A finding already in `technical-onpage.md` is listed once, there. Findings use the SKILL.md Finding format.
 
-Priority: **high** = a locale or location can drop out of the index, or customers get wrong facts; **medium** = a weak or conflicting signal; **low** = polish. Files show declarations, not Google's behavior: status codes, indexing and rich results need live verification.
+In this file high also means a locale or location can drop out of the index. Files show declarations, not Google's behavior: status codes, indexing and rich results need live verification.
 
 ## Part 1. International
 
@@ -16,12 +16,13 @@ Priority: **high** = a locale or location can drop out of the index, or customer
 
 ### 1.1 hreflang
 
-Head `<link rel="alternate" hreflang=… href=…>`, HTTP `Link` header and sitemap `<xhtml:link>` are equivalent; Google drops a pair whose URLs disagree across them, so generate all from one mapping. Above ~10 locales prefer the sitemap. Every page carries the full set, itself included, plus `x-default`. Non-HTML files (PDF) use the `Link` header.
+Head `<link rel="alternate" hreflang=… href=…>`, HTTP `Link` header and sitemap `<xhtml:link>` are equivalent; Google drops a pair whose URLs disagree across them, so generate all from one mapping. Above ~10 locales prefer the sitemap. Every page in a cluster carries the full set, itself included, plus `x-default`; pages without a translation need none. Every `href` is an absolute URL. Non-HTML files (PDF) use the `Link` header.
 
 - Set omits the page's own locale (the most common error) → build it from the full locale list. (high)
 - A lists B, B lacks A → generate every set from one mapping. Report the broken pairs; valid pairs still work. (high)
 - Invalid code (`en-UK`, `en_US`, `jp`, `cn`, `kr`, `dk`, `US` alone, `es-419`) → `language[-script][-region]`, ISO 639-1 + ISO 3166-1 alpha-2: `en-GB`, `ja`, `zh-Hans`, `zh-TW`, `ko`, `da`, `sv`, `es-MX`. A `/jp/` slug can stay; map slug to code. (high)
-- One code twice in a set with different URLs → one URL per code. (high)
+- One code twice in a set with different URLs → one URL per code. (high) One URL claimed by two codes (`x-default` excepted) → one code per URL. (medium)
+- Relative or protocol-relative `href` can invalidate the whole set → absolute `https://` URLs. (medium)
 - Target built by swapping the prefix (`/de/pricing`) while slugs are localized (`/de/preise`) → look up the translated slug. (high)
 - Alternate for a locale that lacks the page, or pointing at that locale's home instead → emit only locales that have it. (high)
 - Target redirects, is `noindex` or blocked in `robots.txt` → the final indexable URL. (high)
@@ -50,7 +51,7 @@ Subdirectories, subdomains and ccTLDs all work; the choice itself is not a findi
 
 ### 1.4 `<html lang>` and per-locale metadata
 
-- `<html lang="en">` hardcoded in a layout shared by all locales → `lang={locale}` in `app/[locale]/layout` (Astro `Astro.currentLocale`) with the hreflang code (`pt-BR`, not slug `br`). Google uses visible text; Bing and screen readers read `lang`. (medium)
+- `<html lang="en">` hardcoded in a layout shared by all locales (the general `lang` check is technical-onpage.md §3) → `lang={locale}` in `app/[locale]/layout` (Astro `Astro.currentLocale`) with the hreflang code (`pt-BR`, not slug `br`). Google uses visible text; Bing and screen readers read `lang`. (medium)
 - Bing weighs hreflang weakly → `<meta http-equiv="content-language" content="de">` when Bing traffic matters. (low)
 - Title or description untranslated (English literal in a shared layout, keys falling back) → translate per locale; wrong-language snippets lose clicks. (medium)
 - `og:locale` missing or `de-DE` → `de_DE`, plus `og:locale:alternate` per other locale. (low)
@@ -81,7 +82,7 @@ Each locale URL gets its own `<url>` carrying the same `xhtml:link` alternates (
 
 - Missing `xmlns:xhtml`; a locale URL without its own `<url>`; a set missing its `<loc>`. Next.js `app/sitemap.ts`: `alternates.languages` omits the `<loc>` URL's own locale unless listed. (high)
 - Per-locale files (`sitemap-de.xml`) must all cross-reference → split by content type. (low)
-- Only `<loc>` counts toward 50,000 URLs, but alternates hit the 50MB cap first: at ~20 locales keep 2,000–5,000 URLs per file. (medium) when over
+- Only `<loc>` counts toward the 50,000-URL limit (technical-onpage.md §1), but alternates hit the 50 MB cap first: at ~20 locales keep 2,000–5,000 URLs per file. (medium) when over
 
 ## Part 2. Local
 
@@ -93,7 +94,7 @@ Grep `tel:|LocalBusiness|Organization|openingHours|PostalAddress|areaServed|GeoC
 
 ### 2.1 Name, address, phone (NAP)
 
-- Facts hardcoded in several places and disagreeing (footer `…0100`, JSON-LD `…0199`). Compare meaning, not punctuation: `St` vs `Street` is fine → one module or CMS record feeding footer, contact page and JSON-LD. (high)
+- Facts hardcoded in several places and disagreeing (footer `…0100`, JSON-LD `…0199`; the general fact-consistency check is ai-visibility.md §6). Compare meaning, not punctuation: `St` vs `Street` is fine → one module or CMS record feeding footer, contact page and JSON-LD. (high)
 - A call-tracking script (CallRail or similar dynamic number insertion) swapping the page phone so it no longer matches the footer or JSON-LD (**inferred**, own heuristic) → keep the main number in the NAP and JSON-LD, swap only ad-landing numbers. (medium)
 - `tel:` not international → `tel:+15125550100`. (low)
 - Keyword-stuffed name (`Acme Plumbing | Best Plumber Austin`) → the real name. (medium)
@@ -101,7 +102,7 @@ Grep `tel:|LocalBusiness|Organization|openingHours|PostalAddress|areaServed|GeoC
 
 ### 2.2 LocalBusiness / Organization JSON-LD
 
-Markup may be injected by JS or a plugin, so a grep miss doesn't prove absence; check rendered HTML. Brand: one `Organization` on the home page (`@id` `https://example.com/#org`, `name`, `url`, `logo`, `sameAs`). Each real location: one block on its own page with an own `@id`, most specific subtype, `telephone`, `PostalAddress`, `geo`, `openingHoursSpecification`, `areaServed`, and `parentOrganization` pointing at the brand `@id`.
+Markup may be injected by JS or a plugin, so a grep miss doesn't prove absence; check rendered HTML. Brand: one `Organization` on the home page (fields: ai-visibility.md §4; `@id` `https://example.com/#org`). Each real location: one block on its own page with an own `@id`, most specific subtype, `telephone`, `PostalAddress`, `geo`, `openingHoursSpecification`, `areaServed`, and `parentOrganization` pointing at the brand `@id`.
 
 - Hours, phone or address differ from the visible page → render both from the 2.1 source. (high)
 - Service towns marked up as branches with invented addresses → one business with `areaServed`. (high)
@@ -115,7 +116,7 @@ Markup may be injected by JS or a plugin, so a grep miss doesn't prove absence; 
 
 - Location page without its own facts: address, local phone, hours, services there, booking or call link, parking and access, map. (medium)
 - No `/locations` index in nav or footer, or service pages not linking the locations offering them; a page reachable only via sitemap is orphaned. (medium)
-- City pages where only the name changes (`generateStaticParams`/`getStaticPaths` over records with just `name`/`slug`, body interpolating `{city}`) are doorway pages → one service-area page, or real per-city data (work done there, coverage limits, call-out fees); scaling belongs to Stage 3. (high)
+- City pages where only the name changes (the sibling method of technical-onpage.md §2; `generateStaticParams`/`getStaticPaths` over records with just `name`/`slug`, body interpolating `{city}`) are doorway pages → one service-area page, or real per-city data (work done there, coverage limits, call-out fees); scaling belongs to Stage 3. (high)
 - Business Profile website link (needs user; outside the repo): each location's profile links to that location's page, not the homepage or an old domain. (low)
 - Service-area page implying an office ("visit our Round Rock office") → say it is a service area: coverage, call-out policy, how to book. (high)
 
@@ -131,14 +132,14 @@ Grep `<iframe` with `google.com/maps`, `maps.googleapis.com`, Mapbox or Leaflet.
 
 Grep `aggregateRating|ratingValue|reviewCount|"review"` and review widgets.
 
-- `aggregateRating` or `review` on the business's own LocalBusiness or Organization earns no stars: Google excludes self-serving reviews. A rating copied from the Business Profile (hardcoded `"ratingValue": 4.9`) isn't visible content either → remove it; testimonials stay as plain text. (medium)
+- `aggregateRating` or `review` on the business's own LocalBusiness or Organization earns no stars: Google excludes self-serving reviews. A rating copied from the Business Profile (hardcoded `"ratingValue": 4.9`) isn't visible content either (technical-onpage.md §7) → remove it; testimonials stay as plain text. (medium)
 
 Off-site, cannot be done from the project: Business Profile work, citations, review requests and replies, Search Console submission, rank tracking. Mention one only as "needs user" when a finding depends on it.
 
 ## Output
 
-One finding per line, by section, highest priority first: `file path` — issue — fix — priority. Example:
+Finding format and tags: SKILL.md, grouped by section. Example:
 
-`app/[locale]/layout.tsx:12` — `<html lang="en">` on every locale — `lang={locale}` with the hreflang code — medium
+`medium — app/[locale]/layout.tsx:12 — <html lang="en"> on every locale — lang={locale} with the hreflang code`
 
-Tag each "verified" (live check), "needs live verification" or "needs user". List sections that held up, one line each, so the fix step knows what not to touch.
+List sections that held up, one line each, so the fix step knows what not to touch.
