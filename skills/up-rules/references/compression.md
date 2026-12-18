@@ -19,7 +19,7 @@ Compression targets only; README never follows them (`readme.md`).
 
 Prose after rewrite always in `--lng` language (default English); source language differs → translate, semantics equivalent. Terse style spirit (drop filler, pleasantries, redundancy; keep negations/qualifiers and numbers) applies to any target language. Always **keep original**, never translate:
 
-- Proper nouns and project codenames (e.g. `COSS`, hostnames, service names)
+- Proper nouns and project codenames (e.g. `Acme`, hostnames, service names)
 - Paths, commands, environment variables, filenames
 - Rules **about language** themselves (e.g. 「以繁中回應」)—rule prose follows `--lng`, but target language named inside quotes must not change
 - Everything in "verbatim" list below

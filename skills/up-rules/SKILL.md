@@ -25,12 +25,12 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 
 `<skill-dir>` = directory of this SKILL.md. Everything the run needs ships here; read each file at the step that names it.
 
-| File                          | Read at       | Purpose                                                                       |
-| ----------------------------- | ------------- | ----------------------------------------------------------------------------- |
-| `references/targets.md`       | Step 1        | Which files are compressed, translated, synced or written (lint configs)      |
-| `references/rule-routing.md`  | Steps 1, 3, 4 | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
-| `references/compression.md`   | Steps 5 and 6 | Terse style rules, language, verbatim list, do-not-compress, readback checks  |
-| `references/readme.md`        | Step 7        | README sync, inventory / structure / scripts sync, style guide                |
+| File                         | Read at       | Purpose                                                                       |
+| ---------------------------- | ------------- | ----------------------------------------------------------------------------- |
+| `references/targets.md`      | Step 1        | Which files are compressed, translated, synced or written (lint configs)      |
+| `references/rule-routing.md` | Steps 1, 3, 4 | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
+| `references/compression.md`  | Steps 5 and 6 | Terse style rules, language, verbatim list, do-not-compress, readback checks  |
+| `references/readme.md`       | Step 7        | README sync, inventory / structure / scripts sync, style guide                |
 
 ## Flow
 
@@ -119,7 +119,7 @@ Write files directly with Edit/Write, **no** automatic git commit; leave to `/no
 
 ## Self-compression reminder
 
-Self-made skills `skills/up-rules/`, `skills/up-skills/` and `skills/now-push/` themselves are in compression scope:
+Self-made skills listed in `skills/.up-skills-ignore` (including `skills/up-rules/`, `skills/up-skills/` and `skills/now-push/`) are in compression scope:
 
 - `skills/now-push/references/commit-format.md` nearly whole file verbatim (commit format template, allowed-type list, ✅/❌ good/bad examples, `Co-Authored-By` trailer)—touch only prose around template, little room; do not force template changes for ratio.
 - When compressing itself, rewrite must still pass "Step 6: verify no loss" item by item.

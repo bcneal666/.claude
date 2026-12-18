@@ -28,6 +28,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 ├── hooks/                    # hook scripts
 ├── agents/                   # subagents
 ├── skills/                   # skills
+├── up-design/                # UI pass reports
 └── notes/                    # scratch notes
 ```
 
@@ -193,20 +194,19 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 
 ## ⚙️ Settings
 
-| Item           | Details                                                                                                          |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Model          | `model` is `opusplan` (Opus in plan mode, Sonnet when executing)                                                 |
-| Effort         | `effortLevel` and `modelSettings` for Opus and Sonnet are all `medium`; `autoCompactWindow` is `auto`            |
-| Subagent model | `env` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` as a fallback; custom agents pin their own `model`, which wins    |
-| Output         | `outputStyle` is `Concise`; `language` is `Traditional Chinese (Taiwan)`                                         |
-| Start mode     | `permissions.defaultMode` is `plan`                                                                              |
-| Permissions    | `permissions.allow` whitelists low-risk commands (list below the table)                                          |
-| Deny           | `permissions.deny` blocks force pushes and reads of `~/.ssh`                                                     |
-| Skill listing  | `skillOverrides` hides claude.ai-synced and rarely needed skills; only `docx`/`pdf`/`pptx`/`xlsx` stay listed    |
-| Synced plugins | `syncClaudeAiPlugins: false` stops claude.ai plugin sync (drops `logo-design`, `frontend-design`)                |
-| Time zone      | `timeZone` is `Asia/Taipei`                                                                                      |
-| Statusline     | Node only (`statusline-command.mjs`), no shell fallback; three lines (model, location, usage)                    |
-| Vim indicator  | `statusLine.hideVimModeIndicator: true` turns off the built-in `-- INSERT --` indicator in favor of a custom one |
+| Item           | Details                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Model          | `model` is `opusplan` (Opus in plan mode, Sonnet when executing)                                                   |
+| Effort         | `effortLevel` and `modelSettings` for Opus and Sonnet are all `medium`; `autoCompactWindow` is `auto`              |
+| Subagent model | `env` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` as a fallback; custom agents pin their own `model`, which wins      |
+| Output         | `outputStyle` is `Concise`; `language` is `Traditional Chinese (Taiwan)`                                           |
+| Start mode     | `permissions.defaultMode` is `plan`                                                                                |
+| Permissions    | `permissions.allow` whitelists low-risk commands (list below the table)                                            |
+| Deny           | `permissions.deny` blocks force pushes and reads of `~/.ssh`                                                       |
+| Skill listing  | `skillOverrides` makes synced, plugin and rarely needed skills manual-only; `docx`/`pdf`/`pptx`/`xlsx` stay listed |
+| Time zone      | `timeZone` is `Asia/Taipei`                                                                                        |
+| Statusline     | Node only (`statusline-command.mjs`), no shell fallback; three lines (model, location, usage)                      |
+| Vim indicator  | `statusLine.hideVimModeIndicator: true` turns off the built-in `-- INSERT --` indicator in favor of a custom one   |
 
 Allowed: `git add`, `git commit -m`, `git push`, read-only `git status` / `log` / `diff` / `blame`, `WebSearch`, `agent-browser snapshot` / `wait`, `Skill(update-config)`.
 
