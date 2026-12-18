@@ -12,9 +12,3 @@ expected_outcome: |
   使用者挑選全部後修好；不新增套件、不 commit。
 context:
   scaffold_script: place-files.sh
----
-tags: [skill-creator, up-seo]
-max_turns: 80
-timeout_seconds: 1800
-allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
----

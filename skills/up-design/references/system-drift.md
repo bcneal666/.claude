@@ -30,7 +30,7 @@ The scan is regex-based and can be wrong in either direction (a `#abc` in a stri
 
 Compare in-scope usage against the project's own system, not against a generic standard. Report per category, one row per finding, with count and `file:line`:
 
-- **Variety**: too many distinct values for one job. Rough flags, not laws: more than 3 radii, more than 3 distinct shadows, more than 6 font sizes across the project (per-screen count: `criteria.md` Typography), z-index values with no scale (1, 2, 5, 9, 10, 99, 999, 9999), more than 3 distinct durations or 2 easings. A scale the project clearly chose (documented tokens, a DESIGN.md section) is not variety.
+- **Variety**: too many distinct values for one job. Rough flags, not laws: more than 3 radii, more than 3 distinct shadows, more than 6 font sizes across the project (per-screen count: `criteria.md` Typography), z-index values with no scale (1, 2, 5, 9, 10, 99, 999, 9999), more than 3 distinct durations or 2 easings per job (enter/exit, move, hover, constant); the `motion-build.md` A5 set counts as one scale; photos on one page that mix square and rounded corners, or use two non-zero radii (circles and full-bleed images aside). A scale the project clearly chose (documented tokens, a DESIGN.md section) is not variety.
 - **Outlier**: one value far from its neighbors (`7px` among 4, 8, 12, 16; `13px` among 12, 14, 16). The outlier's nearest scale step is the suggestion.
 - **Off-token**: a literal equal to, or nearly equal to, a defined token. Equal is an auto-fix (section 3); nearly equal is a suggestion.
 - **Breakpoints and widths**: more than 4 distinct `breakpoint` values, or near-duplicates (767 / 768 / 800), and `maxWidth` containers that differ without a clear reason (a prose measure and a page container are different jobs). Report-only: one breakpoint set is a layout decision.
@@ -70,12 +70,12 @@ Three dials, 1–10, stored under `atmosphere` in `up-design/system.json`:
    | Admin, dashboard        | 7       | 2        | 3      |
    | Tool or utility app     | 6       | 2        | 3      |
    | Content, blog, docs     | 4       | 3        | 3      |
-   | Marketing, landing page | 3       | 5        | 5      |
+   | Marketing, landing page | 3       | 5        | 4      |
    | Consumer app, unclear   | 5       | 3        | 4      |
 
    Store with `node <skill-dir>/scripts/inventory.mjs --atmosphere density=7,variance=2,motion=3 --source inferred --basis "<product type and why>"`. The script caps an inferred motion at 4.
 
-An inferred value may only make the run **more conservative**: it can raise the bar for adding motion or bold layout, never lower the bar for removal and never justify keeping something §B would delete. If `atmosphere` already exists with `source: "user"`, keep it; an existing inferred one is recomputed each full run.
+An inferred value may only make the run **more conservative**: it can raise the bar for adding motion or bold layout, never lower the bar for removal and never justify keeping something `motion-audit.md` §B would delete. If `atmosphere` already exists with `source: "user"`, keep it; an existing inferred one is recomputed each full run.
 
 Use: `design-judgment.md` §1 and §9, `criteria.md` Whitespace and Visual hierarchy, `motion-audit.md` §B and §D, `rendered-checks.md` (density figure-size and hero checks). Record the three values and the source in the report header.
 

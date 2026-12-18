@@ -145,7 +145,7 @@ For two or more elements moving on one event. Cut moving parts and run the rest 
 
 **Interruption.** A re-trigger mid-sequence (hover out halfway, Next twice fast) stops in-flight animations first; never stack them. Chain only after everything settles: `await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished))`. Rapid switching must not leave two views mounted; keep keys stable and unique.
 
-**Idle loops.** First run ~2.5s after load, repeat every ~6s at most 2 times (ux-rules §12 5s rule), pause during interaction, resume only after the reset finishes.
+**Idle loops.** First run ~2.5s after load, at most one repeat, everything done within 5s of the first start (ux-rules §12 5s rule; a loop that runs longer needs a pause control), pause during interaction, resume only after the reset finishes.
 
 **Reduced motion** collapses choreography: no delays, no movement, opacity only, all at once. A step-by-step explanation jumps between its frames.
 
@@ -180,7 +180,7 @@ Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Base UI 
 `var(--ease-*)` = the project token or the A5 literal. State selectors (`[data-starting-style]`, `[data-ending-style]`, `[data-closed]`) stand for whatever the project's primitive exposes. Each ships with the A8 branch.
 
 **D1. Press.** `:active` is a real press on touch, so no hover gate.
-`transform: scale(0.97)` on `:active`, `transition: transform 160ms var(--ease-out)`.
+`transform: scale(0.97)` on `:active` (range 0.95–0.98), `transition: transform 160ms var(--ease-out)`.
 
 **D2. Popover, dropdown, tooltip, modal.**
 `transform-origin: var(--transform-origin)`; `opacity` and `transform` transition 200ms `var(--ease-out)` (enter; exit ≈ 0.8× that); starting/ending state (`[data-starting-style]`, `[data-ending-style]`) is `opacity: 0` + `scale(0.95)`.
@@ -247,7 +247,7 @@ Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--d
 **D9. Smaller ones.**
 
 - Tab indicator in sync: duplicate the tab list styled as active and clip it to the active tab, `clip-path: inset(0 var(--r) 0 var(--l))` with `transition: clip-path 250ms var(--ease-in-out)` (`--l`/`--r` inline on the copy); text and background change as one.
-- Scroll reveal (marketing only): `clip-path: inset(0 0 100% 0)` → `inset(0)` over 600ms `var(--ease-in-out)`, `data-visible` set once by an `IntersectionObserver`; don't replay on every scroll.
+- Scroll reveal (marketing only): `clip-path: inset(0 0 100% 0)` → `inset(0)` over 600ms `var(--ease-out)`, `data-visible` set once by an `IntersectionObserver`; don't replay on every scroll.
 - Draw, then check (sequence): `pathLength="100"`, `stroke-dasharray: 100; stroke-dashoffset: 100` on both paths, animated to `0` with `forwards` on `cubic-bezier(0.645, 0.045, 0.355, 1)`: box 0.6s, tick 0.4s delayed 0.5s.
 - Crossfade that won't settle: `filter: blur(2px); opacity: 0.7` mid-swap on 200ms `ease` blends two objects into one; blur under 20px (costly in Safari).
 

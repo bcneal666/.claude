@@ -13,7 +13,7 @@ Decide in order; stop at the first "no".
 
 Match motion to the product (work tool: crisp and fast; playful consumer app: softer) and keep one mood app-wide; mixed styles read as unfinished.
 
-**Atmosphere motion dial** (`system-drift.md` §4; user-stated or product-type default, never read from the current animation): at ≤3, adding motion needs a clearer purpose: keep to feedback and state changes, no entrances, no delight outside the rare tier. It only raises the bar for adding; it never lowers the bar for removal.
+**Atmosphere motion dial** (`system-drift.md` §4; user-stated or product-type default, never read from the current animation): at ≤3, adding motion needs a clearer purpose: keep to feedback and state changes, no entrances, no delight. It only raises the bar for adding; it never lowers the bar for removal.
 
 ## 2. Easing and duration
 
@@ -77,7 +77,7 @@ See `motion-audit.md` §A and `motion-review.md` 3.7.
 
 ## 9. Static design: intent over template
 
-**Screen job.** For each in-scope route write one sentence: the screen's single job, and the most characteristic thing about it, from its code, screenshots and copy (the report's 「畫面任務」). Originality and hierarchy are judged against it. A fragment or wireframe that cannot show it → record that as a limit, not a gap; a screen whose job cannot be stated in one sentence is itself a hierarchy finding.
+**Screen job.** For each in-scope route write one sentence: the screen's single job, and the most characteristic thing about it, from its code, screenshots and copy (the report's 「畫面任務」). Originality and hierarchy are judged against it. A fragment or wireframe that cannot show it → record that as a limit, not a gap; a screen whose job cannot be stated in one sentence is itself a hierarchy finding. Landing page, atmosphere density below 7: the first viewport (h1 plus lead) says what is offered and to whom, and holds one concrete fact (a price, place, number or date); a heading that is only a section label (「我們的服務」, "Our rooms") over marketing copy is a lead. Report-only.
 
 **Specificity test** for every report-only item before it goes in the report: would the same sentence fit an unrelated product? Then it is a default, not a diagnosis. Rewrite it around this product's own element, content and value, or drop it. "Make the hero more distinctive" fails; "the hero shows a stock dashboard screenshot while the product's real differentiator, the live queue view at `QueueBoard.tsx`, sits below the fold" passes. For copy add the **rival-name test**: put a competitor's name into the h1, sub-line and section headings; if each still reads true it is generic, so rewrite it around this product's own content or list the question the user must answer.
 
@@ -95,7 +95,7 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
 
 **[report-only]**, each with a concrete alternative (element, value, location), never "make it more distinctive":
 
-- Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons; a callout with a colored left border plus rounded corners); an unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
+- Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons; a callout with a colored left border plus rounded corners); a colored glow behind a card, device or screenshot (shadow blur ≥24px, or a radial blob; animated glow: `motion-audit.md` §B); an unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
 - Borders used before space and surface color; group with spacing or a background tint first, and keep any remaining border as light as it can be.
 - One word in a headline accented by italic, bold or color; all-caps labels (restating labels: `criteria.md` › Subtraction).
 - Numbered markers (01 / 02 / 03) or other structural devices on content that isn't a sequence; borders, dividers, eyebrows and numbers should encode information, not decorate.

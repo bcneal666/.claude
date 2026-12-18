@@ -19,7 +19,7 @@ Auto-fix:
 - Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive). Skip manual tracking when the family is `system-ui`, `-apple-system` or SF (the OS already tracks by size); a variable font with an `opsz` axis wants `font-optical-sizing: auto` instead (report-only).
 - `font-display: block` (invisible text, then a jump): use `swap`, per the line above.
 
-Report-only: type-scale steps closer than 1.25× (probe `heading_scale`); more than 3 font sizes on one screen or section (per screen; project-wide count: `system-drift.md` §2; try weight, color, case or spacing before another size), or one text role (title, body, label, value, action, metadata) styled differently in different places; whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
+Report-only: type-scale steps closer than 1.25× (probe `heading_scale`); a heading over 3 lines at 375 or over 2 at 1440 (h1), or over 2 at 1440 (h2) (probe `heading_lines`); more than 3 font sizes on one screen or section (per screen; project-wide count: `system-drift.md` §2; try weight, color, case or spacing before another size), or one text role (title, body, label, value, action, metadata) styled differently in different places; whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
 
 ## Whitespace
 
@@ -45,7 +45,7 @@ Report-only (all taste):
 Report-only (removing text or elements changes content, never auto-fix):
 
 - Taglines, helper text and secondary labels that restate what the control, heading or value already says. If the screen only makes sense with them, the fix is the layout (grouping, order, a clearer primary label), not more words. Name each one with `file:line` and what to delete or restructure.
-- Skip text that carries information the UI cannot: a format hint on an input, a unit, an error cause, a consequence of a destructive action (ux-rules §4, §6).
+- Skip text that carries information the UI cannot: a format hint on an input, a unit, an error cause, a consequence of a destructive action (ux-rules §6, §11).
 
 ## Color
 

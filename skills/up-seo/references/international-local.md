@@ -16,7 +16,7 @@ In this file high also means a locale or location can drop out of the index. Fil
 
 ### 1.1 hreflang
 
-Head `<link rel="alternate" hreflang=… href=…>`, HTTP `Link` header and sitemap `<xhtml:link>` are equivalent; Google drops a pair whose URLs disagree across them, so generate all from one mapping. Above ~10 locales prefer the sitemap. Every page in a cluster carries the full set, itself included, plus `x-default`; pages without a translation need none. Every `href` is an absolute URL. Non-HTML files (PDF) use the `Link` header.
+Head `<link rel="alternate" hreflang=… href=…>`, HTTP `Link` header and sitemap `<xhtml:link>` are equivalent; Google drops a pair whose URLs disagree across them, so generate all from one mapping. Above ~10 locales prefer the sitemap. Every page in a cluster carries the full set, itself included; add `x-default` too (recommended; a missing one is a finding only under the rule below); pages without a translation need none. Every `href` is an absolute URL. Non-HTML files (PDF) use the `Link` header.
 
 - Set omits the page's own locale (the most common error) → build it from the full locale list. (high)
 - A lists B, B lacks A → generate every set from one mapping. Report the broken pairs; valid pairs still work. (high)
@@ -134,7 +134,7 @@ Grep `aggregateRating|ratingValue|reviewCount|"review"` and review widgets.
 
 - `aggregateRating` or `review` on the business's own LocalBusiness or Organization earns no stars: Google excludes self-serving reviews. A rating copied from the Business Profile (hardcoded `"ratingValue": 4.9`) isn't visible content either (technical-onpage.md §7) → remove it; testimonials stay as plain text. (medium)
 
-Off-site, cannot be done from the project: Business Profile work, citations, review requests and replies, Search Console submission, rank tracking. Mention one only as "needs user" when a finding depends on it.
+Never propose review gating (asking only happy customers), incentivized reviews or fake ones. Off-site, cannot be done from the project: Business Profile work, citations, review requests and replies, Search Console submission, rank tracking. Mention one only as "needs user" when a finding depends on it.
 
 ## Output
 

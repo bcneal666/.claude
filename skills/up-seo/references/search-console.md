@@ -1,6 +1,6 @@
 # Search Console export checks
 
-This file is for AUDIT in up-seo Stage 2, read only when the arguments carry a `.csv` Search Console export. List each finding with its page or query and fix; edit nothing, because the user picks first. Never invent volumes, positions or CTR: every number comes from the file.
+This file is for AUDIT, read only when the arguments carry a `.csv` Search Console export: §0–§1 in step 1 (Stage 1's top-3 rule needs the brand split), the rest in Stage 2. List each finding with its page or query and fix; edit nothing, because the user picks first. Never invent volumes, positions or CTR: every number comes from the file.
 
 A finding here is **verified** only for what the export shows (impressions, position, CTR); why a page underperforms stays **inferred** until Search Console or the live page confirms it.
 
@@ -33,7 +33,7 @@ Pages with 200+ impressions and a non-brand average position of 1–10.
 - Compare each page's CTR with the median of its position bucket (1–3, 4–10) when the bucket holds 5+ pages; below 5, use a fixed floor (house heuristic): under 3% at positions 1–3, under 1% at 4–10. A page below half the median, or below the floor, is a gap.
 - **Position 4–10**: rewrite the title and description toward the page's top query (title shapes: technical-onpage.md §3). (medium)
 - **Position 1–3**: a page already top 3 for its target query gets technical fixes only (ai-visibility.md, Fix guardrails). Check for `nosnippet`/`max-snippet:0`, and for a Google-rewritten title caused by length, stacked brand or an H1 mismatch (technical-onpage.md §3); do not rewrite copy. (low)
-- Rank by impressions × (median or floor CTR − current CTR) and label the result an estimate. Say where a gain would come from (a new ranking, a higher position, or more clicks at the same position); size a query group once, never adding overlapping queries; with no baseline call it "total potential"; with no number give a direction.
+- Rank by impressions × (median or floor CTR − current CTR) and label the result an estimate. When estimates are close, a money page (pricing, product, signup, main services; technical-onpage.md §5) ranks above an informational one; this order also applies to §3. Say where a gain would come from (a new ranking, a higher position, or more clicks at the same position); size a query group once, never adding overlapping queries; with no baseline call it "total potential"; with no number give a direction.
 
 ## 3. Striking distance, page by page
 

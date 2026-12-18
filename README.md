@@ -80,6 +80,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Reduced-transparency branches for `backdrop-filter`, `muted` / `playsInline` on autoplay video, sparse sections and uneven content edges in the probe, a rival-name test and more copy tells, a `system-ui` / `opsz` tracking exception
 - Subtraction checks: redundant taglines, helper text and secondary labels, plus a test of what the screen's job survives without
 - Report-only taste checks: more than three type sizes, tight-inside-loose-between spacing, action weight matching consequence, optical centering, one light source for shadows, borders after space and tint, images at pure white, pure black or missing
+- More probe leads: withheld facts and false urgency, echoing headings, icon rainbows, headings over the line limit, a bottom bar covering text, a header button repeating the hero one, price-slot placeholders
 - A 保留 list of what must not change, so a fix does not flatten what works
 
 </details>

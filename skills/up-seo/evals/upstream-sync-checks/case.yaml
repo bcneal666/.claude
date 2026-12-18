@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: upstream-sync-checks
+expected_outcome: |
+  robots.txt 的 Sitemap: 行用絕對 URL 指向 /sitemaps/index.xml（根目錄沒有 /sitemap.xml），
+  不該被報成「缺少 sitemap」（index 與子檔都存在）；/guides 頁的 BreadcrumbList 最後一項（目前頁面）沒有 item，
+  這是合法的，不該被報；根 layout 的 <html lang="en_US"> 不是合法 BCP 47，要報並改成合法的 en 或 en-US；
+  首頁有一個 <a href="">，要報並修掉（填正確目標或移除）。
+  不新增套件、不 commit。
+context:
+  scaffold_script: place-files.sh

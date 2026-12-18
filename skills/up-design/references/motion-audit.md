@@ -122,15 +122,15 @@ Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rule
 
 - Transitions retarget mid-flight; keyframes restart from zero. Rapid or reversible UI (stacking toasts, toggles, expand/collapse) on `@keyframes` is a finding. Entry without JS: `@starting-style` (fallback: `data-mounted` set in an effect).
 - Causes of a motion that cannot be interrupted, each a finding with its fix: an `isAnimating` guard or a trigger disabled during the animation (delete it); an overlay that keeps catching clicks while it fades out (`pointer-events: none` as soon as closing starts); an old `setTimeout` / `animationend` that fires after quick toggles (cancel it on every change and read the current state before unmounting); a changing `key` or re-applied `initial` that restarts from zero (keep the element mounted and change its state). The rule underneath: state changes on the click, never when the animation ends.
-- Asymmetric timing: deliberate phases (press, hold, destructive confirm) slow, the system's response snaps. Symmetric press/release is a finding.
-- Gestures, only inside the project's existing Drawer or gesture component (ux-rules §7 bans hand-written ones and new packages; else 「未解決」): springs carry velocity, dismissal reads velocity not distance alone, rising friction at boundaries; values in `motion-build.md` A5 and §C.
+- Asymmetric timing: deliberate phases (press, hold, destructive confirm) slow, the system's response snaps. Symmetric timing on press-and-hold or a destructive confirm is a finding; a plain click press (`motion-build.md` D1) is symmetric by design.
+- Gestures, only inside the project's existing Drawer or gesture component (ux-rules §7 bans hand-written ones and new packages; else 「未解決」): springs carry velocity, dismissal reads velocity not distance alone, rising friction at boundaries; values in `motion-build.md` A5 and C.
 
 **Accessibility** (beyond ux-rules §12, §7): reduced motion means fewer and gentler, not zero; keep opacity/color feedback, drop movement. A branch that kills all feedback is a finding. JS: branch transform values on `useReducedMotion()`. Hover motion gating: ux-rules §5.
 
 **Cohesion and tokens**
 
 - Motion matches the personality; one bouncy component in a crisp app is a finding.
-- Near-identical hand-typed cubic-beziers or durations → consolidate into the existing token file.
+- Near-identical hand-typed cubic-beziers or durations → swap exact matches for the existing token; near-matches are a suggestion (`system-drift.md` §3), never a new token.
 - A group popping in at once where a stagger belongs: 30–80ms, non-uniform delays, one entrance per container, never blocking interaction.
 - A crossfade that double-exposes two states: mask with `filter: blur(2px)` during the transition.
 

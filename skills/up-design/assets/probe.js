@@ -197,12 +197,31 @@
     (b) =>
       b.getBoundingClientRect().top < innerHeight && !b.closest("header, nav"),
   );
+  // The same action twice on screen: a header button that repeats a first-viewport button.
+  const twins = [];
+  const heads = [
+    ...document.querySelectorAll(
+      'header a, header button, nav a, nav button, [role="banner"] a',
+    ),
+  ].filter(visible);
+  for (const h of heroActs) {
+    const t = text(h).toLowerCase();
+    const href = h.getAttribute("href");
+    const twin = heads.find(
+      (o) =>
+        o !== h &&
+        ((t.length > 1 && text(o).toLowerCase() === t) ||
+          (href && href !== "#" && o.getAttribute("href") === href)),
+    );
+    if (twin) twins.push({ hero: sel(h), header: sel(twin), text: text(h) });
+  }
   consistency.hero_actions = {
     count: heroActs.length,
     flag: heroActs.length > 2,
     items: heroActs
       .slice(0, CAP)
       .map((b) => ({ selector: sel(b), text: text(b) })),
+    twins: twins.slice(0, CAP),
   };
   // Full-width flat background colors across the page (base, surface, inverse is the usual 3).
   const surfaces = new Map();
@@ -224,6 +243,107 @@
       .slice(0, CAP)
       .map(([rgb, l]) => ({ rgb, sections: l.length, example: sel(l[0]) })),
   };
+
+  // Small icons in one section spread over three or more hues (a rainbow of icon tiles).
+  const hueOf = (c) => {
+    const [r, g, b, a] = rgba(c).map((v, i) => (i < 3 ? v / 255 : v));
+    if (a < 0.3) return null;
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const l = (mx + mn) / 2;
+    const d = mx - mn;
+    if (d === 0) return null;
+    const sat = d / (1 - Math.abs(2 * l - 1));
+    if (sat < 0.15) return null;
+    let h =
+      mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    return h;
+  };
+  const iconHues = [];
+  for (const sec of document.querySelectorAll("main > section, section")) {
+    if (!visible(sec) || sec.parentElement?.closest("section")) continue;
+    const hues = [];
+    const marks = [];
+    for (const ic of sec.querySelectorAll("svg, img[src$='.svg']")) {
+      if (!visible(ic) || ic.closest("a[href]")?.matches("footer a, header a"))
+        continue;
+      const b = ic.getBoundingClientRect();
+      if (b.width < 10 || b.width > 48 || b.height < 10 || b.height > 48)
+        continue;
+      const link = ic.closest("a[href]");
+      const label = (ic.getAttribute("alt") || ic.getAttribute("aria-label") || "")
+        .toLowerCase()
+        .trim();
+      if (link && label && text(link).toLowerCase().includes(label)) continue;
+      const tile = ic.parentElement;
+      const s = cs(ic);
+      const shape = ic.querySelector("path, rect, circle, polygon");
+      const sources = [s.fill, s.stroke, s.color];
+      if (shape) sources.push(cs(shape).fill, cs(shape).stroke);
+      if (tile && tile.getBoundingClientRect().width <= 80)
+        sources.push(cs(tile).backgroundColor);
+      const found = sources.map((c) => hueOf(c)).filter((h) => h !== null);
+      if (found.length) {
+        hues.push(found[0]);
+        marks.push(sel(ic));
+      }
+    }
+    const groups = [];
+    for (const h of hues.sort((x, y) => x - y))
+      if (!groups.length || h - groups[groups.length - 1] >= 30) groups.push(h);
+    if (groups.length > 1 && 360 - groups[groups.length - 1] + groups[0] < 30)
+      groups.pop();
+    if (groups.length >= 3)
+      iconHues.push({
+        section: sel(sec),
+        hue_groups: groups.length,
+        icons: marks.slice(0, 4),
+      });
+  }
+  consistency.icon_hues = cap(iconHues);
+
+  // Rendered line count of headings: h1 over 3 lines (phone) or 2 (desktop), h2 over 2 at desktop widths.
+  const lineCount = (el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    return new Set([...r.getClientRects()].map((q) => Math.round(q.top / 4)))
+      .size;
+  };
+  const longHeads = [];
+  for (const h of document.querySelectorAll("h1, h2")) {
+    if (!visible(h)) continue;
+    const n = lineCount(h);
+    const limit = h.tagName === "H1" ? (W < 768 ? 3 : 2) : W >= 1024 ? 2 : 99;
+    if (n > limit)
+      longHeads.push({ selector: sel(h), lines: n, text: text(h), box: box(h) });
+  }
+  consistency.heading_lines = cap(longHeads);
+
+  // A bottom-docked fixed element taller than the page's bottom padding: it covers the last running text.
+  const covers = [];
+  if (document.documentElement.scrollHeight > innerHeight + 40) {
+    const padB = Math.max(
+      parseFloat(cs(document.body).paddingBottom) || 0,
+      parseFloat(cs(document.querySelector("main") || document.body).paddingBottom) ||
+        0,
+      parseFloat(cs(document.documentElement).scrollPaddingBottom) || 0,
+    );
+    for (const el of document.querySelectorAll("body *")) {
+      if (cs(el).position !== "fixed" || !visible(el)) continue;
+      const b = el.getBoundingClientRect();
+      if (b.height < 32 || b.width < 120 || innerHeight - b.bottom > 24) continue;
+      if (el.closest("[role='dialog'], [aria-modal='true'], dialog")) continue;
+      if (padB < b.height)
+        covers.push({
+          selector: sel(el),
+          height: Math.round(b.height),
+          bottom_padding: Math.round(padB),
+          box: box(el),
+        });
+    }
+  }
+  consistency.fixed_covers = cap(covers);
 
   const inText = [...document.querySelectorAll("p a, li a, dd a")].filter(
     visible,
@@ -698,7 +818,7 @@
     template_tokens: cap(scanText(/\{\{[^}]+\}\}|\$\{[^}]+\}/)),
     todo_markers: cap(
       scanText(
-        /\b(?:TODO|TBD|FIXME)\b|待補|待填|待確認|尚未提供|placeholder text/,
+        /\b(?:TODO|TBD|FIXME)\b|待補|待填|待確認|尚未提供|placeholder text|敬請期待|\b[Cc]oming [Ss]oon\b/,
       ),
     ),
     markdown_residue: cap(scanText(/(?:^|\s)#{1,6}\s\S|\*\*[^*\n]+\*\*/)),
@@ -713,6 +833,10 @@
       ),
       ...scanText(/\+?\d[\d\s().-]{7,}\d/).filter((h) =>
         /^(\d)\1+$/.test(h.match.replace(/\D/g, "")),
+      ),
+      // A price slot with no figure, or a masked value left in.
+      ...scanText(
+        /[€$£¥]\s?[–—-](?![\d.\w])|NT\$\s?[–—-](?![\d.\w])|(?<![A-Za-z])X{2,3}(?![A-Za-z])|\b000-000\b/,
       ),
     ]),
     broken_images: cap(
@@ -1042,21 +1166,32 @@
       /\b(?:John Doe|Jane Doe|Acme(?: Corp| Inc)?|Priya|Okafor|Northwind|Kestrel|Lorem Studio|Elara|Halcyon|Lumen|Nimbus|Brightloop|Fieldnote)\b/,
     ],
     ["round-claim", "cap", /\b(?:99\.9+%|100%|10,?000\+|1,?000,?000\+)/],
+    // A fact the visitor came for is held back, or pressure with no stock or date behind it.
+    [
+      "withheld-fact",
+      "cap",
+      /價格(?:請洽|另議|面議)|(?:地址|時間)(?:另行通知|將於[^，。]{0,8}通知)|\bprice on request\b|\bpricing on request\b|address (?:will be )?(?:sent|provided|shared) (?:after|upon|with)|\b(?:hours|times) (?:are|will be) confirmed|\bclient to confirm\b/i,
+    ],
+    [
+      "false-urgency",
+      "cap",
+      /僅剩\s?\d+|限時(?:優惠|搶購|特價)|\bonly \d+ (?:left|spots? left|seats? left|remaining)\b|\blimited[- ]time (?:offer|only)\b/i,
+    ],
     // Second tier: cap only. App UI uses some of these literally ("Unlock account"), so one hit proves little.
     [
       "en-empty-word-cap",
       "cap",
-      /\b(?:delve[sd]?|tapestry|testament to|realm|embark|multifaceted|paradigm|myriad|plethora|meticulous(?:ly)?|empower(?:s|ing)?|harness|effortless(?:ly)?|holistic|transformative|world-class|best-in-class|state-of-the-art|bespoke|synergy|leverage|reimagine[sd]?|unparalleled|unrivall?ed|nestled|boasts)\b/i,
+      /\b(?:delve[sd]?|tapestry|testament to|realm|embark|multifaceted|paradigm|myriad|plethora|meticulous(?:ly)?|empower(?:s|ing)?|harness|effortless(?:ly)?|holistic|transformative|world-class|best-in-class|state-of-the-art|bespoke|synergy|leverage|reimagine[sd]?|unparalleled|unrivall?ed|nestled|boasts|unlock|innovative|streamlined|curated|hassle-free|unforgettable|high-quality|intricate|interplay|garner(?:s|ed)?|beacon|powerful|robust)\b/i,
     ],
     [
       "en-stock-phrase",
       "cap",
-      /in today'?s (?:fast-paced|digital|modern|ever-changing)|look no further|join (?:thousands|millions) of|trusted by (?:teams|businesses|companies) (?:worldwide|everywhere)|we'?ve got you covered|at your fingertips|with just a few clicks|the possibilities are endless|take (?:it|your \w+) to the next level|\b\w+ made (?:simple|easy)\b|let'?s dive in/i,
+      /in today'?s (?:fast-paced|digital|modern|ever-changing)|look no further|join (?:thousands|millions) of|trusted by (?:teams|businesses|companies) (?:worldwide|everywhere)|we'?ve got you covered|at your fingertips|with just a few clicks|the possibilities are endless|take (?:it|your \w+) to the next level|\b\w+ made (?:simple|easy)\b|let'?s dive in|say goodbye to|whether you'?re|imagine a world where|ready to transform your|one-stop shop|unlock the power of|the future of [\w ]{1,20} is here|it'?s not just an? |here'?s the thing|let that sink in|, reimagined|from startups to enterprises/i,
     ],
     [
       "en-puffery",
       "cap",
-      /\b(?:serves as|stands as|pivotal|plays an? (?:key|vital|crucial|pivotal|central) role|in the heart of|where \w+(?: \w+)? meets \w+|the world of)\b/i,
+      /\b(?:serves as|stands as|pivotal|plays an? (?:key|vital|crucial|pivotal|central) role|in the heart of|where \w+(?: \w+)? meets \w+|the world of|landscape|ecosystem|journey|in the \w+ space)\b/i,
     ],
     [
       "en-reveal",
@@ -1132,6 +1267,42 @@
       level: "ban",
       count: weakButtons.length,
       examples: weakButtons.slice(0, 3),
+    });
+  // The same phrase in three headings, or a closing heading that repeats its own button.
+  const STOP = new Set("the a an of to and in for with your our how what why is are".split(" "));
+  const hList = [...document.querySelectorAll("h1,h2,h3")].filter(visible);
+  const grams = new Map();
+  for (const h of hList) {
+    const t = text(h).toLowerCase();
+    const seen = new Set();
+    const words = t.match(/[a-z0-9']+/g) || [];
+    for (let i = 0; i + 3 <= words.length; i++) {
+      const g = words.slice(i, i + 3);
+      if (g.some((w) => !STOP.has(w))) seen.add(g.join(" "));
+    }
+    for (const run of t.match(/[一-鿿]+/g) || [])
+      for (let i = 0; i + 4 <= run.length; i++) seen.add(run.slice(i, i + 4));
+    for (const g of seen) (grams.get(g) ?? grams.set(g, []).get(g)).push(h);
+  }
+  const echoes = [];
+  for (const [g, list] of [...grams.entries()].sort(
+    (a, b) => b[1].length - a[1].length || b[0].length - a[0].length,
+  )) {
+    if (list.length < 3 || echoes.some((e) => e.phrase.includes(g))) continue;
+    echoes.push({ phrase: g, headings: list.length, example: sel(list[0]) });
+  }
+  const lastH2 = [...document.querySelectorAll("h2")].filter(visible).pop();
+  const closeBtn = lastH2
+    ?.closest("section")
+    ?.querySelector('a[class*="btn"], a[class*="button"], button, [role="button"]');
+  if (lastH2 && closeBtn && text(lastH2).toLowerCase() === text(closeBtn).toLowerCase())
+    echoes.push({ phrase: text(lastH2), headings: 1, example: sel(lastH2), close: true });
+  if (echoes.length)
+    copy.push({
+      id: "heading-echo",
+      level: "cap",
+      count: echoes.length,
+      examples: echoes.slice(0, 3),
     });
   const emojiHeadings = [...document.querySelectorAll("h1,h2,h3")]
     .filter(visible)

@@ -61,7 +61,7 @@ Durations per the `motion-build.md` A5 table; UI outside modals, drawers, sheets
 
 ### 3.6 Asymmetric timing
 
-Deliberate phase (press, hold, destructive confirm) slow, system response snaps: hold and release values per `motion-build.md` D8. Symmetric press/release or hold timing → blocked. Hold-to-confirm behavior: see ux-rules §7.
+Deliberate phase (press, hold, destructive confirm) slow, system response snaps: hold and release values per `motion-build.md` D8. Symmetric hold timing, or a hold-to-confirm whose release is as slow as its press → blocked (a plain click press, `motion-build.md` D1, is symmetric by design). Hold-to-confirm behavior: see ux-rules §7.
 
 ### 3.7 Performance (code level)
 
