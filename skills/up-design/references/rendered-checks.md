@@ -4,11 +4,23 @@ What the code cannot show: the computed result in a real browser. One probe scri
 
 ## Contents
 
+0. Screen verification procedure
 1. Run the probe
 2. What it reports and how to read it
 3. Resource budget
 4. Handling: fix, report, unresolved
 5. Fallback without a browser
+
+## 0. Screen verification procedure
+
+Run at step 2 (baseline) and step 4 (final) with the same method so the two compare. Use the `agent-browser` CLI; run `agent-browser skills get core` once first for its current usage.
+
+1. Detect the dev command and port (`package.json` scripts), start it in the background, open the page.
+2. Capture full-page at 375 / 768 / 1024 / 1440px with `prefers-reduced-motion: reduce` emulated (or wait for animation to stop), so no shot is mid-animation. Check 320px has no horizontal scroll (screenshot only on failure).
+3. Before the 375 and 1440 captures, read each in-scope route's layout shift score per `stress-mobile.md` §4 (unthrottled lower bound).
+4. After the 375 and 1440 captures, run the probe (§1) on each in-scope route and save the JSON; with a dark theme, a second pass under `prefers-color-scheme: dark`.
+5. At 375px open each overlay type the project has (Select, DropdownMenu, Dialog/AlertDialog, date, Popover, filter, notification, sidebar) and capture one each.
+6. Save screenshots to the scratchpad. The dev server cannot start or an overlay will not open → fall back to code only and mark affected items 「未驗證（無畫面）」 (§5).
 
 ## 1. Run the probe
 

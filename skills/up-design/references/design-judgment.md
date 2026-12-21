@@ -1,3 +1,7 @@
+# Design judgment
+
+Contents: 1 Should it animate · 2 Easing and duration · 3 Component polish · 4 Interruptibility · 5 Springs and gestures · 6 Materials and depth · 7 Motion performance · 8 Reduced motion · 9 Static design
+
 Judgment baseline for the whole up-design run: how to diagnose and fix static design, interaction polish and motion taste.
 Read once at the start of the run; project rules and ux-rules outrank it.
 
@@ -48,7 +52,7 @@ Use physical-feel motion only where the user's hand drives it (drag, swipe, shee
 | Drawer / sheet released by drag | 0.8                | 0.3          |
 | Settle after a flick            | ~0.8               | 0.3–0.4      |
 
-- Response is not duration; settle time emerges from the parameters. In bounce/duration APIs default to `bounce: 0, duration: 0.4`; `bounce` 0.1–0.3 only after momentum or on a deliberately playful component. A physics `damping` coefficient is not the damping ratio; don't mix their numbers.
+- Response is not duration; settle time emerges from the parameters. In bounce/duration APIs default to `bounce: 0, duration: 0.4`; `bounce` 0.1–0.3 only after momentum or on a deliberately playful component (drag-release values: `motion-build.md` C). A physics `damping` coefficient is not the damping ratio; don't mix their numbers.
 - Smooth decorative pointer tracking (cursor tilt, parallax) through a spring (e.g. stiffness 100, damping 10); raw 1:1 mapping feels mechanical. Functional data displays get no such motion.
 - Run 2D motion as separate X and Y springs; one spring on the distance desyncs when axis velocities differ.
 

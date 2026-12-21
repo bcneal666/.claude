@@ -1,5 +1,7 @@
 # Stress, mobile, toast and layout-shift checks
 
+Contents: §1 Worst-case data · §2 Mobile · §3 Sonner · §4 Layout shift
+
 This file is for DIAGNOSIS only: list each finding with `file:line` and its fix; edit nothing.
 Fixing mid-diagnosis breaks the fix order up-design relies on (stability → removal → performance → motion); fixes are applied in step 3.
 

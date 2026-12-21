@@ -43,6 +43,10 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 | 類別 | 發現 | 次數與位置 | 處理 |
 | ---- | ---- | ---------- | ---- |
 
+### AI UX 與 Sonner（條件式）
+
+<!-- 只在 uses_ai（references/ai-ux.md）或 uses_sonner（references/stress-mobile.md §3）為 true 時填；否則寫「不適用」。每項：pass / gap（file:line、修法）/ 未驗證。 -->
+
 ## 設計建議（未套用）
 
 <!-- Taste-based static design items (originality, visual hierarchy, color ratio, layout). Listed here only, never auto-fixed. None → write 「無」 -->

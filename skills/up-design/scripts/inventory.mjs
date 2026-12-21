@@ -57,6 +57,8 @@ const DARK_RE = /\.dark\b|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?dark|prefers-
 const LIGHT_RE = /:root|\bhtml\b|\bbody\b|@theme|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?light/i;
 const HEX_RE = /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
 const COLOR_FN_RE = /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\([^)]*\)/gi;
+// A hex string compared against (`theme === "#fff"`, `case "#fff":`) is a value being tested, not a style, so it is not a color literal and never gets swapped.
+const COMPARED_HEX_RE = /(?:[!=]==?\s*|\bcase\s+)["'`]#[0-9a-fA-F]{3,8}["'`]|["'`]#[0-9a-fA-F]{3,8}["'`]\s*[!=]==?/g;
 const NOT_COLOR_CONTEXT = /\b(?:href|to|id|src|htmlFor|for)\s*=\s*["'{]*\s*["']?#/;
 const MOTION_LINE = /\b(?:transition|animation|duration|easing|ease)\b/i;
 const DURATION_RE = /(?<![\w.#-])(\d*\.?\d+)(ms|s)\b/g;
@@ -263,7 +265,9 @@ function scan(root, files) {
       }
 
       if (!NOT_COLOR_CONTEXT.test(line)) {
-        for (const m of line.matchAll(HEX_RE)) if (!inToken(m.index)) addTo(literals, "color", normalize(m[0]), loc);
+        const compared = [...line.matchAll(COMPARED_HEX_RE)].map((c) => [c.index, c.index + c[0].length]);
+        for (const m of line.matchAll(HEX_RE))
+          if (!inToken(m.index) && !compared.some(([s, e]) => m.index >= s && m.index < e)) addTo(literals, "color", normalize(m[0]), loc);
       }
       for (const m of line.matchAll(COLOR_FN_RE)) if (!inToken(m.index)) addTo(literals, "color", normalize(m[0]), loc);
 

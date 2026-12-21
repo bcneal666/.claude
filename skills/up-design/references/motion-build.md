@@ -1,7 +1,7 @@
+# Motion build
+
 For IMPLEMENTATION in up-design step 3.3, after diagnosis is complete and the fix list is written; do not use it to diagnose or hunt for new motion.
 Build or retune only the animation items on the fix list; project rules, then ux-rules §7 and §12, win on any conflict.
-
-# Motion build
 
 Contents: Ground rules · A. Decision order · B. Choreography · C. Gestures · D. Recipes
 
@@ -247,7 +247,7 @@ Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--d
 **D9. Smaller ones.**
 
 - Tab indicator in sync: duplicate the tab list styled as active and clip it to the active tab, `clip-path: inset(0 var(--r) 0 var(--l))` with `transition: clip-path 250ms var(--ease-in-out)` (`--l`/`--r` inline on the copy); text and background change as one.
-- Scroll reveal (marketing only): `clip-path: inset(0 0 100% 0)` → `inset(0)` over 600ms `var(--ease-out)`, `data-visible` set once by an `IntersectionObserver`; don't replay on every scroll.
+- Scroll reveal (marketing only): `clip-path: inset(0 0 100% 0)` → `inset(0)` over 600ms `var(--ease-in-out)` (the clip morphs on screen, `A5`), `data-visible` set once by an `IntersectionObserver`; don't replay on every scroll.
 - Draw, then check (sequence): `pathLength="100"`, `stroke-dasharray: 100; stroke-dashoffset: 100` on both paths, animated to `0` with `forwards` on `cubic-bezier(0.645, 0.045, 0.355, 1)`: box 0.6s, tick 0.4s delayed 0.5s.
 - Crossfade that won't settle: `filter: blur(2px); opacity: 0.7` mid-swap on 200ms `ease` blends two objects into one; blur under 20px (costly in Safari).
 

@@ -1,5 +1,7 @@
 # UX rules
 
+Contents: §1 Breakpoints · §2 Overlays · §3 Narrow layouts · §4 Data display · §5 Touch and input · §6 Forms · §7 Gestures · §8 Viewport and scrolling · §9 Loading and errors · §10 Navigation · §11 Copy · §12 Motion · §13 Accessibility · Grep tells appendix
+
 Cross-project interaction and layout rules: desktop/mobile presentation, touch and gestures, data display, loading feedback. Visuals (color, type size, radius) live in project `DESIGN.md` and `criteria.md`.
 
 This file is a diagnostic baseline: up-design checks the in-scope files against it section by section; verdict per section: `pass` / `gap` / `N/A` / `未驗證`. A section the scope does not touch is `N/A（不在範圍）`. Project rules (lint, DESIGN.md, CLAUDE.md, tokens) outrank this file.
@@ -254,3 +256,17 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - Meaningful video and audio have `<track kind="captions">` or a transcript (missing assets → 「未解決」); decorative video is `aria-hidden` and has no `controls` in the tab order (auto-fix).
 - Toggles expose state: menu/disclosure buttons `aria-expanded`, toggle buttons `aria-pressed`. Composite widgets (tabs, menu, listbox) come from the project's primitives; do not hand-roll their keyboard handling.
 - System preferences beyond motion: `:root` declares `color-scheme: light dark` (or the scheme the app supports) so native controls, scrollbars and form fields follow dark mode (a native `<select>` also gets explicit `background-color` and `color`, or the Windows dropdown list stays light; report-only); under `forced-colors: active` borders, focus rings and state stay visible (no information carried only by `background`/`box-shadow`; use `outline`/`border` or `CanvasText`/`Highlight` system colors), and decorative backgrounds may drop.
+
+## Grep tells (step 2.2 method)
+
+Not a 14th section: the code patterns to grep or read for, each tagged with the section whose verdict it feeds. A hit is a candidate; confirm in context before calling it a gap.
+
+- §1, §8: `100vh` / `h-screen`; missing `viewport-fit=cover` / safe-area; `user-scalable=no`.
+- §2: a floating Select / Menu / Popover with no mobile Drawer branch; a confirm dialog on an undoable action.
+- §5: icon buttons without `aria-label`; clickable `div`; missing `inputmode` / `autocomplete`; actions shown only on hover; `onContextMenu` with no visible entry.
+- §6: Enter-submit without an `isComposing` guard; `autoFocus`; `onPaste` with `preventDefault`; an email / username / code field without `spellCheck`; `value=` with no `onChange`; `action="#"` or `preventDefault` then a success state with no request; `suppressHydrationWarning`.
+- §9: a permission request (`getUserMedia`, `geolocation.getCurrentPosition` / `watchPosition`, `Notification.requestPermission`, `clipboard.read`) fired on mount or at module top level; an `<iframe>` without a size; a font `preload` without `crossorigin`; `font-display: block`; `initial={{ opacity: 0 }}` on first-screen server-rendered content.
+- §10: `onClick` + `router.push` instead of `<a>`; `target="_blank"` without `rel`; a current nav item without `aria-current`.
+- §11: 「確定」「OK」 as button text.
+- §12: `transition` on `font-weight`; a `whileInView` / `IntersectionObserver` reveal with no visible fallback; an animated `<svg>` without `transform-box`; `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch; an `autoPlay` `<video>` without `muted` / `playsInline`.
+- §13: a native `<select>` with no colors under a dark theme.

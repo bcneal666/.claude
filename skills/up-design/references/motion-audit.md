@@ -1,5 +1,7 @@
 # Motion audit: diagnosis only
 
+Contents: Shared recon · A Performance · B Remove · C Improve existing · D Find opportunities
+
 List findings; edit no source file while following this file.
 up-design fixes in a fixed order (stability, remove, performance, add motion); an edit made mid-diagnosis breaks that order or polishes something a later step deletes.
 
@@ -36,6 +38,7 @@ Swap down: size → `scale()`; position → `translate()` (percentages are of th
 ### Traps that look correct
 
 - **React state per frame**: `setState` in rAF, `pointermove`, `scroll` or drag handlers re-renders every frame. Target: `ref.current.style.transform = …` or a motion value's `.set()`.
+- **Layout thrash**: a render body or a `scroll` / `resize` / `pointermove` handler that reads layout (`getBoundingClientRect`, `offsetHeight`, `scrollTop`) and then writes styles, repeatedly, forces a synchronous layout each time. Batch reads before writes, or read once through `ResizeObserver` / `IntersectionObserver` (report-only; a single FLIP measurement, `motion-build.md` D, is correct).
 - **Inherited CSS variable**: a parent's `--x` read by `translateY(var(--x))` recalculates style for every descendant; suspect it when a `transform` animation worsens as content grows. Target: set `transform` on the element.
 - **Unregistered custom property**: a `--x` animated or transitioned without `@property` (with `syntax`) jumps instead of interpolating; register it, or animate the property it feeds (report-only).
 - **Blur**: keep animated `blur()` under 20px (worst in Safari); 2–5px softens a crossfade.
@@ -81,7 +84,7 @@ The atmosphere motion dial (`system-drift.md` §4) can tighten this gate (at ≤
 - Hover scale, lift or shadow growth → color/opacity only, ≤150ms.
 - Slide/scale where a fade says the same → opacity only, 150ms.
 - UI over 300ms (not modal/drawer/sheet/toast) → 200–250ms.
-- Stagger over 80ms per item or 300ms total → 30ms per item, or fade the group as one.
+- Stagger over 80ms per item or 300ms total → 30ms per item, or fade the group as one; marketing or first-run entrances keep their 100–150ms steps (`motion-build.md` B).
 - Infinite loop (pulse, shimmer, glow) on a persistent element → run once, or keep the static end state.
 
 If the reduced motion no longer carries its purpose, delete it. Retuning curves or springs belongs to §C.

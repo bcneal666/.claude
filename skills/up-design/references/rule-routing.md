@@ -61,13 +61,13 @@ The same correction on two or more different components is evidence for the clas
 ## 3. Choose the write location
 
 ```
-能用比對程式碼的方式抓出違規？（禁用的值、該用 token 卻寫死、禁用的屬性）
-├── 是 → lint 規則（見第 7 節），另在 DESIGN.md 對應段落寫一行規則記錄 why
-└── 否
-    ├── DESIGN.md 該段落超過約 40 行，而且只和部分任務有關？
-    │   （例：動態規則和做設定表單無關）
-    │   └── 是 → 把整個段落搬到 project skill（見第 5 節），DESIGN.md 留一行指向它
-    └── 預設 → 寫入 repo 根目錄的 DESIGN.md 對應段落
+Can a violation be caught by matching code? (a banned value, a hard-coded value where a token exists, a banned property)
+├── yes → lint rule (§7), plus one line in the matching DESIGN.md section recording why
+└── no
+    ├── Is the DESIGN.md section over ~40 lines and relevant to only some tasks?
+    │   (e.g. motion rules are irrelevant to building a settings form)
+    │   └── yes → move the whole section to a project skill (§5); DESIGN.md keeps one line pointing to it
+    └── default → write into the matching section of the repo-root DESIGN.md
 ```
 
 DESIGN.md sections are fixed, in this order: **Atmosphere · Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy**. DESIGN.md or the section missing → create it; skeleton in `assets/design-md-template.md`. **Existing DESIGN.md in another layout** (it starts `# Design System:` or has numbered sections such as 「Visual Theme & Atmosphere」「Color Palette & Roles」「Typography Rules」「Component Stylings」「Layout Principles」): keep its structure. Add each rule under the nearest matching section (Motion and Interaction rules go under Component Stylings, copy rules under Visual Theme & Atmosphere unless it has a copy section), in the same bold-rule / `Why:` / dated-comment format; never add our skeleton beside it and never reorder it.

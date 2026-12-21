@@ -4,7 +4,7 @@ This file is for AUDIT: list findings with file path and fix, and edit nothing, 
 
 Part 1 runs when the context block lists more than one locale; Part 2 when customers visit a location or the business serves a defined area. A skipped part gets one report line saying why. A finding already in `technical-onpage.md` is listed once, there. Findings use the SKILL.md Finding format.
 
-In this file high also means a locale or location can drop out of the index. Files show declarations, not Google's behavior: status codes, indexing and rich results need live verification.
+Files show declarations, not Google's behavior: status codes, indexing and rich results need live verification.
 
 ## Part 1. International
 

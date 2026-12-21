@@ -1,5 +1,7 @@
 # Motion review
 
+Contents: §1 Scope · §2 Precedence · §3 Checklist · §4 Severity · §5 Fixes · §6 Output · §7 Retry loop
+
 This file is for VERIFICATION (step 4.1) of the animation this run added or changed, not for diagnosis or building motion.
 Each changed animation gets pass, blocked or note; blocked goes back to step 3.
 

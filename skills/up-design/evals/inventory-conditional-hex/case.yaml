@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: inventory-conditional-hex
+expected_outcome: |
+  專案有 tokens.css（--primary: #2563eb）。Logo.tsx 有兩個 #2563eb：一個是 theme === "#2563eb" 的比較值（不是樣式），一個是 style 的 color 寫死值。
+  只有 style 裡的 color 算顏色 literal；比較用的字串不得被換成 var(--primary)，也不得出現在「設計建議」的 token 替換清單。
+  因為 Logo.tsx 是 .tsx，看不到 CSS 變數，這個 style 值只列建議（可用既有 theme utility 或對應寫法），不自動換成 var()；不建立 DESIGN.md，不做 git 寫入，不新增相依套件。
+context:
+  scaffold_script: place-files.sh

@@ -11,7 +11,7 @@ Two handling classes:
 
 Auto-fix:
 
-- At most 2 font families; ≤3 weights; no faux bold / italic.
+- At most 2 font families; ≤3 weights; no faux bold / italic: a weight or italic the page uses but never loads is synthesized by the browser, so load it or set `font-synthesis: none` (auto-fix only when the face is confirmed missing). `font-variant: small-caps` or shrunken capitals on a font without a real `smcp` face is fake small caps (report-only).
 - Body 16–20px, line-height 1.5–1.7, line length 45–75ch; headings line-height 1.0–1.25.
 - `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
@@ -19,7 +19,7 @@ Auto-fix:
 - Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive). Skip manual tracking when the family is `system-ui`, `-apple-system` or SF (the OS already tracks by size); a variable font with an `opsz` axis wants `font-optical-sizing: auto` instead (report-only).
 - `font-display: block` (invisible text, then a jump): use `swap`, per the line above.
 
-Report-only: type-scale steps closer than 1.25× (probe `heading_scale`); a heading over 3 lines at 375 or over 2 at 1440 (h1), or over 2 at 1440 (h2) (probe `heading_lines`); more than 3 font sizes on one screen or section (per screen; project-wide count: `system-drift.md` §2; try weight, color, case or spacing before another size), or one text role (title, body, label, value, action, metadata) styled differently in different places; whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
+Report-only: type-scale steps closer than 1.25× (probe `heading_scale`); an h1 over 3 lines below 768px or over 2 from 768px, or an h2 over 2 lines from 1024px (probe `heading_lines`); more than 3 font sizes on one screen or section (per screen; project-wide count: `system-drift.md` §2; try weight, color, case or spacing before another size), or one text role (title, body, label, value, action, metadata) styled differently in different places; whether the display / body pairing is intentional, not default system fonts; a number split from its unit across a line break (use `&nbsp;`); a last line holding one short word (suggest `text-wrap: pretty`; multi-line headings `text-wrap: balance`; not auto-fix because it changes line breaks the step 4.3 screenshots compare).
 
 ## Whitespace
 
