@@ -41,29 +41,31 @@
   },
   "model": "opusplan",
   "skillOverrides": {
-    "colorfigures-plus:colorfigures-plus": "user-invocable-only",
-    "eli5-inter:eli5-inter": "user-invocable-only",
-    "anthropic-skills:morning": "user-invocable-only",
-    "anthropic-skills:import-memory": "user-invocable-only",
-    "anthropic-skills:google-workspace": "user-invocable-only",
-    "anthropic-skills:skill-creator": "user-invocable-only",
-    "anthropic-skills:deep-research": "user-invocable-only",
-    "answer-me-with-html:answer-me-with-html": "user-invocable-only",
-    "anthropic-skills:docs": "user-invocable-only",
-    "anthropic-skills:computer-use": "user-invocable-only",
     "anthropic-skills:built-in-browser": "user-invocable-only",
     "anthropic-skills:chrome-browser": "user-invocable-only",
+    "anthropic-skills:computer-use": "user-invocable-only",
+    "anthropic-skills:deep-research": "user-invocable-only",
+    "anthropic-skills:docs": "user-invocable-only",
+    "anthropic-skills:google-workspace": "user-invocable-only",
+    "anthropic-skills:import-memory": "user-invocable-only",
+    "anthropic-skills:morning": "user-invocable-only",
+    "anthropic-skills:skill-creator": "user-invocable-only",
+    "answer-me-with-html:answer-me-with-html": "user-invocable-only",
     "character-design:character-design": "user-invocable-only",
+    "colorfigures-plus:colorfigures-plus": "user-invocable-only",
+    "eli5-inter:eli5-inter": "user-invocable-only",
+    "frontend-design:frontend-design": "user-invocable-only",
+    "logo-design:logo-design": "user-invocable-only",
+    "pet-shorts-hybrid:pet-shorts-hybrid": "user-invocable-only",
     "shorts-production:shorts-production": "user-invocable-only",
     "viral-topics:viral-topics": "user-invocable-only",
-    "logo-design:logo-design": "user-invocable-only",
-    "init": "user-invocable-only",
-    "security-review": "user-invocable-only",
+    "claude-api": "user-invocable-only",
     "claude-approvals": "user-invocable-only",
     "fewer-permission-prompts": "user-invocable-only",
+    "init": "user-invocable-only",
     "keybindings-help": "user-invocable-only",
     "plugin-authoring": "user-invocable-only",
-    "claude-api": "user-invocable-only"
+    "security-review": "user-invocable-only"
   },
   "hooks": {
     "PreToolUse": [
@@ -182,11 +184,11 @@
   "language": "Traditional Chinese (Taiwan)",
   "effortLevel": "medium",
   "modelSettings": {
-    "claude-sonnet-5-5": {
+    "claude-sonnet-5-6": {
       "effortLevel": "medium",
       "autoCompactWindow": "auto"
     },
-    "claude-opus-5-5": {
+    "claude-opus-5-6": {
       "effortLevel": "medium",
       "autoCompactWindow": "auto"
     }

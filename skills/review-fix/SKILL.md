@@ -49,7 +49,7 @@ Given: `$ARGUMENTS` (blank = none). Pick review level from it:
       Check itself wrong → fix check. Caused by diff → **real problem**, fix it, re-run check.
       Fails only in code diff does not touch → pre-existing, report only. Full mode: no such pile, everything is in scope → real problem, fix it.
 
-3. Invoke `code-review` skill with args = level only. No `--fix` (read findings yourself first), no `--max-findings` (sticks for later runs).
+3. Invoke `code-review` skill with args = level only; full mode also passes `--include-pre-existing`, because some models otherwise leave out bugs that predate the change, and committed code is all of that kind. No `--fix` (read findings yourself first), no `--max-findings` (sticks for later runs).
    Full mode: a directory path only reviews the diff under it (clean tree → nothing), a single file path reviews the whole file.
    So list source files with `git ls-files` (skip lockfiles, generated, vendored, binary, docs, fixtures), entrypoints and routes first,
    and invoke `code-review <level> <file>` once per file. Cap 15 files per round; list the rest as not covered in step 6.

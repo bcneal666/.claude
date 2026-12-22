@@ -61,3 +61,6 @@ skills/.trash/
 # 裝置金鑰與沙箱產生的巢狀 .claude/（本機專屬，不進版控）
 .device-keys.json
 .claude/
+
+# up-design 報告與狀態（本機保留，不進版控）
+up-design/
