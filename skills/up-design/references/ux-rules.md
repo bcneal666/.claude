@@ -2,17 +2,17 @@
 
 Contents: §1 Breakpoints · §2 Overlays · §3 Narrow layouts · §4 Data display · §5 Touch and input · §6 Forms · §7 Gestures · §8 Viewport and scrolling · §9 Loading and errors · §10 Navigation · §11 Copy · §12 Motion · §13 Accessibility · Grep tells appendix
 
-Cross-project interaction and layout rules: desktop/mobile presentation, touch and gestures, data display, loading feedback. Visuals (color, type size, radius) live in project `DESIGN.md` and `criteria.md`.
+Cross-project interaction and layout rules: tablet / desktop vs mobile presentation, touch and gestures, data display, loading feedback. Visuals (color, type size, radius) live in project `DESIGN.md` and `criteria.md`.
 
 This file is a diagnostic baseline: up-design checks the in-scope files against it section by section; verdict per section: `pass` / `gap` / `N/A` / `未驗證`. A section the scope does not touch is `N/A（不在範圍）`. Project rules (lint, DESIGN.md, CLAUDE.md, tokens) outrank this file.
 
-Desktop Dialog / mobile Drawer: each project wraps its own. Switch `Dialog`/`Drawer` with the project's width media-query hook, extract content into a shared component, behavior per this file. Project has no Drawer component → do not add one: list it under 「未解決」 as a structural fix; do not hand-write gestures, do not add a bottom-sheet package for this. Component names follow the project's existing ones (`Combobox`, `Sidebar`, `Spinner`, `Kbd` etc. are generic; use project equivalent when it exists).
+Tablet / desktop Dialog, mobile Drawer: each project wraps its own. Switch `Dialog`/`Drawer` with the project's width media-query hook, extract content into a shared component, behavior per this file. Project has no Drawer component → do not add one: list it under 「未解決」 as a structural fix; do not hand-write gestures, do not add a bottom-sheet package for this. Component names follow the project's existing ones (`Combobox`, `Sidebar`, `Spinner`, `Kbd` etc. are generic; use project equivalent when it exists).
 
 ## 1. Breakpoints and decision principles
 
 - Breakpoints follow Tailwind: mobile `< md` (768px), tablet `md`–`lg`, desktop `≥ lg` (1024px). Mobile-first: write mobile styles first, add up with `md:`, `lg:`.
 - Width decides layout (Dialog vs Drawer, table vs cards); pointer capability decides interaction. Detect touch with `(hover)`/`(pointer)` media queries or `pointer-coarse:`; never `navigator.userAgent`, never infer from width (iPad has touch and mouse). Width hook only for layout switching, never for hover or click behavior.
-- Acceptance widths 375/768/1024/1440 + real device. Emulators miss sticky hover, tap delay, safe area, soft keyboard; checked only at desktop width = not done.
+- Acceptance widths 375/768/1024/1440 + real device. Emulators miss sticky hover, tap delay, safe area, soft keyboard; checked only at tablet / desktop widths = not done.
 - 320px page must not scroll horizontally (WCAG 1.4.10 reflow); blocks that scroll internally (tables, code) excepted. 320 is a reflow check only, not an acceptance width.
 - Narrow widths keep the same functions; only how much is visible changes. Actions move into a menu or Drawer on mobile, never dropped.
 
@@ -44,9 +44,9 @@ Mobile keeps no floating dropdown, menu, Popover.
 
 ### Long form routing and behavior
 
-- Has own route (e.g. `/cases/new`, `/people/[id]/edit`): desktop and mobile can both open the URL directly, refresh, share; page checks permission server-side, unauthorized → redirect to list.
+- Has own route (e.g. `/cases/new`, `/people/[id]/edit`): tablet / desktop and mobile can both open the URL directly, refresh, share; page checks permission server-side, unauthorized → redirect to list.
 - Entry splits by width at click time: `≥ md` opens dialog (no route change), `< md` `router.push` to the page. Width check uses project's width hook or media query, not UA. Entry is a real link to the page (`<a href="/cases/new">`); `≥ md` intercepts plain click to open dialog, ⌘/middle-click still opens page version (see "10. Navigation, links and shortcuts").
-- Desktop opening URL directly: render page version (same page frame), no auto dialog, no redirect.
+- Tablet / desktop opening URL directly: render page version (same page frame), no auto dialog, no redirect.
 - Form body written once, shared component, `variant="dialog" | "page"` switches frame; no separate field and validation sets per layout.
 - Page-version frame: back button left in title bar (coarse pointer ≥ 44px), submit button sticky at bottom (safe area padded).
 - Back: arrived from within the site → `router.back()`; opened by URL directly (no previous page) → `replace` to list. Submit success → `replace` to list (else back returns to an empty form).
@@ -55,7 +55,7 @@ Mobile keeps no floating dropdown, menu, Popover.
 ### Other overlay rules
 
 - Confirm boxes only for irreversible actions (delete, discard unsaved changes). Reversible actions (disable, archive, remove from) execute directly with a toast carrying an "復原" button; overusing confirms trains users to press confirm by reflex.
-- Options > 10 auto-searchable: desktop uses `Combobox` (search box on top), mobile `Drawer` search box on top; match option text and group names.
+- Options > 10 auto-searchable: tablet / desktop uses `Combobox` (search box on top), mobile `Drawer` search box on top; match option text and group names.
 - No stacked Drawers: no Drawer opened from a dialog or Drawer. Exceptions: pickers inside the "篩選" panel, and `Select`, date, multi-select dropdown inside a dialog, stacked as second level. Contexts like "pick a person" in a dialog: list "search box + list" directly inside the Drawer.
 - Checkbox and Radio shown directly on the page stay inline (not overlays, not moved into Drawer). Radio > 6–7 options → `Select` (Drawer on mobile).
 - "Shown on open" multi-choice lists always use multi-select dropdown: Checkbox groups with > 5–6 options are not laid out on the page, use `Combobox` multi-select; mobile is also Drawer; differs from single-select in not auto-closing on check, closed by bottom "確認" button. Single-select Drawer keeps "closes on pick".
@@ -229,7 +229,7 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 ## 12. Motion
 
 - No enter/exit animation for high-frequency actions: operations repeated dozens of times a day or more (command palette, shortcut-triggered actions, list rows, tab-switched content) switch directly. Animation only for low-frequency moments that need to convey spatial relation (opening dialog, Drawer, changing page level).
-- Page transitions are enter-only: desktop fades in; mobile slides in from right going to next level, from left on back, same-level fades only. Deliberate exception: direction tells user whether they enter the next level or go back.
+- Page transitions are enter-only: tablet / desktop fades in; mobile slides in from right going to next level, from left on back, same-level fades only. Deliberate exception: direction tells user whether they enter the next level or go back.
 - User prefers reduced motion → fade only; gestures: see "7. Gestures".
 - Animation never blocks input: content is interactive as soon as it is visible; new input interrupts a running animation, never queues behind it.
 - Anything auto-moving longer than 5s (carousel, marquee, looping hint, background video) stops within 5s or has a pause control, and pauses on hover/focus (WCAG 2.2.2); nothing flashes more than 3 times per second (WCAG 2.3.1).
