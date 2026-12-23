@@ -49,7 +49,7 @@ Add `will-change: transform` only after seeing a 1px shift at animation start/en
 
 ### Diagnose (most frequent cause first)
 
-1. Layout properties, then `box-shadow`/`border-radius`. 2. Jank while the page is busy → CSS/WAAPI. 3. React re-render per frame. 4. Worse as content grows → inherited variable, or too many nodes animating. 5. Animated CSS variable, or Motion shorthands below 14.2. 6. `blur()` over 20px. 7. Still shifting → only now `will-change`.
+1. Layout properties, then `box-shadow`/`border-radius`. 2. Jank while the page is busy → CSS/WAAPI. 3. React re-render per frame. 4. Worse as content grows → inherited variable, or too many nodes animating. 5. Animated CSS variable, or Motion shorthands below 14.2. 6. `blur()` ≥ 20px. 7. Still shifting → only now `will-change`.
 
 Each finding names its cause ("added `will-change`, seems smoother" is not one). Order by cost: layout before paint, busy main thread before idle. Format: `file:line` | cause | current | target | verified from code, or needs device recording.
 

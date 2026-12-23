@@ -20,7 +20,7 @@ Desktop Dialog / mobile Drawer: each project wraps its own. Switch `Dialog`/`Dra
 
 Mobile keeps no floating dropdown, menu, Popover.
 
-| Component                                                                    | Desktop `≥ md`                  | Mobile `< md`                                                                                                                                           |
+| Component                                                                    | Tablet / desktop `≥ md`         | Mobile `< md`                                                                                                                                           |
 | ---------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Short dialog (confirm, ≤ 3 fields)                                           | centered `Dialog`               | bottom `Drawer`, swipe down to close; primary button pinned at bottom with safe area padding                                                            |
 | Confirm box (only for irreversible actions: delete, discard unsaved changes) | `AlertDialog`                   | bottom `Drawer`; confirm on top, cancel below, both full width                                                                                          |
