@@ -65,8 +65,15 @@ Personal global Claude Code configuration shared across projects: skills, status
 
 **Pipelines**
 
-- `/up-design [--full] [--m]`: one UI pass — diagnose → fix directly without prompts (structural changes and new dependencies go to the report as unresolved) → verify → write your preferences into `DESIGN.md`/lint; quick mode (files changed since the last run) by default, `--full` covers the whole project; state in `./up-design/` (reports, perf baseline, `system.json` inventory, `waivers.json` for findings you mark as false alarms); no git writes; self-contained, guidance in `skills/up-design/references/`; details: `skills/up-design/SKILL.md`
-- `/up-seo [url] [@path ...] [@search-console.csv [@later.csv]]`: AI-search visibility → technical and on-page audit → programmatic opportunities, with one shared context and you pick fixes after each stage; self-contained, the guidance ships in `skills/up-seo/references/`; details: `skills/up-seo/SKILL.md`
+- `/up-design [--full] [--m]`: one UI pass, diagnose → fix → verify → record your preferences in `DESIGN.md` / lint
+  - Fixes directly without prompts; structural changes and new dependencies are reported as unresolved
+  - Quick mode (files changed since the last run) by default; `--full` covers the whole project
+  - State (reports, perf baseline, inventory, waivers) lives in `./up-design/`; no git writes
+  - Details: [`skills/up-design/SKILL.md`](skills/up-design/SKILL.md)
+- `/up-seo [url] [@path ...] [@search-console.csv [@later.csv]]`: AI-search visibility → technical and on-page audit → programmatic opportunities
+  - One shared context; you pick fixes after each stage
+  - With no `.csv`, reads Search Console read-only when a connected tool covers the site
+  - Details: [`skills/up-seo/SKILL.md`](skills/up-seo/SKILL.md)
 
 <details>
 <summary><code>/up-design</code> checks</summary>
@@ -82,6 +89,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Report-only taste checks: more than three type sizes, tight-inside-loose-between spacing, action weight matching consequence, optical centering, one light source for shadows, borders after space and tint, images at pure white, pure black or missing
 - More probe leads: withheld facts and false urgency, echoing headings, icon rainbows, headings over the line limit, a bottom bar covering text, a header button repeating the hero one, price-slot placeholders
 - Fake small caps and `font-synthesis`, layout thrash in handlers, a scroll-reveal curve fix, a screen-verification procedure and a Grep tells appendix
+- Px `line-height` on scalable text, and hand-written drags that ignore `pointercancel`
 - A 保留 list of what must not change, so a fix does not flatten what works
 
 </details>
@@ -133,7 +141,10 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Third-party skills are installed with `npx skills add --copy`, so each is a real directory in `skills/` that syncs across devices via git; `/up-skills` still updates them in place from upstream
 - The update source list lives in `~/.agents/.skill-lock.json`, outside this repo; on a new device, run `npx skills add <owner/repo> -s <skill> -g -y -a claude-code --copy` once per skill to register it
 - `up-design` writes the user's design corrections into `DESIGN.md` / lint itself (rule-writing guidance: `skills/up-design/references/rule-routing.md`)
-- `/review-fix [low|medium|high|xhigh|max] [--full]` auto-detects the dev server, runs the project's `.claude/review-fix/` checks (or throwaway scripts built on `scripts/lib.mjs`) plus its `typecheck`/`lint`/`test` scripts, then `/code-review` (default `high`) and fixes until it converges; `ultra` is billed and user-triggered, so it only tells you to run `/code-review ultra` yourself; by default only uncommitted changes are tested and reviewed, `--full` covers the whole project (committed code too, reviewed file by file) and fixes confirmed existing problems
+- `/review-fix [low|medium|high|xhigh|max] [--full]`: functional test on the dev server, then `/code-review` (default `high`) and fix until it converges
+  - Covers uncommitted changes; `--full` covers the whole project and fixes confirmed existing problems
+  - Runs the project's `.claude/review-fix/` checks (or throwaway scripts) plus its `typecheck` / `lint` / `test` scripts
+  - `ultra` is billed and user-triggered: run `/code-review ultra` yourself
 
 ## 🤖 Subagents
 

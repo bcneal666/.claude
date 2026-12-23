@@ -94,8 +94,7 @@ Mobile keeps no floating dropdown, menu, Popover.
 
 - Coarse pointer (`pointer-coarse:`): interactive targets ≥ 44px with ≥ 8px spacing between adjacent targets; visual may stay 40px, enlarge hit area with padding, `pointer-coarse:`, or an invisible `::before` (`position: absolute; inset: -Npx`) that leaves layout and the visual untouched. Mobile option rows 48px.
 - Fine pointer (mouse, trackpad): targets ≥ 24×24px (WCAG 2.5.8). A smaller one passes when a 24px circle centered on it touches no other target. The probe reports `small_tap_targets` at 1440 against 24; at desktop widths the finding is report-only, since enlarging a target moves pixels.
-- Feedback on press (`:active`), not on release. Disable browser tap flash globally (`-webkit-tap-highlight-color: transparent`); components or project provide the pressed state.
-- Feedback on press, commit on release: custom pressables run the action on `click`/`pointerup`, not `pointerdown`; sliding the finger off before release cancels.
+- Feedback on press (`:active`), commit on release: the pressed state shows at once, while custom pressables run the action on `click`/`pointerup`, not `pointerdown`, so sliding the finger off before release cancels. Disable browser tap flash globally (`-webkit-tap-highlight-color: transparent`); components or project provide the pressed state.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
 - Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry; an action that exists only in a right-click menu (`onContextMenu`, a ContextMenu) also needs a visible entry, since touch has no right-click (new UI → 「未解決」). Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
 - Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; email, username, code and ID fields add `spellcheck="false"` (auto-fix: attribute only); `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
@@ -140,7 +139,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - Every drag or swipe needs a tap alternative (WCAG 2.5.7): Drawer has close button and "取消", drag sort has "上移／下移", swipe-revealed row actions have a menu entry. Gesture accelerates, never the only entry.
 - Press-and-hold confirm (hold to delete): progress advances at constant speed, honestly showing remaining time; released before full → snaps back quickly.
 - Reduced motion (`prefers-reduced-motion`): keep finger-following drag (user's own action); drop fling inertia and bounce, after release use only a short fade-out, no displacement.
-- Hand-written drag: while dragging, `user-select: none` on the body (restored on release) and the dragged element is `inert` or its drag image `pointer-events: none`, so text does not get selected and the pointer does not hit the thing it carries. A local fix is auto-fix; wiring a new drag handler → 「未解決」.
+- Hand-written drag: while dragging, `user-select: none` on the body (restored on release) and the dragged element is `inert` or its drag image `pointer-events: none`, so text does not get selected and the pointer does not hit the thing it carries. A hand-written drag also handles `pointercancel` (the browser takes over for scrolling, or a system gesture interrupts): restore the pre-drag state instead of leaving the element halfway. A local fix, inside the existing handler, is auto-fix; wiring a new drag handler → 「未解決」.
 
 ## 8. Viewport height, safe area and scrolling
 
@@ -211,7 +210,7 @@ Every click gets an immediate reaction.
 - Date-time defaults `Asia/Taipei`, 24-hour clock; relative time shows full absolute time in `title`; same year omits year, shows it only across years.
 - One capitalization style per element type on an English UI (buttons, menu items, headings: Title Case or Sentence case, not both on one screen). A menu item or button that opens a dialog asking for more input ends in "…" (U+2026, not three dots): "Rename…", not "Rename". In-progress text ends in "…" too ("送出中…", "Saving…").
 - Counts are numerals ("3 筆", "8 deployments"), not spelled out. English display text uses curly quotes and apostrophes (“ ” ’); code and JSON stay straight. Both report-only.
-- Brand names, code tokens and identifiers carry `translate="no"` so browser auto-translation does not garble them (auto-fix: attribute only).
+- Brand names, code tokens and identifiers carry `translate="no"` so browser auto-translation does not garble them (auto-fix: attribute only). Add it even when the name looks like a stand-in (the copy tell below is a separate, report-only finding).
 
 ### Copy tells (Traditional Chinese, plus language-neutral and English)
 
@@ -244,10 +243,10 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - Interactive elements use `button`/`a`, not clickable `div`. Icon-only buttons have `aria-label`; decorative icons `aria-hidden`.
 - Every field has a visible label (placeholder does not replace it); errors linked with `aria-invalid` + `aria-describedby`; required not conveyed by color alone.
 - `Dialog`/`Drawer` have a title (may be `sr-only`), close on Esc, focus trap, focus returns to trigger on close.
-- Focus management: after page change focus moves to `h1` or `main`; after deleting a list item focus moves to next item (none → list heading); focus never moves without user action (live updates and polling do not steal it); Esc closes only the topmost overlay; do not remove the `focus-visible` outline (show for keyboard, not for mouse click).
+- Focus management: after page change focus moves to `h1` or `main`; after deleting a list item focus moves to next item (none → list heading); focus never moves without user action (live updates and polling do not steal it); Esc closes only the topmost overlay; the focus ring shows for keyboard, not for mouse click (`focus-visible`).
 - State not by color alone (also text or icon); text contrast ≥ 4.5:1 (large text ≥ 3:1) in both light and dark mode, checked on every background and in hover and disabled states.
 - Non-text contrast ≥ 3:1 (WCAG 1.4.11): text-field borders, focus rings (≥ 2px), icon-only buttons and the accent against the surface they sit on. The probe measures field edges (`rendered-checks.md` §2 `low_contrast_ui`); focus rings and icons are read from code and screenshots. Swap to an existing token that passes; none → suggestion.
-- Text enlargement: at 200% browser zoom or system large font, text must not be clipped by fixed height; containers wrapping multi-line text do not use fixed height.
+- Text enlargement: at 200% browser zoom or system large font, text must not be clipped by fixed height; containers wrapping multi-line text do not use fixed height. A fixed px `line-height` on text sized in `rem` or another scalable unit overlaps once the text is enlarged. Auto-fix: the same value in `rem` (px ÷ root font size), identical at the default size and inherited as a length like px. A unitless ratio changes how descendants inherit it, so it is report-only.
 - Skeleton container `role="status"` + `aria-busy="true"` + `sr-only` loading text, skeleton body `aria-hidden`; toast, unread count and other dynamic updates use appropriate `aria-live` level.
 - Table headers use `th scope`, sortable columns add `aria-sort`; `<html lang>` per locale.
 - Skip link 「跳到主要內容」 is the first Tab stop; every page has an `h1` and headings do not skip levels; no `tabindex` above 0; images have `alt` (decorative `alt=""`).
@@ -263,10 +262,10 @@ Not a 14th section: the code patterns to grep or read for, each tagged with the 
 
 - §1, §8: `100vh` / `h-screen`; missing `viewport-fit=cover` / safe-area; `user-scalable=no`.
 - §2: a floating Select / Menu / Popover with no mobile Drawer branch; a confirm dialog on an undoable action.
-- §5: icon buttons without `aria-label`; clickable `div`; missing `inputmode` / `autocomplete`; actions shown only on hover; `onContextMenu` with no visible entry.
-- §6: Enter-submit without an `isComposing` guard; `autoFocus`; `onPaste` with `preventDefault`; an email / username / code field without `spellCheck`; `value=` with no `onChange`; `action="#"` or `preventDefault` then a success state with no request; `suppressHydrationWarning`.
+- §5: missing `inputmode`; actions shown only on hover; `onContextMenu` with no visible entry; Enter-submit without an `isComposing` guard; `autoFocus`; an email / username / code field without `spellCheck`.
+- §6: missing `autocomplete`; `onPaste` with `preventDefault`; `value=` with no `onChange`; `action="#"` or `preventDefault` then a success state with no request; `suppressHydrationWarning` (rule: `stress-mobile.md` §4).
 - §9: a permission request (`getUserMedia`, `geolocation.getCurrentPosition` / `watchPosition`, `Notification.requestPermission`, `clipboard.read`) fired on mount or at module top level; an `<iframe>` without a size; a font `preload` without `crossorigin`; `font-display: block`; `initial={{ opacity: 0 }}` on first-screen server-rendered content.
 - §10: `onClick` + `router.push` instead of `<a>`; `target="_blank"` without `rel`; a current nav item without `aria-current`.
 - §11: 「確定」「OK」 as button text.
 - §12: `transition` on `font-weight`; a `whileInView` / `IntersectionObserver` reveal with no visible fallback; an animated `<svg>` without `transform-box`; `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch; an `autoPlay` `<video>` without `muted` / `playsInline`.
-- §13: a native `<select>` with no colors under a dark theme.
+- §13: icon buttons without `aria-label`; clickable `div`; a px `line-height` (`line-height: 20px`, `leading-[20px]`) on scalable text; a native `<select>` with no colors under a dark theme.

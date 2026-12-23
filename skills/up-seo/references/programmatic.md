@@ -55,7 +55,7 @@ Alternatives: hand-written pages for the few strongest variables; one hub page w
 
 ## 4. Go/no-go checklist
 
-Run per candidate playbook; mark each line pass, fail or unknown.
+Run per candidate playbook; mark each line pass, fail, unknown or n/a (e.g. a new pattern has no existing pages).
 
 - [ ] Data source located; rows and per-row fields counted (§1.1)
 - [ ] Two random rows pass the hide-the-name test (§1.3)

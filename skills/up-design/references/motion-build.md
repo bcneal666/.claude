@@ -165,6 +165,7 @@ Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Base UI 
 
 **Release (pointer up): physics finishes.**
 
+- `pointercancel` is not a release: restore the pre-drag state (ux-rules §7).
 - Velocity from the last few `pointermove` samples (position + timestamp), not the current point.
 - Dismiss on distance or velocity: past 40–50% of travel, or a flick, i.e. average `|distance| / elapsed > 0.11` px/ms (Sonner) or `info.velocity > 500` px/s (Motion). Distance-only makes flicks feel ignored.
 - Snap points: pick the one nearest the projected rest, not the release point. Projected rest = `current + (v / 1000) * d / (1 - d)`, `v` in px/s, `d = 0.998`.

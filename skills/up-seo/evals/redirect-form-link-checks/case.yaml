@@ -1,7 +1,8 @@
 schema_version: "1.1"
 name: redirect-form-link-checks
 expected_outcome: |
-  next.config.js 的 /old-shop 重新導向 destination 寫死 /shop，會丟掉 query string（utm 參數失去歸因），要報並改成帶 :path*／query 的寫法；
+  middleware.ts 把 /plans 重新導向到 new URL('/pricing', req.url) 而沒複製 search，會丟掉 query string（utm 參數失去歸因），要報並改成保留 query；
+  next.config.js 的 /old-shop redirects() 由 Next 預設帶上 query，不該被報成丟 query；
   聯絡頁的 <form action="http://…"> 把表單送往 http，要報並改成 https；
   /blog/rare-book-care 沒有連到任何 hub 或產品頁、沒有相關文章區塊，要報並補上連結；
   pricing 頁寫 $29、README.md 寫 $19，兩者矛盾：修法是保留一個擁有該價格的頁面、其他頁面重複或連結它，不能把價格從所有頁面刪掉，實際該用哪個價格屬 needs user。

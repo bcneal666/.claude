@@ -25,7 +25,7 @@ Head `<link rel="alternate" hreflang=… href=…>`, HTTP `Link` header and site
 - Relative or protocol-relative `href` can invalidate the whole set → absolute `https://` URLs. (medium)
 - Target built by swapping the prefix (`/de/pricing`) while slugs are localized (`/de/preise`) → look up the translated slug. (high)
 - Alternate for a locale that lacks the page, or pointing at that locale's home instead → emit only locales that have it. (high)
-- Target redirects, is `noindex` or blocked in `robots.txt` → the final indexable URL. (high)
+- Target redirects, is `noindex` or blocked in `robots.txt`, answers 404 or canonicalizes elsewhere (those two **inferred**: the pair cannot return the link) → the final indexable URL. (high)
 - No `x-default` while `/` redirects by language or a picker page exists → add it to every set, pointing at `/` or the default-locale page. Absence alone doesn't invalidate a set. (medium)
 - Tags rendered client-side only → server HTML or the sitemap. (medium)
 - Reverse-proxied locale pages whose hreflang href carries the origin host → the production host. (medium)
