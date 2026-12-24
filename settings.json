@@ -39,6 +39,7 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "opus",
   "skillOverrides": {
     "anthropic-skills:built-in-browser": "user-invocable-only",
     "anthropic-skills:chrome-browser": "user-invocable-only",
@@ -49,15 +50,6 @@
     "anthropic-skills:import-memory": "user-invocable-only",
     "anthropic-skills:morning": "user-invocable-only",
     "anthropic-skills:skill-creator": "user-invocable-only",
-    "answer-me-with-html:answer-me-with-html": "user-invocable-only",
-    "character-design:character-design": "user-invocable-only",
-    "colorfigures-plus:colorfigures-plus": "user-invocable-only",
-    "eli5-inter:eli5-inter": "user-invocable-only",
-    "frontend-design:frontend-design": "user-invocable-only",
-    "logo-design:logo-design": "user-invocable-only",
-    "pet-shorts-hybrid:pet-shorts-hybrid": "user-invocable-only",
-    "shorts-production:shorts-production": "user-invocable-only",
-    "viral-topics:viral-topics": "user-invocable-only",
     "claude-api": "user-invocable-only",
     "claude-approvals": "user-invocable-only",
     "fewer-permission-prompts": "user-invocable-only",
@@ -146,8 +138,14 @@
   "enabledPlugins": {
     "watch@claude-video": true,
     "mindful-claude@mindful-claude": true,
-    "image-view@claude-image-view": true,
-    "cc-plugin-you-should-know@builtin": true
+    "cc-plugin-you-should-know@builtin": true,
+    "answer-me-with-html@synced": false,
+    "character-design@synced": false,
+    "frontend-design@synced": false,
+    "logo-design@synced": false,
+    "pet-shorts-hybrid@synced": false,
+    "shorts-production@synced": false,
+    "viral-topics@synced": false
   },
   "extraKnownMarketplaces": {
     "claude-video": {
@@ -161,20 +159,6 @@
       "source": {
         "source": "github",
         "repo": "halluton/Mindful-Claude"
-      },
-      "autoUpdate": true
-    },
-    "claude-image-view": {
-      "source": {
-        "source": "github",
-        "repo": "jarrodwatts/claude-image-view"
-      },
-      "autoUpdate": true
-    },
-    "cloudflare": {
-      "source": {
-        "source": "github",
-        "repo": "cloudflare/skills"
       },
       "autoUpdate": true
     }
@@ -202,6 +186,5 @@
   },
   "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true,
-  "model": "opus"
+  "skipAutoPermissionPrompt": true
 }

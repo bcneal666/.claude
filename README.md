@@ -181,7 +181,6 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 | ----------------------------------- | ----------------------------------------------------------------------- |
 | `watch@claude-video`                | Add the `/watch` video analysis command                                 |
 | `mindful-claude@mindful-claude`     | Show a breathing animation while Claude works; toggle with `/breathe`   |
-| `image-view@claude-image-view`      | Show pasted-image thumbnails instead of bare `[Image #n]` tags          |
 | `cc-plugin-you-should-know@builtin` | From Claude Code's built-in marketplace, enabled under `enabledPlugins` |
 
 `cc-plugin-you-should-know` has no `extraKnownMarketplaces` entry because its marketplace ships with the CLI.
@@ -189,37 +188,21 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 > [!IMPORTANT]
 > `mindful-claude` is a function-hooks plugin and needs Claude Code 2.1.269 or later.
 
-<details>
-<summary><code>image-view</code> on terminals and Windows</summary>
-
-- Only kitty and Ghostty draw real pictures. Other terminals, including Windows Terminal and PowerShell, fall back to low-resolution colored half blocks (`▀`) that look like mosaics. This is expected, not a bug.
-- It stays enabled in the synced `settings.json`. On Windows, disable it in the gitignored `settings.local.json`:
-
-  ```json
-  "enabledPlugins": { "image-view@claude-image-view": false }
-  ```
-
-- Claude Code does not read `~/.claude/settings.local.json` on its own. The PowerShell profile defines a `claude` function that launches `claude.exe --settings ~/.claude/settings.local.json` (`--settings` outranks user scope).
-- That function only applies to `claude` started from PowerShell, not IDE or desktop launches.
-- It only applies to shells opened after the profile change: run `. $PROFILE` or open a new tab, because an already-open pwsh keeps resolving `claude` to `claude.exe`.
-
-</details>
-
 ## ⚙️ Settings
 
-| Item           | Details                                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Model          | `model` is `opusplan` (Opus in plan mode, Sonnet when executing)                                                   |
-| Effort         | `effortLevel` and `modelSettings` for Opus and Sonnet are all `medium`; `autoCompactWindow` is `auto`              |
-| Subagent model | `env` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` as a fallback; custom agents pin their own `model`, which wins      |
-| Output         | `outputStyle` is `Concise`; `language` is `Traditional Chinese (Taiwan)`                                           |
-| Start mode     | `permissions.defaultMode` is `plan`                                                                                |
-| Permissions    | `permissions.allow` whitelists low-risk commands (list below the table)                                            |
-| Deny           | `permissions.deny` blocks force pushes and reads of `~/.ssh`                                                       |
-| Skill listing  | `skillOverrides` makes synced, plugin and rarely needed skills manual-only; `docx`/`pdf`/`pptx`/`xlsx` stay listed |
-| Time zone      | `timeZone` is `Asia/Taipei`                                                                                        |
-| Statusline     | Node only (`statusline-command.mjs`), no shell fallback; three lines (model, location, usage)                      |
-| Vim indicator  | `statusLine.hideVimModeIndicator: true` turns off the built-in `-- INSERT --` indicator in favor of a custom one   |
+| Item           | Details                                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Model          | `model` is `opus`                                                                                                |
+| Effort         | `effortLevel` and `modelSettings` for Opus and Sonnet are all `medium`; `autoCompactWindow` is `auto`            |
+| Subagent model | `env` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` as a fallback; custom agents pin their own `model`, which wins    |
+| Output         | `outputStyle` is `Concise`; `language` is `Traditional Chinese (Taiwan)`                                         |
+| Start mode     | `permissions.defaultMode` is `auto`                                                                              |
+| Permissions    | `permissions.allow` whitelists low-risk commands (list below the table)                                          |
+| Deny           | `permissions.deny` blocks force pushes and reads of `~/.ssh`                                                     |
+| Skill listing  | `skillOverrides` makes synced and rarely needed skills manual-only; `docx`/`pdf`/`pptx`/`xlsx` stay listed       |
+| Time zone      | `timeZone` is `Asia/Taipei`                                                                                      |
+| Statusline     | Node only (`statusline-command.mjs`), no shell fallback; three lines (model, location, usage)                    |
+| Vim indicator  | `statusLine.hideVimModeIndicator: true` turns off the built-in `-- INSERT --` indicator in favor of a custom one |
 
 Allowed: `git add`, `git commit -m`, `git push`, read-only `git status` / `log` / `diff` / `blame`, `WebSearch`, `agent-browser snapshot` / `wait`, `Skill(update-config)`.
 
