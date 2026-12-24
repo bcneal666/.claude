@@ -20,15 +20,19 @@ Arguments: `$ARGUMENTS`
 | `references/ai-visibility.md`       | Stage 1                                                                  | llms.txt, AI-crawler access, citable structure, which schema types and fields to cite          |
 | `references/technical-onpage.md`    | Stage 2                                                                  | Crawlability, indexation, metadata, schema syntax and validity, performance                    |
 | `references/international-local.md` | Stage 2, only with multiple locales or a local business (yes or unknown) | hreflang, locale URLs, LocalBusiness markup                                                    |
-| `references/search-console.md`      | Step 1 (§0–§1) and Stage 2, only with a `.csv` export or live data       | Live read, shape, brand split, CTR gap, striking distance, coverage, question queries, period compare |
+| `references/search-console.md`      | Step 1 (§0–§1) and Stage 2, only with a `.csv` export or live data       | Live read (incl. AI performance), shape, brand split, CTR gap, striking distance, coverage, question queries, period compare |
 | `references/programmatic.md`        | Stage 3                                                                  | Playbook fit, go/no-go, quality safeguards, pilot plan                                         |
 
 ## Steps
 
 1. **Gather context once** so no stage re-asks.
-   - Token starting `http` = site URL; `@path` tokens = scope (strip `@`); path missing → list it and stop. A `@path` ending `.csv` is a Search Console export, not scope: read its header once and carry its rows through every stage (Stage 1's top-3 rule uses them, so run the brand split of `references/search-console.md` §1 now); two `.csv` files of the same shape are an earlier and a later period, of different shapes (Queries + Pages) one period; none given → once the site URL is known, and only when a connected Search Console tool lists a property covering it, do the live read in `references/search-console.md`, then §0–§1; else skip without reading the file or asking. "CSV" or "export" below includes live data.
+   - Arguments: a token starting `http` = site URL; `@path` tokens = scope (strip `@`); a missing path → list it and stop.
    - Read project `CLAUDE.md`, `.agents/product-marketing.md` / `.claude/product-marketing.md` (or a root `product-marketing-context.md`) if present.
    - Detect framework, i18n/locales, rendering mode, local presence (visible address, `areaServed`, location routes), sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
+   - Search Console data, carried through every stage (Stage 1's top-3 rule uses it, so run `references/search-console.md` §0–§1 now):
+     - A `@path` ending `.csv` is an export, not scope. Two `.csv` files of the same shape are an earlier and a later period; of different shapes (Queries + Pages), one period.
+     - No `.csv` → live read (`references/search-console.md`), only when a connected Search Console tool lists a property covering the site URL; else skip without reading the file or asking.
+     - "CSV" or "export" below includes live data.
    - Print a short context block: URL, framework, locales, rendering mode, local business (yes/no/unknown), scope. Carry it through every stage.
 
 2. **Stage 1 — AI visibility.** Read `references/ai-visibility.md` and audit the in-scope files against it; output prioritized findings with concrete file-level fixes.
@@ -42,9 +46,9 @@ Arguments: `$ARGUMENTS`
 
 5. **Summarize**, in this order:
    - Top 3–5 findings and the quick wins. With a CSV, add each one's estimated clicks, labelled estimate: say where the gain comes from, count overlapping queries once, and use "total potential" when there is no baseline.
+     - Order: a single query's volume, an easy fix, a crawler warning, or a navigation or redirect patch with no measured traffic loss does not lead the findings alone; a blocker or a measured traffic loss does.
    - A "Checked, not in the top findings" table: one row per candidate not picked (runner-up first) with a real reason, plus one sentence on why the leader beats it.
    - Context; findings per stage (applied / skipped / needs user); changes (`file:line`); what needs live verification (indexing, rankings and AI citations cannot be confirmed locally).
-   - Ranking: a single query's volume, an easy fix, a crawler warning, or a navigation or redirect patch with no measured traffic loss does not lead the findings alone; a blocker or a measured traffic loss does.
    - Re-measure plan (heuristic): with a CSV, record each changed page's baseline position, impressions and CTR; change one kind of thing at a time (title only for a CTR gap); judge after 3–4 weeks and request indexing once; if two rounds move nothing, stop editing, since the limit is probably intent or authority.
 
 ## Finding format

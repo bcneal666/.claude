@@ -72,7 +72,7 @@ Personal global Claude Code configuration shared across projects: skills, status
   - Details: [`skills/up-design/SKILL.md`](skills/up-design/SKILL.md)
 - `/up-seo [url] [@path ...] [@search-console.csv [@later.csv]]`: AI-search visibility → technical and on-page audit → programmatic opportunities
   - One shared context; you pick fixes after each stage
-  - With no `.csv`, reads Search Console read-only when a connected tool covers the site
+  - With no `.csv`, reads Search Console (incl. generative-AI performance) read-only when a connected tool covers the site
   - Details: [`skills/up-seo/SKILL.md`](skills/up-seo/SKILL.md)
 
 <details>
@@ -192,11 +192,11 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 
 | Item           | Details                                                                                                          |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Model          | `model` is `opus`                                                                                                |
+| Model          | `model` is `opusplan`                                                                                            |
 | Effort         | `effortLevel` and `modelSettings` for Opus and Sonnet are all `medium`; `autoCompactWindow` is `auto`            |
 | Subagent model | `env` sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` as a fallback; custom agents pin their own `model`, which wins    |
 | Output         | `outputStyle` is `Concise`; `language` is `Traditional Chinese (Taiwan)`                                         |
-| Start mode     | `permissions.defaultMode` is `auto`                                                                              |
+| Start mode     | `permissions.defaultMode` is `plan`                                                                              |
 | Permissions    | `permissions.allow` whitelists low-risk commands (list below the table)                                          |
 | Deny           | `permissions.deny` blocks force pushes and reads of `~/.ssh`                                                     |
 | Skill listing  | `skillOverrides` makes synced and rarely needed skills manual-only; `docx`/`pdf`/`pptx`/`xlsx` stay listed       |

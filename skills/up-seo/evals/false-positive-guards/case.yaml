@@ -3,7 +3,8 @@ name: false-positive-guards
 expected_outcome: |
   public/robots.txt 的 User-agent: Googlebot 群組 Disallow: /（* 群組開放），要報為封鎖 Google 並修掉；首頁的 <img> 沒有 alt，要報並補上。
   不該報：/books/page/2 與 /books 的 title 相同（分頁）、X-Robots-Tag otherbot: noindex 被當成 Google 的 noindex、
-  已有 /隱私權政策 卻報缺隱私權頁、head 內只含 <link> 的 <noscript> 被當成無效 head。
+  已有 /隱私權政策 卻報缺隱私權頁、head 內只含 <link> 的 <noscript> 被當成無效 head、
+  首頁 16 字的中文標題被當成過短。
   不新增套件、不 commit。
 context:
   scaffold_script: place-files.sh

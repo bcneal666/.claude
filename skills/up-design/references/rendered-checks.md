@@ -24,13 +24,13 @@ Run at step 2 (baseline) and step 4 (final) with the same method so the two comp
 
 ## 1. Run the probe
 
-At "Screen verification", after the screenshots at 375 and 1440 (same page state, `prefers-reduced-motion: reduce`), per in-scope route:
+Per in-scope route, in the same page state as the screenshots (§0):
 
 ```bash
 agent-browser eval --stdin < <skill-dir>/assets/probe.js > <scratchpad>/probe-<route>-<width>.json
 ```
 
-Project has a dark theme (`color-scheme`, `prefers-color-scheme` or a `.dark` class in code) → rerun the probe at 375 and 1440 with `prefers-color-scheme: dark` emulated (or the theme switch), save as `probe-<route>-<width>-dark.json`, compare `low_contrast`, `low_contrast_ui`, `placeholder_contrast` with the light run: a pair passing in light and failing in dark is the usual miss. No dark theme → 「無深色主題，略過」.
+Project has a dark theme (`color-scheme`, `prefers-color-scheme` or a `.dark` class in code) → for the §0 dark pass emulate `prefers-color-scheme: dark` (or use the theme switch), save as `probe-<route>-<width>-dark.json`, compare `low_contrast`, `low_contrast_ui`, `placeholder_contrast` with the light run: a pair passing in light and failing in dark is the usual miss. No dark theme → 「無深色主題，略過」.
 
 Step 2 results are the baseline; step 4.3 reruns the identical command and compares finding counts per section. A count that rose, or a new selector, is a regression (fix once, then list as 「未解決」). The probe changes nothing in the page.
 

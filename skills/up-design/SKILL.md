@@ -68,7 +68,7 @@ Natural-language equivalents count as arguments: 「全面檢查」 = `--full`, 
 6. Read `references/system-drift.md`, then build the project's own picture: full mode or `has_inventory` false → `node <skill-dir>/scripts/inventory.mjs --write`; quick mode with an inventory → it is compared at step 2.3. Settle the atmosphere dials per that reference (a value the user wrote in `DESIGN.md` from item 5 above, else the product-type default) and store them; write the three values and their source in the report header. This is observation, not a rule. Do not stop to ask.
 7. Read `references/ux-rules.md` and `references/criteria.md`. They are diagnostic baselines, not project rules (see Boundaries). Priority: project rules (incl. an atmosphere the user wrote in `DESIGN.md`) > ux-rules > modern-web-guidance > criteria and the other references; list conflicts in the report.
 
-**Screen verification** (step 2 baseline, step 4 final; same method so they compare): procedure in `references/rendered-checks.md` §0 (screenshots at four widths, probe, layout shift, overlays). No dev server or screenshot capability → code only, mark affected items 「未驗證（無畫面）」; a "looks better" without screenshots is not a verified fix.
+**Screen verification** (step 2 baseline, step 4 final; same method so they compare): procedure in `references/rendered-checks.md` §0 (screenshots at four widths, probe, layout shift, overlays). No dev server or screenshot capability → code only, mark affected items 「未驗證（無畫面）」; a "looks better" without screenshots is not a verified fix, and screen verification is not a precondition for passing.
 
 **modern-web-guidance**: fixes writing HTML / CSS / client JS that uses a platform feature → first look up guides per `references/modern-web-guidance.md` (scope, skip cases, report section live there); carry key points into step 3 animation work.
 
@@ -87,7 +87,7 @@ Find problems only; edit no file. A `.ts` / `.js` file clearly unrelated to UI i
      - `未驗證`: needs a real device or live traffic (soft-keyboard occlusion, sticky hover, tap delay, CWV p75); never claim pass
    - Method: grep/read the code for each section's tells (the Grep tells appendix at the end of `ux-rules.md`, each tagged with its §), plus the screen-verification screenshots. Out-of-scope problems go in the report only.
    - Probe routing (handling per `rendered-checks.md` §4): `links` → §10, `copy` → §11, `small_tap_targets` → §5, `leftovers` → 「診斷」 (diagnosed, never edited).
-   - Bucket: §7 (gestures) and §12 (motion) gaps → animation fixes; the rest → 「穩定性」. Exception: adding a reduced-motion branch or an `autoPlay` / `muted` attribute is 「穩定性」, even from §12 (step 3.2). Items overlapping the mobile section of `stress-mobile.md` are listed once.
+   - Bucket: §7 (gestures) and §12 (motion) gaps → animation fixes; the rest → 「穩定性」, as is any attribute or reduced-motion fix that step 3.2 puts there, even from §12. Items overlapping the mobile section of `stress-mobile.md` are listed once.
    - **Structural fixes** (new route, Dialog/Drawer wrapper, new component, new dependency) are not applied; list in 「未解決」 with a suggested approach.
 
 3. **Static design**:
@@ -164,5 +164,4 @@ Each boundary exists so the user can inspect and trust what a one-shot run did.
 - **ux-rules and criteria are diagnostic baselines, not user preferences**: do not write them to DESIGN.md or lint; only preferences the user expressed go through step 5. The same holds for `up-design/system.json`: it records what the project does, not what the user wants.
 - **AI and permission fixes stay local**: `aria-live` / `aria-busy`, reduced-motion branches and wording are auto-fix; a stop control, confirm dialog or a trigger button for a permission request is a new component and goes to 「未解決」 (`ai-ux.md` §2; permission prompts: `ux-rules.md` §9).
 - **Drift and spacing auto-fix are exact-value token swaps only** (`system-drift.md` §3); anything that changes a pixel is a suggestion.
-- **Screen verification is not a precondition for passing**: no dev server or screenshot capability → fall back to code only and mark 「未驗證（無畫面）」; do not claim verified.
 - Time always Asia/Taipei (UTC+8).

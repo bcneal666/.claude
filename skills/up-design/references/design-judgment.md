@@ -99,7 +99,14 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
 
 **[report-only]**, each with a concrete alternative (element, value, location), never "make it more distinctive":
 
-- Template tells (defaults, not choices): cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757; near-black + one acid-green or vermilion accent; broadsheet hairlines, zero radius, dense columns; SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes); template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons; a callout with a colored left border plus rounded corners); a colored glow behind a card, device or screenshot (shadow blur ≥24px, or a radial blob; animated glow: `motion-audit.md` §B); an unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
+- Template tells (defaults, not choices):
+  - Cream ~#F4F1EA + high-contrast serif + terracotta ~#D97757.
+  - Near-black + one acid-green or vermilion accent.
+  - Broadsheet hairlines, zero radius, dense columns.
+  - SaaS-card kit (identical rounded cards, one radius for every level, the same `rgba(0,0,0,.1)` shadow, gradient washes).
+  - Template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons; a callout with a colored left border plus rounded corners).
+  - A colored glow behind a card, device or screenshot (shadow blur ≥24px, or a radial blob; animated glow: `motion-audit.md` §B).
+  - An unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
 - Borders used before space and surface color; group with spacing or a background tint first, and keep any remaining border as light as it can be.
 - One word in a headline accented by italic, bold or color; all-caps labels (restating labels: `criteria.md` › Subtraction).
 - Numbered markers (01 / 02 / 03) or other structural devices on content that isn't a sequence; borders, dividers, eyebrows and numbers should encode information, not decorate.

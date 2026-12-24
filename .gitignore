@@ -64,3 +64,6 @@ skills/.trash/
 
 # up-design 報告與狀態（本機保留，不進版控）
 up-design/
+
+# plugin eval output
+skills/*/evals/results/

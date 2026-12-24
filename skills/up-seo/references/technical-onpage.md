@@ -108,6 +108,7 @@ Items read: check → finding → fix (priority; the format and scale are in SKI
 
 - Missing or boilerplate (`React App`, `Vite + React`, `Create Next App`, `Home`, `Untitled`) → a real title. (high) A bare `Home` title on the homepage is also §2's no-derivable-target-query case: report one finding, and the query is needs user.
 - One string across routes (root title never overridden; dynamic route without `generateMetadata`/`useSeoMeta`) → per-page from route data. (high if most pages, else medium)
+- Title and description lengths here and below count a CJK or full-width character as 2 (house heuristic, **inferred**), so a normal `zh-TW` title is not "too short".
 - Under ~30 characters, or over ~60 characters (~580 px) → rewrite; Google truncates by pixel width, so key words go in the first 50. 30–49 characters is fine. (low)
 - Title suffix or pattern differs across templates (a shared `| Brand` on under ~60% of pages) → one pattern from one helper. (low)
 - Title, H1, slug and description on different topics, or a year, "free" or count the page doesn't deliver → align; change the title, not the slug. (medium)
@@ -300,7 +301,6 @@ A Shopify store answering 429 or a block to crawlers it hasn't authorised: mark 
 List under "needs live verification" with the tool, never as pass or fail.
 
 - Index status, Google-selected canonical, Googlebot's render, WAF blocks, manual actions → Search Console URL Inspection and Manual actions (`site:` is approximate).
-- With Search Console data: search-console.md runs, and Stage 2 findings on its pages rank first. Without it, list as needs user.
 - Search intent the SERP actually rewards for a target query (result types, People Also Ask, AI Overview presence) → look at the live results in a browser yourself; the up-seo pass runs no SERP or keyword lookups.
 - Rankings, impressions, CTR, title rewrites → Search Console Performance. Known Search Console data anomalies (impressions, CTR and position misreported for part of 2025–26) are listed in search-console.md §0; don't compare those metrics across them.
 - Field Core Web Vitals → PageSpeed Insights (CrUX) or Search Console; Lighthouse is lab data.
