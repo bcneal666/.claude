@@ -37,9 +37,8 @@
       "PowerShell(git push -f *)",
       "Read(~/.ssh/**)"
     ],
-    "defaultMode": "plan"
+    "defaultMode": "auto"
   },
-  "model": "opusplan",
   "skillOverrides": {
     "anthropic-skills:built-in-browser": "user-invocable-only",
     "anthropic-skills:chrome-browser": "user-invocable-only",
@@ -203,5 +202,6 @@
   },
   "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "model": "opus"
 }
