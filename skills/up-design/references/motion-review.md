@@ -88,7 +88,7 @@ Deliberate phase (press, hold, destructive confirm) slow, system response snaps:
 
 ## 4. Severity
 
-- **blocked**: every item marked blocked above. Moving any of them to note lowers the standard.
+- **blocked**: every item marked blocked above; never downgraded to note (section 7).
 - **note**: only items without a threshold (cohesion, blur masking, spring preference, debugging advice). Notes go in the report and never loop back.
 - Unsure? If the rule has a number and the changed value is outside it, it is blocked.
 

@@ -56,7 +56,7 @@ Most agents never run JavaScript, so text that appears only after hydration does
 - **Main content client-rendered** (high). Grep page-level `'use client'` holding body copy, `useEffect` + `fetch` filling prose, `dynamic(..., { ssr: false })`, Astro `client:only`, Nuxt `ssr: false`, SvelteKit `export const ssr = false`, a Vite/CRA `index.html` with only `<div id="root"></div>`. Finding: definition, pricing, docs text or FAQ answers missing from server HTML. Fix: render or prerender the route; keep interactivity in a child client component. With a URL, `curl -s <url> | grep -c '<key sentence>'` confirms.
 - **Facts in media or widgets** (high for pricing, else medium). Plans in an image, calculator or "contact sales" form; the annual price only in toggle state; reviews and logos injected by a widget or baked into images; a key fact (overage rate, spec) only in a public PDF. Fix: facts as HTML text; fact-bearing images get an `alt` stating the fact.
 - **Answers only in embedded video** (medium). A how-to or explainer that exists only as a YouTube/Vimeo embed, with no transcript, summary or chapter text in the HTML. Fix: add the transcript or a written summary beside the player.
-- **Content fetched on click** (medium). Tabs or accordions that load on interaction hide their text; `<details>` or all panels in the DOM are fine. technical-onpage.md §1 (Server HTML) covers the crawl side; report it once.
+- **Content fetched on click** (medium). Tabs or accordions that load on interaction hide their text; `<details>` or all panels in the DOM are fine. technical-onpage.md §1 (Page behaviour and source) covers the crawl side; report it once.
 - **Soft 404s** (high, as technical-onpage.md §1). Detection and fix there; list it here only when the affected URL is a priority page.
 - **Priority page noindexed** (high). Detection and fix: technical-onpage.md §1 (noindex / X-Robots-Tag); list it here only when the page is one meant to be cited.
 - **Gated authority content** (medium). The best guide or PDF sits behind a login or email form. Fix: a public HTML version; gate a bonus asset instead.
@@ -113,7 +113,7 @@ Do not add `FAQPage` or `HowTo` for Google: it shows no rich result for either; 
 - **Facts only in schema** (high). A price, limit or date exists only in JSON-LD or a hydration payload; agents read visible text and Markdown converters drop `<script>`. Fix: show it as text too.
 - **Client-injected JSON-LD** (medium). Added in `useEffect` or by `react-helmet` without SSR. Fix: emit it in server HTML.
 
-Markup that the page does not show is technical-onpage.md §7. Syntax, `@graph`/`@id` structure and `<` escaping in `dangerouslySetInnerHTML` are checked in technical-onpage.md §7.
+Checked in technical-onpage.md §7: markup the page does not show, syntax, `@graph`/`@id` structure and `<` escaping in `dangerouslySetInnerHTML`.
 
 ## 5. Answerable content structure
 
@@ -123,7 +123,7 @@ Engines lift passages, not pages, so each key answer has to stand alone. Read th
 - **Headings that answer nothing** (medium). H2s like "Overview", "Features", "Why us" (H1 count: technical-onpage.md §4). Fix: H2/H3 as the question or task a user would type ("How much does Example cost?") where it matches a real query, not on every heading.
 - **Answer buried** (medium). Background first, or the block leans on "as mentioned above". Fix: answer in the first 40–60 words under the heading (a heuristic), self-contained, one idea per paragraph.
 - **Wrong container** (medium). Comparisons in prose or div grids → `<table>` with a "Best for" row; steps → `<ol>`; trade-offs → pros and cons lists.
-- **Missing page for a buyer question** (medium, needs user). Learning, Choosing, Doing and Branded group buyer questions by coverage; they are a different axis from the query-intent-versus-page-type check in technical-onpage.md §2, and the two are not mapped one to one. List the main questions a buyer asks (from the product-marketing context), grouped Learning, Choosing (comparison, alternatives, a competitor's pricing), Doing (how-to, use case) and Branded, and the project's own page that should answer each; Choosing matters most commercially. No such page → the absence is the finding; propose it, the content comes from the user.
+- **Missing page for a buyer question** (medium, needs user). List the main questions a buyer asks (from the product-marketing context), grouped Learning, Choosing (comparison, alternatives, a competitor's pricing), Doing (how-to, use case) and Branded, and the project's own page that should answer each; Choosing matters most commercially. No such page → the absence is the finding; propose it, the content comes from the user. These coverage groups are a different axis from the query-intent-versus-page-type check in technical-onpage.md §2; do not map the two one to one.
 - **Own brand first in its own "best X"** (medium). A listicle or comparison template that always ranks the brand #1: AI answers often drop the publisher from such lists. Fix: name the category leaders honestly and place the product where it fits, with the criteria shown.
 - **Unsupported competitor claim** (medium). A comparison page marks a rival "✗" or "not supported", or states its price, with nothing in the repo to back it → "not listed on their pricing page (as of YYYY-MM)" or remove; never guess motives. (needs user)
 - **No FAQ** (low). Pricing or product pages without one. Fix: natural questions ("Does Example work with…") with 50–100-word answers that open with the answer, in HTML.
@@ -164,7 +164,7 @@ Only copies that make engines cite the wrong version; host, slash and parameter 
 ## Fix guardrails
 
 - Use only facts the project states; a missing stat, quote, credential or price is tagged needs user, never invented.
-- Fixing contradicting facts: keep one page that owns each fact and make the others repeat or link it; never delete the fact everywhere, since engines then fill the gap from another site's older copy.
+- Fixing contradicting facts (§6): never delete the fact everywhere, since engines then fill the gap from another site's older copy.
 - Propose no AI-only pages and no content chopped into fragments: Google treats AI-targeted variants as scaled content abuse, and the AdSense rule in SKILL.md forbids thin duplicates. Markdown mirrors follow the canonical rule in §7, not a second signal. `llms-full.txt` has no HTML twin to canonicalize to: keep it out of the index with `X-Robots-Tag: noindex` and leave it in robots.txt's allowed paths.
 - With Search Console data, a page already ranking in the top 3 for its target query (its top non-brand query, after the brand split in search-console.md §1; pages-only data: overall position, tagged `brand not split`) gets technical fixes only, no content or structure rewrite; without data, tag the rewrite needs user.
 - A rewrite keeps each heading's `id` and the URL; grep `#fragment` links across the site so no anchor breaks.

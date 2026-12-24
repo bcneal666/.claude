@@ -36,7 +36,7 @@ Commit and push current repo (cwd) in one pass, no confirmation. User typed this
    - has upstream → unpushed = `git log --oneline <upstream>..HEAD`
    - no upstream → unpushed = `git log --oneline HEAD --not --remotes`
    - clean tree **and** no unpushed commits → report 「無變更可推送」 and stop
-   - clean tree but unpushed commits exist → skip working-tree diff, commit message generation, `git add`, `git commit` (steps 2 working diff, 4, 6, 7); go to step 5 (existing commits are pushed as-is)
+   - clean tree but unpushed commits exist → skip working-tree diff, commit message generation, `git add`, `git commit` (steps 2 working diff, 4, 6, 7); still run step 2's `git diff <base>..HEAD` for the secret check, then go to step 5 (existing commits are pushed as-is)
 2. `git diff` + `git diff --staged`; read full changes. Also list untracked files (`git ls-files --others --exclude-standard`) and read them—step 6 `git add -A` commits them, `git diff` does not show them. Unpushed commits exist → also read `git diff <base>..HEAD` (base = upstream, else `origin/<default branch>`) for the secret check and PR content
 3. `git log -5 --oneline` for recent commit style. Also read the repo's commit rules when present: commitlint config (`commitlint.config.*`, `.commitlintrc*`, `commitlint` key in `package.json`) and `CONTRIBUTING.md`. Their allowed types, scopes or header length override the matching field of the fixed format, because a commit-msg hook would reject the commit and stop the run; everything else stays fixed format
 4. Generate commit message in the **fixed format** (`references/commit-format.md`) (before branching; branch name needs it)

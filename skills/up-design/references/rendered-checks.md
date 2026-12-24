@@ -71,7 +71,7 @@ Quick mode: probe only routes that contain in-scope files. A route the quick sco
 
 `meta`: the head as rendered. `fail`: `title-missing`, `description-same-as-title`. `warn`: `description-missing`, `og:title-missing`, `og:description-missing`, `og:image-missing`, `twitter:card-missing`, `icon-missing`. Fix a fail in the page's metadata source (framework metadata API or head component); a warn on a page that is never shared or indexed (an app behind login) is `N/A`.
 
-`leftovers`: `lorem`, `placeholder_brackets`, `template_tokens`, `todo_markers`, `markdown_residue`, `chat_residue`, `placeholder_contact` (example.com, a phone number of one repeated digit, 555-01xx, 1234567, 「示意圖」, "stock photo", "for illustration", a price slot with only a dash such as `€ –`, `XX`, `000-000`); `todo_markers` also lists 敬請期待 and "coming soon": a hit is a finding unless the project has a real date or plan for it, `broken_images`. Any hit is a finding.
+`leftovers`: `lorem`, `placeholder_brackets`, `template_tokens`, `todo_markers`, `markdown_residue`, `chat_residue`, `placeholder_contact` (example.com, a phone number of one repeated digit, 555-01xx, 1234567, 「示意圖」, "stock photo", "for illustration", a price slot with only a dash such as `€ –`, `XX`, `000-000`), `broken_images`. Any hit is a finding, except: `todo_markers` also lists 敬請期待 and "coming soon", a finding unless the project has a real date or plan for it.
 
 `links`: `dead_hash` (`href="#"`), `missing_anchor` (`#id` with no target), `javascript_void`, `vague_text` (a link whose whole text is 「點這裡」「更多」, "here", "read more", so it says nothing out of context; button-styled links belong to the copy check).
 
@@ -79,7 +79,7 @@ Quick mode: probe only routes that contain in-scope files. A route the quick sco
 
 ## 3. Resource budget
 
-Thresholds adapted from a published landing-page budget; WARN above the first number, FAIL above the second. Counts are exact on any build; bytes only mean something on a production build or preview (`verdicts.bytes` reads 「未驗證（dev build）」 when the probe sees a dev server: no compression, no tree-shaking).
+Thresholds adapted from a published landing-page budget; WARN above the first number, FAIL above the second (oversized, unsized and upscaled image counts: at that number or more). Counts are exact on any build; bytes only mean something on a production build or preview (`verdicts.bytes` reads 「未驗證（dev build）」 when the probe sees a dev server: no compression, no tree-shaking).
 
 | Check                                             | WARN      | FAIL      |
 | ------------------------------------------------- | --------- | --------- |

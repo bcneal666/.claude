@@ -38,14 +38,14 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 ### 系統一致性
 
 <!-- Per references/system-drift.md §2: variety / outlier / off-token / unused token / mixed neutrals / mixed icon sets, with counts and file:line.
-     Exact token swaps are fixed (list under 修正結果 › 穩定性); the rest goes to 設計建議. No inventory (quick mode) → write 「無盤點，略過偏離檢查」. -->
+     Exact token swaps are fixed (list under 修正結果 › 穩定性); the rest goes to 設計建議. -->
 
 | 類別 | 發現 | 次數與位置 | 處理 |
 | ---- | ---- | ---------- | ---- |
 
 ### AI UX 與 Sonner（條件式）
 
-<!-- 只在 uses_ai（references/ai-ux.md）或 uses_sonner（references/stress-mobile.md §3）為 true 時填；否則寫「不適用」。每項：pass / gap（file:line、修法）/ 未驗證。 -->
+<!-- Fill only when uses_ai (references/ai-ux.md) or uses_sonner (references/stress-mobile.md §3) is true; otherwise write 「不適用」. Per item: pass / gap (file:line, fix) / 未驗證. -->
 
 ## 設計建議（未套用）
 

@@ -120,7 +120,7 @@ Criteria—move content to `rules/<topic>.md` only if **both** hold:
 
 ## 3. Tier 3: CLAUDE.md
 
-Everything not routed above stays in `CLAUDE.md` and goes through step 5 compression. Path-less rules stay here too: a rule file without `paths` loads at start like CLAUDE.md and saves no context.
+Everything not routed above stays in `CLAUDE.md` (incl. rules not mappable to a glob) and goes through step 5 compression.
 
 ## 4. Examples
 

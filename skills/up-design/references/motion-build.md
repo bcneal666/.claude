@@ -255,5 +255,5 @@ Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--d
 **Only if already installed.**
 
 - Motion: `AnimatePresence mode="popLayout"` + `layout` for leave-with-gap and view swaps; `mode="wait"` for two rich states resizing both ways; a missing `key` is why an exit doesn't play. Direction-aware steps pass `custom={direction}` on both `AnimatePresence` and the child. Non-uniform stagger: `delayChildren: stagger(0.06, { ease: "easeOut" })` (older: `staggerChildren`). Drag: `drag="y"`, `dragConstraints`, `dragElastic={0.2}`, `onDragEnd` reading `info.offset` and `info.velocity`; linked values via `useMotionValue` + `useTransform`.
-- Base UI Drawer: unstyled, motion is the project's: edge sheet 500ms `var(--ease-drawer)`, floating 200ms (D3); `[data-swiping] { transition: none }`; `data-base-ui-swipe-ignore` on interactive children.
-- Vaul: floating drawer override to 200ms (D3); `data-vaul-no-drag` on interactive children.
+- Base UI Drawer: unstyled, motion is the project's: edge and floating values D3; `[data-swiping]` and `data-base-ui-swipe-ignore`: C.
+- Vaul: floating drawer override to 200ms (D3); `data-vaul-no-drag`: C.

@@ -44,7 +44,7 @@ Items read: check → finding → fix (priority; the format and scale are in SKI
 - Relative, `localhost`, preview hosts (`*.vercel.app`, `*.netlify.app`, `*.pages.dev`), `http://`, or a host/slash form unlike the canonical → build from the production URL. (high)
 - Entries blocked by a robots.txt `Disallow`: the two signals contradict, and Google may index the URL without content → keep the URL in one only: allow it, or drop it from the sitemap. (medium)
 - Entries that redirect, 404, carry `noindex` or aren't canonical; dynamic routes missing from a hardcoded list → every 200, indexable, self-canonical URL, generated from route data. (medium)
-- Over 50,000 URLs or 50 MB uncompressed in one file → sitemap index, one sitemap per page type (this is the one statement of the limit). (high)
+- Over 50,000 URLs or 50 MB uncompressed in one file → sitemap index, one sitemap per page type. (high)
 - Sitemap or `/robots.txt` answering 200 with HTML (SPA catch-all): a real sitemap has an `xml` Content-Type or a body starting `<?xml`, `<urlset` or `<sitemapindex` → add the route, or exclude the path from the catch-all. (high)
 - `lastmod` not W3C datetime or in the future, or the same `<loc>` listed twice → real past dates, one entry per URL. (low)
 - Google ignores `priority` and `changefreq`.
@@ -145,7 +145,7 @@ Items read: check → finding → fix (priority; the format and scale are in SKI
 
 - Viewport: no `<meta name="viewport" content="width=device-width, initial-scale=1">` → add, since Google indexes the mobile rendering (high). A fixed pixel `width`, `user-scalable=no`, `maximum-scale=1`, `minimum-scale`, no `initial-scale=1`, or two viewport tags → remove the restriction (medium).
 - No `<!DOCTYPE html>` (quirks mode, layout shifts) → add. (low)
-- `<html lang>` missing, not well-formed BCP 47 (`en_US`, `english`, `GB`) or wrong; the one statement of this check, per-locale cases in international-local.md §1.4. (medium)
+- `<html lang>` missing, not well-formed BCP 47 (`en_US`, `english`, `GB`) or wrong; per-locale cases: international-local.md §1.4. (medium)
 - No `<meta charset="utf-8">` (or `Content-Type` without `charset=utf-8`), the root of mojibake → add it first in `<head>`. (medium)
 - No favicon (`<link rel="icon">`, `app/icon.*`, `public/favicon.*`; `apple-touch-icon` alone doesn't count): Google shows it beside the result → add. (low)
 - Two `<title>` or two meta descriptions in the rendered head (layout + helmet/plugin, any framework) → keep one source. (medium)
@@ -181,7 +181,7 @@ Collect targets: `href="/`, `<Link href=`, `<NuxtLink to=`, MDX links, nav/foote
 - Dead end: an indexable page with no outgoing `<a href>` → link to the hub and related pages. (low)
 - Dev links shipped: `href` to `localhost`, `:3000`, `:5173`, `file://`, `/Users/`, `/home/`; empty `href=""`; a malformed `mailto:` or `tel:`; `href` with leading or trailing whitespace; `#anchor` with no matching `id` → fix the target. (medium) Skip `/cdn-cgi/` targets: Cloudflare email obfuscation rewrites `mailto:` to `/cdn-cgi/l/email-protection`, which answers 404 to crawlers.
 - Outbound: affiliate, paid or sponsored links (`amzn.to`, `?ref=`, `tag=`, partner domains) without `rel="sponsored"`, and user-generated links (comments, forums, profiles) without `rel="ugc"` → add it; link schemes against Google's spam policy. (medium) Affiliate links with no visible disclosure on the page → add one. (low)
-- Dead outbound links (live, sampled): an external target fetched and answering 404, 410, 5xx or a DNS failure → fix or remove. Other statuses are unverified, never broken (§12). (low)
+- Dead outbound links (live, sampled): an external target fetched and answering 404, 410, 5xx or a DNS failure that persists on a retry → fix or remove. Other statuses are unverified, never broken (§12). (low)
 - No `/about`, `/contact` or `/privacy` route (plus `/terms` with accounts or payments), or none linked from the footer (match localized link text and percent-decoded, accent-free slugs such as `/隱私權政策` before calling one missing): trust signals, and expected by ad networks when the project CLAUDE.md carries an AdSense policy → report it; add routes and footer links only once the user supplies the legal text and contact details, never placeholders. (medium, needs user)
 
 A new route should launch with 3+ internal links in, a unique title and description, one H1 matching the title, a self-canonical, a sitemap entry, content in server HTML, and no `noindex`.
@@ -293,7 +293,7 @@ Then try the §2 variants. `HEAD` rejected (405) → `curl -s -D - -o /dev/null`
 
 A Shopify store answering 429 or a block to crawlers it hasn't authorised: mark the checks unverified and note that Online Store › Preferences › Crawler access can allow a signature (needs user).
 
-**Fetch results are not findings.** DNS, TLS and timeout failures are fetch errors: tag the check unverified, never a site defect, with two exceptions: a certificate verification failure (§9) and an external link domain that still fails to resolve on a retry (§5). A link target is broken only when it was fetched and returned 4xx/5xx as a normal response; 401, 403 and challenge responses are unverified, and an unfetched URL is never reported broken. Order per URL: blocked or rate-limited, then 5xx, 4xx, 3xx, then a non-HTML response (PDF, XML, JSON, image: skip title, H1 and thin checks), an empty 200 (`size_download` 0 → restore the content or answer 404/410, medium), a `Content-Type` other than `text/html` on an HTML page (low), then the JS shell; each yields one finding and skips the content checks.
+**Fetch results are not findings.** DNS, TLS and timeout failures are fetch errors: tag the check unverified, never a site defect, with two exceptions: a certificate verification failure (§9) and an external link domain that still fails to resolve on a retry (§5). A link target is broken only when it was fetched and returned 4xx/5xx as a normal response (external targets: only 404, 410 or 5xx, plus the DNS exception above, §5); 401, 403 and challenge responses are unverified, and an unfetched URL is never reported broken. Order per URL: blocked or rate-limited, then 5xx, 4xx, 3xx, then a non-HTML response (PDF, XML, JSON, image: skip title, H1 and thin checks), an empty 200 (`size_download` 0 → restore the content or answer 404/410, medium), a `Content-Type` other than `text/html` on an HTML page (low), then the JS shell; each yields one finding and skips the content checks.
 
 ## 13. Cannot confirm locally
 
@@ -317,7 +317,7 @@ Pages deliberately `noindex` or canonical to another URL go in a short "confirm 
 
 After Blockers and before the findings, print the target-query map (§0) as `| Route | Primary query | Source | Intent |`, one row per indexable route (a template with many pages: one row per template plus the count), so the user can correct a wrong query before fixes are picked.
 
-One line per finding in the SKILL.md Finding format, highest priority first. Example:
+One line per finding in the SKILL.md Finding format. Example:
 
 `high — app/layout.tsx:18 — alternates.canonical: '/' makes all 42 routes canonical to the homepage — remove it; set alternates.canonical per page in generateMetadata — verified`
 

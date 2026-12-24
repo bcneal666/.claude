@@ -58,7 +58,7 @@ Mobile keeps no floating dropdown, menu, Popover.
 - Options > 10 auto-searchable: tablet / desktop uses `Combobox` (search box on top), mobile `Drawer` search box on top; match option text and group names.
 - No stacked Drawers: no Drawer opened from a dialog or Drawer. Exceptions: pickers inside the "篩選" panel, and `Select`, date, multi-select dropdown inside a dialog, stacked as second level. Contexts like "pick a person" in a dialog: list "search box + list" directly inside the Drawer.
 - Checkbox and Radio shown directly on the page stay inline (not overlays, not moved into Drawer). Radio > 6–7 options → `Select` (Drawer on mobile).
-- "Shown on open" multi-choice lists always use multi-select dropdown: Checkbox groups with > 5–6 options are not laid out on the page, use `Combobox` multi-select; mobile is also Drawer; differs from single-select in not auto-closing on check, closed by bottom "確認" button. Single-select Drawer keeps "closes on pick".
+- "Shown on open" multi-choice lists always use the multi-select dropdown (components and closing behavior: table above): Checkbox groups with > 5–6 options are not laid out on the page.
 - `HoverCard`, `Tooltip` for supplementary info only (invisible on touch); essential info needs a click-accessible alternative.
 - Native `<select>` is the simple fallback when not adopting Drawer, not first choice.
 - Full-screen image preview, video and similar "content itself" are the exception: full screen at every size, neither dialog nor Drawer.
@@ -260,9 +260,9 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 
 Not a 14th section: the code patterns to grep or read for, each tagged with the section whose verdict it feeds. A hit is a candidate; confirm in context before calling it a gap.
 
-- §1, §8: `100vh` / `h-screen`; missing `viewport-fit=cover` / safe-area; `user-scalable=no`.
+- §1, §8: `100vh` / `h-screen`; missing `viewport-fit=cover` / safe-area.
 - §2: a floating Select / Menu / Popover with no mobile Drawer branch; a confirm dialog on an undoable action.
-- §5: missing `inputmode`; actions shown only on hover; `onContextMenu` with no visible entry; Enter-submit without an `isComposing` guard; `autoFocus`; an email / username / code field without `spellCheck`.
+- §5: `user-scalable=no`; missing `inputmode`; actions shown only on hover; `onContextMenu` with no visible entry; Enter-submit without an `isComposing` guard; `autoFocus`; an email / username / code field without `spellCheck`.
 - §6: missing `autocomplete`; `onPaste` with `preventDefault`; `value=` with no `onChange`; `action="#"` or `preventDefault` then a success state with no request; `suppressHydrationWarning` (rule: `stress-mobile.md` §4).
 - §9: a permission request (`getUserMedia`, `geolocation.getCurrentPosition` / `watchPosition`, `Notification.requestPermission`, `clipboard.read`) fired on mount or at module top level; an `<iframe>` without a size; a font `preload` without `crossorigin`; `font-display: block`; `initial={{ opacity: 0 }}` on first-screen server-rendered content.
 - §10: `onClick` + `router.push` instead of `<a>`; `target="_blank"` without `rel`; a current nav item without `aria-current`.

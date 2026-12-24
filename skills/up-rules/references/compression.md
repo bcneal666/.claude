@@ -32,12 +32,10 @@ Prose after rewrite always in `--lng` language (default English); source languag
 - Format templates (e.g. commit message structure, trailer like `Co-Authored-By: ...`)
 - Disambiguating good/bad examples (✅ 正確 / ❌ 錯誤)
 - `@path` import syntax (e.g. `@CLAUDE.local.md`)—functional syntax, rewrite breaks it
-- Frontmatter key names and values (`description:`, `name:`, `paths:`, etc.)
-- Command file frontmatter block verbatim (`argument-hint`, `allowed-tools`, `model`, `disable-model-invocation`) except `description` (translate-only per "Language-only targets")
+- Frontmatter key names and values (`name`, `paths`, `argument-hint`, `allowed-tools`, `model`, `disable-model-invocation`, …) except command and skill `description` value (translate-only per "Language-only targets")
 - Command argument placeholders `$ARGUMENTS`, `$1`–`$9`
-- Command `!`-prefixed bash execution syntax—functional syntax, rewrite breaks it
-- Skill `SKILL.md` frontmatter verbatim (`name`, `argument-hint`, `disable-model-invocation`, `allowed-tools`, `model`, …) except `description` (translate-only like command `description`)
 - Skill placeholders `$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`
+- Command `!`-prefixed bash execution syntax—functional syntax, rewrite breaks it
 - Skill anchors: step numbers, headings other text or files refer to (e.g. "§ Detection" in `rule-routing.md`, cited by `targets.md`), filenames skill files reference each other by—renaming breaks cross-references
 - Quoted example strings (e.g. UI copy「確定」「建立工單」, sub-skill `args` task prompts in quotes)—they are content or prompts, not prose
 - Tokens other files or scripts match exactly: verdict values (`pass` / `gap` / `N/A` / `未驗證`), report section names, `{{PLACEHOLDER}}` template tokens—translating or rewording breaks matching

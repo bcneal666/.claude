@@ -70,7 +70,7 @@ Step 2's coverage list applies to each slice.
 - Imports: `globals: true` → don't import test globals; else `import { describe, test, expect, vi } from 'vitest'`.
 - Module mocks: prefer `vi.mock(import('./mod.js'))` over `vi.mock('./mod.js')` (Vitest 2.1+): types `importOriginal` and factory, survives renames. `vi.mock` and `vi.hoisted` at file top level; Vitest 5 throws when nested.
 - Mocks called with `new` (Vitest 4+): `function` or `class` implementation, not arrow.
-- Async: `async`/`await`, `await expect(p).resolves...` / `.rejects...`. Missing `await` on `.rejects` passes vacuously before Vitest 5, fails in 5.
+- Async: `async`/`await`, `await expect(p).resolves...` / `.rejects...`. Missing `await` on either: assertion runs after the test ends, so test passes vacuously before Vitest 5, fails in 5.
 - Test options in the middle: `test(name, { timeout: 10_000 }, fn)`. Third-argument options object removed in Vitest 4.
 - Many inputs → `test.for` / `test.each`, not copy-pasted tests.
 - Error messages → `toThrowErrorMatchingInlineSnapshot()` or explicit message/regex.

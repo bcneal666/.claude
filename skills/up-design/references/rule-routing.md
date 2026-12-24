@@ -23,8 +23,6 @@ Every correction the user makes is taste the agent lacked. Unwritten, the next s
 4. **Write for an agent that was not here.** No "like we discussed" or "the card from earlier"; name the component class, the value, the token, the file.
 5. **No preference expressed → no rule.** A run where the user expressed no design preference writes nothing; that is a normal result, not a failure.
 
-Handling when a lint rule finds violations in existing code: in-scope files → fix them; out-of-scope → set the rule to warn and record the count in the report. The CLAUDE.md / AGENTS.md pointer to DESIGN.md is added directly (section 6).
-
 ## 2. Collect, filter, generalize
 
 **Collect.** Read this conversation from the first turn. Explicit corrections are the minority; look for all five signals:

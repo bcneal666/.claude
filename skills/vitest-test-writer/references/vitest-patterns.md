@@ -52,7 +52,6 @@ const Client = vi.fn(function () {
 
 ## Async and timers
 
-- Without `await` on `.rejects` / `.resolves`, the assertion runs after the test ends: before Vitest 5 the test passes no matter what; Vitest 5 fails it.
 - Fake timers fake `Date` and `performance.now()` (not `process.nextTick` or `queueMicrotask`). Date logic: pin the clock after `vi.useFakeTimers()` with `vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))`. Pair `vi.useFakeTimers()` with `vi.useRealTimers()` in `afterEach`; await timer-driven promises via `vi.advanceTimersByTimeAsync`.
 
 ## Fixtures and environment
