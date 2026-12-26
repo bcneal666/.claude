@@ -1,6 +1,6 @@
 # Technical and on-page SEO audit
 
-This file is for AUDIT in up-seo Stage 2: list each finding with its file path (or URL) and fix; edit nothing, because the user picks fixes after the stage. Read it once, at the start of Stage 2.
+Stage 2 audit: list each finding with its file path (or URL) and fix; edit nothing. Read once.
 
 Scope is what project files or plain HTTP can show. hreflang, locale canonicals and URLs, LocalBusiness: see international-local.md. AI-crawler robots groups, `llms.txt` and citable structure are Stage 1's (ai-visibility.md); a finding Stage 1 already listed (client-rendered content, client-injected JSON-LD, fake `lastmod`) is not repeated here.
 
@@ -109,7 +109,7 @@ Items read: check → finding → fix (priority; the format and scale are in SKI
 - Missing or boilerplate (`React App`, `Vite + React`, `Create Next App`, `Home`, `Untitled`) → a real title. (high) A bare `Home` title on the homepage is also §2's no-derivable-target-query case: report one finding, and the query is needs user.
 - One string across routes (root title never overridden; dynamic route without `generateMetadata`/`useSeoMeta`) → per-page from route data. (high if most pages, else medium)
 - Title and description lengths here and below count a CJK or full-width character as 2 (house heuristic, **inferred**), so a normal `zh-TW` title is not "too short".
-- Under ~30 characters, or over ~60 characters (~580 px) → rewrite; Google truncates by pixel width, so key words go in the first 50. 30–49 characters is fine. (low)
+- Under ~30 characters, or over ~60 characters (~580 px) → rewrite; Google truncates by pixel width, so key words go in the first 50. 30–60 characters is fine. (low)
 - Title suffix or pattern differs across templates (a shared `| Brand` on under ~60% of pages) → one pattern from one helper. (low)
 - Title, H1, slug and description on different topics, or a year, "free" or count the page doesn't deliver → align; change the title, not the slug. (medium)
 - Google rewrites titles that are far over width, stuffed, repeating boilerplate (`| Brand | Brand Blog | Home`) or generic, often to the H1: shorten, and keep the title close to the H1 (identical is fine). (medium)

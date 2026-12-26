@@ -91,6 +91,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Fake small caps and `font-synthesis`, layout thrash in handlers, a scroll-reveal curve fix, a screen-verification procedure and a Grep tells appendix
 - Px `line-height` on scalable text, and hand-written drags that ignore `pointercancel`
 - A 保留 list of what must not change, so a fix does not flatten what works
+- A browser walk (console errors, content still hidden after scrolling, focus behind fixed bars, larger root font at 320px), stretched-image and overlapping-text probes, IME guards on every Enter handler, and Tailwind v4 bare-HSL theme colors
 
 </details>
 

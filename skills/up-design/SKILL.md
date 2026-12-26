@@ -1,6 +1,6 @@
 ---
 name: up-design
-description: "One UI diagnose-and-polish pass on the current front-end project: report layout, mobile, performance and animation problems, fix them, record the user's rules in lint, DESIGN.md or a project skill."
+description: "Diagnose and polish the current front-end project in one pass: fix layout, mobile, performance and animation problems, write a report, and record the user's rules in lint, DESIGN.md or a project skill."
 argument-hint: "[--full] [--m]"
 disable-model-invocation: true
 ---
@@ -59,7 +59,7 @@ Natural-language equivalents count as arguments: 「全面檢查」 = `--full`, 
 
    It creates `./up-design/` (first run or directory missing), ensures the directory is not ignored by `.gitignore`, decides this run's mode and scope, and creates this run's report from the template. Output JSON: `project_root`, `is_git`, `head`, `mode`, `reason`, `mobile`, `uses_sonner`, `last_run`, `file_count`, `files`, `created_state_dir`, `gitignore` (`status`, `actions`, `warnings`), `waivers` (`count`, `invalid`, `over_limit`), `has_inventory`, `atmosphere` (null when unset), `report_path`, `uses_ai` (true when `package.json` or an in-scope file shows an AI SDK). Do all later work under `project_root`.
 
-2. `gitignore.status` is `still_ignored` → fix `.gitignore` by hand per `warnings` and record it in the report.
+2. `gitignore.status` is `still_ignored` → fix `.gitignore` by hand per `warnings` and record it in the report. `skipped` → `project_root` is `~/.claude`, which ignores `up-design/` on purpose: leave `.gitignore` as is (exception to the version-control rule in Boundaries).
 3. Tell the user in one sentence the mode, reason and file count, then start without waiting for confirmation: manual trigger already means consent.
 4. Read `references/design-judgment.md` as the judgment baseline for the whole run.
 5. Read existing project rules: lint config, `DESIGN.md`, `.claude/skills/design-*/`, `CLAUDE.md` / `AGENTS.md`, `.claude/rules/*.md`, design tokens (CSS variables, tailwind config). Follow them all run; on conflict with the references' defaults they win, being the user's explicit preference for this project.
@@ -68,7 +68,7 @@ Natural-language equivalents count as arguments: 「全面檢查」 = `--full`, 
 6. Read `references/system-drift.md`, then build the project's own picture: full mode or `has_inventory` false → `node <skill-dir>/scripts/inventory.mjs --write`; quick mode with an inventory → it is compared at step 2.3. Settle the atmosphere dials per that reference (a value the user wrote in `DESIGN.md` from item 5 above, else the product-type default) and store them; write the three values and their source in the report header. This is observation, not a rule. Do not stop to ask.
 7. Read `references/ux-rules.md` and `references/criteria.md`. They are diagnostic baselines, not project rules (see Boundaries). Priority: project rules (incl. an atmosphere the user wrote in `DESIGN.md`) > ux-rules > modern-web-guidance > criteria and the other references; list conflicts in the report.
 
-**Screen verification** (step 2 baseline, step 4 final; same method so they compare): procedure in `references/rendered-checks.md` §0 (screenshots at four widths, probe, layout shift, overlays). No dev server or screenshot capability → code only, mark affected items 「未驗證（無畫面）」; a "looks better" without screenshots is not a verified fix, and screen verification is not a precondition for passing.
+**Screen verification** (step 2 baseline, step 4 final; same method so they compare): procedure in `references/rendered-checks.md` §0 (screenshots at four widths, probe, layout shift, overlays, walk). No dev server or screenshot capability → code only, mark affected items 「未驗證（無畫面）」; a "looks better" without screenshots is not a verified fix, and screen verification is not a precondition for passing.
 
 **modern-web-guidance**: fixes writing HTML / CSS / client JS that uses a platform feature → first look up guides per `references/modern-web-guidance.md` (scope, skip cases, report section live there); carry key points into step 3 animation work.
 
@@ -93,7 +93,7 @@ Find problems only; edit no file. A `.ts` / `.js` file clearly unrelated to UI i
 3. **Static design**:
    - Score per `references/criteria.md`: "auto-fix" items → 「穩定性」; "report-only" items (originality, visual hierarchy, color ratio, layout) → 「設計建議（未套用）」. A criterion conflicting with a project rule is not a gap; list it as a conflict.
    - **Drift check** per `references/system-drift.md` §2 (full mode, or inventory first written this run: the stored inventory; quick mode with an earlier inventory: `inventory.mjs --compare`). Exact token swaps (each match's `swap_as`, §3) are auto-fix → 「穩定性」; everything else drift finds → 「設計建議（未套用）」.
-   - Probe `consistency` findings (button and link looks, heading scale and alignment, misalignment, nested boxes, contrast) join here, listed once with drift.
+   - Probe `consistency` findings (button and link looks, heading scale and alignment, misalignment, nested boxes, contrast, stretched images, overlapping text) join here, listed once with drift.
    - A `DESIGN.md` with YAML frontmatter: check each `X` / `on-X` color pair (`primary` / `on-primary`, `surface` / `on-surface`, `error` / `on-error`) for ≥ 4.5:1; a failing pair is a suggestion naming the pair and ratio, never an edit to the frontmatter.
 4. **shadcn audit** (conditional): run only if the project root has `components.json` and `package.json` dependencies include `react`; otherwise note 「非 shadcn 專案，略過」. Run `npx -y @shadscan/cli --json` in the project root (do not `cd`), save output to the scratchpad, parse JSON regardless of exit code; command failure (offline, unsupported structure) → record reason and continue. Categories: foundation, interaction, states, accessibility, forms, production-polish. Do not use `--apply`, `setup`, `mcp`, and do not install its hook, skill or MCP: this step is read-only. Each item = one gap with rule id and `file:line`; critical/high → high priority, medium → medium, low → low; list duplicates of other diagnoses once; animation items merge into animation fixes.
 5. **Worst-case data** (`stress-mobile.md` §1): overflow, truncation, empty states, extreme data. Skip when no data-rendering component is in scope. **Layout shift** (§4): content that moves unprompted (fonts, images, async data, button labels, banners, hydration).
@@ -121,6 +121,7 @@ Run right after the diagnosis sections are written; do not ask the user: they wa
 2. Re-measure performance per `motion-audit.md` §A. Regression → list in report; no overall regression → update `up-design/perf-baseline.md` per `assets/perf-baseline-template.md` (first write creates it from the template), so the next run's baseline only improves.
 3. Screen acceptance: recapture per "Screen verification" and compare with the step 2 baseline for layout regressions from this run. Any regression below (screenshots, probe, layout shift) → fix once and recapture; still regressing → unresolved, no further loop.
    - Preserve list: check every item against the baseline screenshots and probe output. Changed → revert once; still different → 「未解決」. Record the result in the report's 「保留」 table.
+   - Walk: repeat `rendered-checks.md` §0 step 6; a new console error or failed request is a regression.
    - Probe: rerun with the identical command, compare finding counts per section (`rendered-checks.md` §1), fill the report's 「渲染實測」.
    - Layout shift: re-read the scores with the same method (`stress-mobile.md` §4); a higher score or a new moved element is a regression.
    - shadscan items fixed → rerun the same command, compare score and remaining items.

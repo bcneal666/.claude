@@ -2,25 +2,25 @@
 
 Consult before writing HTML / CSS / client JS that uses a platform feature: dialog / popover, container query, dark mode, forms, scrollbar, images and LCP, accessibility, view transition, scroll-driven animation, `@starting-style`, `content-visibility`, CWV. Training data holds obsolete patterns; the guides are current. Pure backend, tooling config, copy edits: skip.
 
-Runner: `npx -y modern-web-guidance@latest …` (`pnpx modern-web-guidance@latest …` when pnpm is available, no `-y`; Windows `npx.cmd`). Needs network. Hangs offline → retry with `npx --offline …`.
+Runner: `npx -y modern-web-guidance@latest …` (`pnpx modern-web-guidance@latest …` when pnpm is available, no `-y`; Windows `npx.cmd`). Needs network. Every call takes `--telemetry=false` (otherwise queries and guide ids are sent to Google). Hangs offline → retry with `npx --offline …`.
 
 ## 1. Search
 
 One query per feature, 2–5 English words, `<verb> + <UI/platform object>`. No framework, library or project nouns. Split compound tasks. Translate intent into the implied primitive (`"confirm dialog"`, not `"confirm destructive action"`; `"date picker input"`, not `"pick a date"`).
 
 ```sh
-npx -y modern-web-guidance@latest search "light dismiss dialog"
+npx -y modern-web-guidance@latest search "light dismiss dialog" --telemetry=false
 ```
 
-Returns `[{ "id", "description" }]`. Judge by `description`. Weak or empty → rephrase once with the concrete component noun (`dialog`, `popover`, `table`, `form`), then `list` as last resort. Still nothing → implement normally, note it in the report.
+Returns `[{ "id", "description" }]`. Judge by `description`. Weak or empty → rephrase once with the concrete component noun (`dialog`, `popover`, `table`, `form`), then `list --categories` and `list -c <name>` as last resort. Still nothing → implement normally, note it in the report.
 
 ## 2. Retrieve
 
 ```sh
-npx -y modern-web-guidance@latest retrieve "<id>,<id>"
+npx -y modern-web-guidance@latest retrieve "<id>,<id>" --telemetry=false
 ```
 
-Take the matching use-case guides plus any discipline guide that applies (`html`, `css`, `js`, `forms`, `accessibility`, `color`, `performance`, `security`). Output > 9.5 KB is saved to a temp file → read it in full with the Read tool.
+Take the matching use-case guides plus any discipline guide that applies (`html`, `css`, `js`, `forms`, `accessibility`, `color`, `motion`, `typography`, `performance`, `security`). Output > 9.5 KB is saved to a temp file → read it in full with the Read tool.
 
 ## 3. Apply and verify
 

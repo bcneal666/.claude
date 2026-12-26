@@ -1,6 +1,6 @@
 # Search Console checks
 
-This file is for AUDIT, read only with Search Console data (a `.csv` export, or a live read as below): §0–§1 in step 1 (Stage 1's top-3 rule needs the brand split), the rest in Stage 2. List each finding with its page or query and fix; edit nothing, because the user picks first. Never invent volumes, positions or CTR: every number comes from the data. "Export" below means either source.
+Audit only, read only with Search Console data (a `.csv` export, or a live read as below): §0–§1 in step 1 (Stage 1's top-3 rule needs the brand split), the rest in Stage 2. List each finding with its page or query and fix. Never invent volumes, positions or CTR: every number comes from the data. "Export" below means either source.
 
 A finding here is **verified** only for what the data shows (impressions, position, CTR); why a page underperforms stays **inferred** until Search Console or the live page confirms it.
 
@@ -96,8 +96,8 @@ Needs two exports of the same shape. Order them by the date range or the file's 
 - First check position and CTR on the declined row. Position fell → the page lost ground: content age (§3 date and statistic check), then a sibling or new page taking the query (§7).
 - Position held but CTR fell → title or snippet change (technical-onpage.md §3), or an AI Overview ahead of the result (needs live verification).
 - Page gone from the later file but routed and indexable → needs live verification (URL Inspection).
-- Rows that grew: list them as the pattern to repeat; leave them untouched. (medium)
+- Rows that grew: list them as the pattern to repeat; leave them untouched.
 
 ## Report
 
-One line per finding in the SKILL.md Finding format, with the export evidence (impressions, position, CTR) in the issue. Open the section with the shape, row count, range, non-brand share and any truncation. List the checks skipped and why. With neither CSV nor live data the whole file is skipped and the gap is listed as needs user.
+One line per finding in the SKILL.md Finding format, with the export evidence (impressions, position, CTR) in the issue. Open the section with the shape, row count, range, non-brand share and any truncation. List the checks skipped and why.

@@ -12,7 +12,8 @@
 // gitignore (what was done about .gitignore), has_inventory and atmosphere
 // (from up-design/system.json; null when none).
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { SKILL_DIR, STATE_DIR, git, hasFlag, nowParts, printJson, toPosix } from "./_common.mjs";
 import { computeScope } from "./scope.mjs";
@@ -42,7 +43,18 @@ function describe(hits) {
   return hits.map((h) => `${h.source}:${h.line} ${h.pattern}`).join(", ");
 }
 
+// ~/.claude is a config repo that ignores up-design/ on purpose: leave its .gitignore alone.
+function isUserConfigDir(root) {
+  try {
+    const home = path.join(os.homedir(), ".claude");
+    return path.relative(realpathSync.native(home), realpathSync.native(root)) === "";
+  } catch {
+    return false; // no ~/.claude on this machine
+  }
+}
+
 function fixGitignore(root) {
+  if (isUserConfigDir(root)) return { status: "skipped", actions: [], warnings: [] };
   const report = { status: "ok", actions: [], warnings: [] };
   const gitignore = path.join(root, ".gitignore");
   const isRootGitignore = (src) => path.resolve(root, src) === path.resolve(gitignore);

@@ -11,7 +11,7 @@ It adds only what `ux-rules.md` and `criteria.md` lack; where they cover a point
 
 Decide in order; stop at the first "no".
 
-1. **Frequency.** High-frequency and keyboard-triggered actions: see ux-rules §12. Surfaces used tens of times a day (hover, list navigation): remove motion or cut it to a color/opacity change, because repetition turns any delay into friction. Keep delight for rare or first-time moments (onboarding, finishing setup).
+1. **Frequency.** Repetition turns any delay into friction. 100+/day or keyboard-initiated (shortcuts, command palette): no animation. Tens/day (hover, list navigation): remove, or cut to a color/opacity or press cue; tab content and list rows switch without enter/exit (ux-rules §12). Occasional (dialog, drawer, toast): standard. Rare or first-time (onboarding, success): delight allowed.
 2. **Purpose.** Keep motion only for spatial consistency (enter and exit along one path), state indication (a morph shows what changed), explanation, feedback (a press confirms input), or preventing a jarring jump. "Looks nice" on a frequent surface is a removal candidate.
 3. **Easing**, then **duration** (section 2).
 
@@ -21,12 +21,7 @@ Match motion to the product (work tool: crisp and fast; playful consumer app: so
 
 ## 2. Easing and duration
 
-Concrete curves and durations: `motion-audit.md` §C (diagnosis), `motion-build.md` A5 (implementation), `motion-review.md` 3.2–3.3 (verification). Principles:
-
-- Easing (built-in `ease-out` / `ease-in-out` keywords are too weak for deliberate motion, use the project token or the A5 curve): entering or exiting → the ease-out curve; moving or morphing on screen → the ease-in-out curve; hover and color → `ease`; constant motion (marquee, progress) → linear; unsure → the ease-out curve. `ease-in` on UI starts slow exactly when the user is watching, so it feels slower than ease-out at the same duration.
-- Keep UI motion under 300ms except modals, drawers, sheets and toasts; shorter motion (and a faster spinner) makes the app feel faster at identical load time.
-- Make exit faster than enter (e.g. 250ms in, 200ms out): the user has already decided to leave.
-- Be slow where the user decides, fast where the system responds: hold-to-confirm: values in `motion-build.md` D8, behavior in ux-rules §7.
+Curve mapping, literals and the duration table: `motion-build.md` A5 (diagnosis `motion-audit.md` §C, verification `motion-review.md` 3.2–3.3). Principles: shorter motion (and a faster spinner) makes the app feel faster at identical load time; exit faster than enter (e.g. 250ms in, 200ms out) because the user has already decided to leave; slow where the user decides, fast where the system responds (hold-to-confirm: `motion-build.md` D8, ux-rules §7).
 
 ## 3. Component polish
 

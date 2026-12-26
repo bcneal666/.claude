@@ -14,6 +14,7 @@ Tablet / desktop Dialog, mobile Drawer: each project wraps its own. Switch `Dial
 - Width decides layout (Dialog vs Drawer, table vs cards); pointer capability decides interaction. Detect touch with `(hover)`/`(pointer)` media queries or `pointer-coarse:`; never `navigator.userAgent`, never infer from width (iPad has touch and mouse). Width hook only for layout switching, never for hover or click behavior.
 - Acceptance widths 375/768/1024/1440 + real device. Emulators miss sticky hover, tap delay, safe area, soft keyboard; checked only at tablet / desktop widths = not done.
 - 320px page must not scroll horizontally (WCAG 1.4.10 reflow); blocks that scroll internally (tables, code) excepted. 320 is a reflow check only, not an acceptance width.
+- Never hide sideways scroll with `overflow-x: hidden`/`clip` on `html`, `body` or the root layout: content past the edge becomes unreachable and the 320px check passes falsely; fix the element that is too wide (report-only).
 - Narrow widths keep the same functions; only how much is visible changes. Actions move into a menu or Drawer on mobile, never dropped.
 
 ## 2. Overlays and pickers: mobile always bottom Drawer
@@ -98,6 +99,8 @@ Mobile keeps no floating dropdown, menu, Popover.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
 - Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry; an action that exists only in a right-click menu (`onContextMenu`, a ContextMenu) also needs a visible entry, since touch has no right-click (new UI → 「未解決」). Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
 - Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; email, username, code and ID fields add `spellcheck="false"` (auto-fix: attribute only); `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
+- Verification code, card number, phone number: one field, not one box per digit with auto-advance; codes, card numbers and postal codes are never `type="number"` (drops leading zeros). Report-only; merging split boxes → 「未解決」.
+- Inputs that submit or autofill have a meaningful `name` (report-only: it can change the submitted payload).
 - Checkbox and Radio: the `<label>` wraps the control or uses `htmlFor` + `id`, so label and control are one hit target with no dead zone between them. A missing association is auto-fix; restructuring the layout is report-only.
 - `autoFocus` / `autofocus`: only when that input is the page's single task (login, search page), at most one per page, and fine pointer only; coarse pointer must not auto-focus (opens the keyboard, scrolls the page). Removing it changes behavior, so report-only.
 - Never disable zoom: no `user-scalable=no`, `maximum-scale=1`.
@@ -109,6 +112,7 @@ Mobile keeps no floating dropdown, menu, Popover.
   - No submit during IME composition (`event.isComposing` or `keyCode === 229`; CJK candidate selection with Enter would submit by mistake).
   - Multi-line fields in ordinary forms do not enable Enter-to-submit.
 - During composition, live search, autocomplete, character count also pause (`onChange` fires while composing; query sent mid-bopomofo): check `isComposing` (or `compositionstart`/`compositionend`), handle after composition ends.
+- Every custom `keydown` handler acting on Enter (search, inline rename, tag input, command palette, dialog field), not only chat, carries the same `event.isComposing || keyCode === 229` guard; auto-fix. Native form submission needs none.
 - Live search: debounce ~300ms; new query cancels old request with `AbortController`, show only the latest query's results; clear button when there is content; the placeholder or a heading names what is searched ("搜尋工單"), so the scope is not a guess.
 
 ## 6. Form behavior
@@ -127,6 +131,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - A form shows success only after the request answers. `action="#"` or an empty `action`, or `preventDefault()` followed by a success state with no request, is a fake success (report only; wiring a real endpoint is the user's call).
 - Error messages say what happened and what to do ("Email 格式不正確，請檢查是否漏了 @"), not just "格式錯誤" or an error code.
 - File upload: state accepted formats and size limit first, validate client-side after file selection; show progress, cancellable; failure retryable. Chat input supports paste and drag-drop.
+- Multi-step form: entering a step focuses its heading, going back keeps entered data, the current step carries `aria-current="step"` (auto-fix), inactive steps are `hidden` or `inert` (the rest report-only).
 
 ## 7. Gestures
 
@@ -250,6 +255,7 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - Decorative background video and looping animation stop under `prefers-reduced-motion` (no `autoplay`, still poster shown); auto-fix by adding the reduced-motion branch. An `autoPlay` `<video>` also needs `muted` and `playsInline` (otherwise iOS refuses to autoplay or opens it full screen): adding them is auto-fix; a missing `poster` asset → 「未解決」.
 - Reduced motion never leaves content hidden: entrance start states (`opacity: 0`) apply only when the animation will run; under `prefers-reduced-motion` everything shows at its final state.
 - Content never depends on a scroll observer to appear: `whileInView` / `IntersectionObserver` reveals start hidden (`opacity: 0`) only when the reveal can run, and show their final state if the observer never fires, JS fails or the element is already in the first viewport. Grep `whileInView`, `IntersectionObserver` near an initial `opacity: 0`; a fallback style is auto-fix, restructuring the reveal → 「未解決」.
+- An `IntersectionObserver` `threshold: 1` (Motion `amount: "all"`) on an element taller than the viewport never fires; 0.1–0.2 does (report-only).
 
 ## 13. Accessibility
 
@@ -268,18 +274,22 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - Hover, active and focus states are more prominent than the resting state (higher contrast or weight), never fainter (report-only).
 - Meaningful video and audio have `<track kind="captions">` or a transcript (missing assets → 「未解決」); decorative video is `aria-hidden` and has no `controls` in the tab order (auto-fix).
 - Toggles expose state: menu/disclosure buttons `aria-expanded`, toggle buttons `aria-pressed`. Composite widgets (tabs, menu, listbox) come from the project's primitives; do not hand-roll their keyboard handling.
+- An `aria-label` on a control with visible text contains that text verbatim (WCAG 2.5.3); `aria-hidden="true"` never sits on a focusable element or its ancestor (closed or `inert` overlays aside). Report-only.
+- A permanently rendered but hidden error is still read on focus: point `aria-describedby` at it only while the field is invalid (auto-fix when an error state already exists).
+- A horizontally scrolling region with nothing focusable inside (table wrapper, code block, card row) needs `tabindex="0"`, `role="region"` and a name so keyboard users can scroll it (report-only: the name is content).
+- Text must survive WCAG 1.4.12 spacing (line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em, paragraph 2em): buttons, badges, tabs and cards holding text use `min-height`, not fixed `height` (report-only).
 - System preferences beyond motion: `:root` declares `color-scheme: light dark` (or the scheme the app supports) so native controls, scrollbars and form fields follow dark mode (a native `<select>` also gets explicit `background-color` and `color`, or the Windows dropdown list stays light; report-only); under `forced-colors: active` borders, focus rings and state stay visible (no information carried only by `background`/`box-shadow`; use `outline`/`border` or `CanvasText`/`Highlight` system colors), and decorative backgrounds may drop.
 
 ## Grep tells (step 2.2 method)
 
 Not a 14th section: the code patterns to grep or read for, each tagged with the section whose verdict it feeds. A hit is a candidate; confirm in context before calling it a gap.
 
-- §1, §8: `100vh` / `h-screen`; missing `viewport-fit=cover` / safe-area.
+- §1, §8: `overflow-x: hidden` / `overflow-x-hidden` on `html`, `body` or the root layout; `100vh` / `h-screen`; missing `viewport-fit=cover` / safe-area.
 - §2: a floating Select / Menu / Popover with no mobile Drawer branch; a confirm dialog on an undoable action.
-- §5: `user-scalable=no`; missing `inputmode`; actions shown only on hover; `onContextMenu` with no visible entry; Enter-submit without an `isComposing` guard; `autoFocus`; an email / username / code field without `spellCheck`.
+- §5: `user-scalable=no`; missing `inputmode`; actions shown only on hover; `onContextMenu` with no visible entry; an Enter `keydown` handler without an `isComposing` guard; `type="number"` for a code, card or zip; `maxLength={1}` inputs in a `.map(`; `autoFocus`; an email / username / code field without `spellCheck`.
 - §6: missing `autocomplete`; `onPaste` with `preventDefault`; `value=` with no `onChange`; `action="#"` or `preventDefault` then a success state with no request; `suppressHydrationWarning` (rule: `stress-mobile.md` §4).
 - §9: a permission request (`getUserMedia`, `geolocation.getCurrentPosition` / `watchPosition`, `Notification.requestPermission`, `clipboard.read`) fired on mount or at module top level; an `<iframe>` without a size; a font `preload` without `crossorigin` (rule: `stress-mobile.md` §4); `font-display: block` (rule: `criteria.md` Typography); `initial={{ opacity: 0 }}` on first-screen server-rendered content (rule: `motion-audit.md` §B).
-- §10: `onClick` + `router.push` instead of `<a>`; `target="_blank"` without `rel`; a current nav item without `aria-current`.
+- §10: `onClick` + `router.push` instead of `<a>`; `target="_blank"` without `rel`; a current nav item or form step without `aria-current`.
 - §11: 「確定」「OK」 as button text.
-- §12: `transition` on `font-weight` (rule: `motion-audit.md` §A); a `whileInView` / `IntersectionObserver` reveal with no visible fallback; an animated `<svg>` without `transform-box` (rule: `motion-build.md` A4); `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch (rule: `design-judgment.md` §6); an `autoPlay` `<video>` without `muted` / `playsInline`.
-- §13: icon buttons without `aria-label`; clickable `div`; a px `line-height` (`line-height: 20px`, `leading-[20px]`) on scalable text; a native `<select>` with no colors under a dark theme.
+- §12: `transition` on `font-weight` (rule: `motion-audit.md` §A); a `whileInView` / `IntersectionObserver` reveal with no visible fallback; `threshold: 1` / `amount: "all"`; an animated `<svg>` without `transform-box` (rule: `motion-build.md` A4); `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch (rule: `design-judgment.md` §6); an `autoPlay` `<video>` without `muted` / `playsInline`.
+- §13: icon buttons without `aria-label`; `aria-label` differing from visible text; `aria-hidden` around focusables; `overflow-x-auto` with nothing focusable; clickable `div`; a px `line-height` (`line-height: 20px`, `leading-[20px]`) on scalable text; a native `<select>` with no colors under a dark theme.

@@ -1,6 +1,6 @@
 ---
 name: up-seo
-description: Run one SEO pass on the current project in three stages (AI-search visibility, technical and on-page audit, programmatic opportunities) with one shared context; the user picks fixes after each stage. Optional site URL, @path scope and Search Console data (.csv exports, else a read-only live read when a Search Console tool is connected).
+description: "One SEO pass on the current project: AI-search visibility, technical and on-page audit, programmatic plan; you pick fixes after each stage. Takes an optional site URL, @path scope and Search Console .csv exports (else a read-only live read when connected)."
 argument-hint: "[url] [@path ...] [@search-console.csv [@later.csv]]"
 disable-model-invocation: true
 ---
@@ -31,7 +31,7 @@ Arguments: `$ARGUMENTS`
    - Detect framework, i18n/locales, rendering mode, local presence (visible address, `areaServed`, location routes), sitemap/robots/`llms.txt` sources, and site URL (config, `metadataBase`, sitemap, package homepage) when none given. Still unknown → ask once.
    - Search Console data, carried through every stage (Stage 1's top-3 rule uses it, so run `references/search-console.md` §0–§1 now):
      - A `@path` ending `.csv` is an export, not scope. Two `.csv` files of the same shape are an earlier and a later period; of different shapes (Queries + Pages), one period.
-     - No `.csv` → live read (`references/search-console.md`), only when a connected Search Console tool lists a property covering the site URL; else skip without reading the file or asking.
+     - No `.csv` → live read (`references/search-console.md`), only when a connected Search Console tool lists a property covering the site URL; else skip without reading the file or asking, and list the missing data as needs user in the summary.
      - "CSV" or "export" below includes live data.
    - Print a short context block: URL, framework, locales, rendering mode, local business (yes/no/unknown), scope. Carry it through every stage.
 
@@ -70,6 +70,5 @@ These keep a one-shot pass inspectable and safe for the user's site.
 - Invent no volumes, rankings or competitor data; every number comes from the project, an export, a Search Console tool or a fetched response.
 - An observation is not a cause: a crawler warning, similar content or uneven rankings is no evidence of a penalty or of exclusion from the index, and missing data means no record, not a problem.
 - No `git commit`, `git push` or deploy: the user inspects the working tree and ships it themselves.
-- Follow AdSense policy from the project CLAUDE.md (if present): no thin, duplicated or auto-spun pages, and no ad-placement changes that violate the policy, since a policy strike costs more than any SEO gain.
-- Do not apply for a new AdSense account or add ad networks.
+- Follow AdSense policy from the project CLAUDE.md (if present): no thin, duplicated or auto-spun pages and no violating ad-placement changes, since a policy strike costs more than any SEO gain. Never apply for a new AdSense account or add ad networks.
 - Edit only files in scope; out-of-scope problems go in the summary.

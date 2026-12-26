@@ -18,7 +18,16 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { STATE_DIR, flagValue, hasFlag, head, nowParts, printJson, projectRoot, toPosix } from "./_common.mjs";
+import {
+  STATE_DIR,
+  flagValue,
+  hasFlag,
+  head,
+  nowParts,
+  printJson,
+  projectRoot,
+  toPosix,
+} from "./_common.mjs";
 import { computeScope, isUiFile, walkFiles } from "./scope.mjs";
 
 const MAX_LOCATIONS = 3;
@@ -29,11 +38,35 @@ const PROPS = {
   fontFamily: ["font-family", "fontFamily"],
   fontWeight: ["font-weight", "fontWeight"],
   spacing: [
-    "padding", "padding-top", "padding-right", "padding-bottom", "padding-left", "padding-inline", "padding-block",
-    "margin", "margin-top", "margin-right", "margin-bottom", "margin-left", "margin-inline", "margin-block",
-    "gap", "row-gap", "column-gap",
-    "padding", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
-    "margin", "marginTop", "marginRight", "marginBottom", "marginLeft", "rowGap", "columnGap",
+    "padding",
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "padding-inline",
+    "padding-block",
+    "margin",
+    "margin-top",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+    "margin-inline",
+    "margin-block",
+    "gap",
+    "row-gap",
+    "column-gap",
+    "padding",
+    "paddingTop",
+    "paddingRight",
+    "paddingBottom",
+    "paddingLeft",
+    "margin",
+    "marginTop",
+    "marginRight",
+    "marginBottom",
+    "marginLeft",
+    "rowGap",
+    "columnGap",
   ],
   radius: ["border-radius", "borderRadius"],
   lineHeight: ["line-height", "lineHeight"],
@@ -42,8 +75,13 @@ const PROPS = {
   shadow: ["box-shadow", "boxShadow"],
   zIndex: ["z-index", "zIndex"],
 };
-const PROP_TO_CATEGORY = new Map(Object.entries(PROPS).flatMap(([cat, names]) => names.map((n) => [n, cat])));
-const PROP_RE = new RegExp(`(?<![\\w-])(${[...PROP_TO_CATEGORY.keys()].sort((a, b) => b.length - a.length).join("|")})\\s*:\\s*((?:(?!,\\s*[A-Za-z-]+\\s*:)[^;{}\\n])+)`, "g");
+const PROP_TO_CATEGORY = new Map(
+  Object.entries(PROPS).flatMap(([cat, names]) => names.map((n) => [n, cat])),
+);
+const PROP_RE = new RegExp(
+  `(?<![\\w-])(${[...PROP_TO_CATEGORY.keys()].sort((a, b) => b.length - a.length).join("|")})\\s*:\\s*((?:(?!,\\s*[A-Za-z-]+\\s*:)[^;{}\\n])+)`,
+  "g",
+);
 const TOKEN_RE = /(?<![\w-])(--[\w-]+)\s*:\s*([^;{}\n]+)/g;
 // SCSS / Less variables count as tokens in preprocessor files only ($x in JS is a template or jQuery, @x is an at-rule).
 const PRE_TOKEN_RE = /(?<![\w-])([$@][\w-]+)\s*:\s*([^;{}\n]+)/g;
@@ -51,18 +89,27 @@ const PRE_FILE_RE = /\.(?:scss|sass|less)$/i;
 const STYLE_FILE_RE = /\.(?:css|pcss|scss|sass|less)$/i;
 const ALIAS_RE = /^var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)$/;
 // shadcn v3 stores colors as bare HSL channels: `--primary: 221.2 83.2% 53.3%`.
-const CHANNELS_RE = /^-?[\d.]+(?:deg)?\s+[\d.]+%\s+[\d.]+%(?:\s*\/\s*[\d.]+%?)?$/;
-const BREAKPOINT_RE = /\(\s*(?:(?:min|max)-width\s*:|width\s*[<>]=?)\s*([\d.]+)(px|em|rem)\s*\)/g;
-const DARK_RE = /\.dark\b|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?dark|prefers-color-scheme:\s*dark|\[class[~*^$]?=["']?dark/i;
-const LIGHT_RE = /:root|\bhtml\b|\bbody\b|@theme|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?light/i;
-const HEX_RE = /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
-const COLOR_FN_RE = /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\([^)]*\)/gi;
+const CHANNELS_RE =
+  /^-?[\d.]+(?:deg)?\s+[\d.]+%\s+[\d.]+%(?:\s*\/\s*[\d.]+%?)?$/;
+const BREAKPOINT_RE =
+  /\(\s*(?:(?:min|max)-width\s*:|width\s*[<>]=?)\s*([\d.]+)(px|em|rem)\s*\)/g;
+const DARK_RE =
+  /\.dark\b|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?dark|prefers-color-scheme:\s*dark|\[class[~*^$]?=["']?dark/i;
+const LIGHT_RE =
+  /:root|\bhtml\b|\bbody\b|@theme|\[data-(?:theme|mode)\s*[~|^$*]?=\s*["']?light/i;
+const HEX_RE =
+  /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
+const COLOR_FN_RE =
+  /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\([^)]*\)/gi;
 // A hex string compared against (`theme === "#fff"`, `case "#fff":`) is a value being tested, not a style, so it is not a color literal and never gets swapped.
-const COMPARED_HEX_RE = /(?:[!=]==?\s*|\bcase\s+)["'`]#[0-9a-fA-F]{3,8}["'`]|["'`]#[0-9a-fA-F]{3,8}["'`]\s*[!=]==?/g;
-const NOT_COLOR_CONTEXT = /\b(?:href|to|id|src|htmlFor|for)\s*=\s*["'{]*\s*["']?#/;
+const COMPARED_HEX_RE =
+  /(?:[!=]==?\s*|\bcase\s+)["'`]#[0-9a-fA-F]{3,8}["'`]|["'`]#[0-9a-fA-F]{3,8}["'`]\s*[!=]==?/g;
+const NOT_COLOR_CONTEXT =
+  /\b(?:href|to|id|src|htmlFor|for)\s*=\s*["'{]*\s*["']?#/;
 const MOTION_LINE = /\b(?:transition|animation|duration|easing|ease)\b/i;
 const DURATION_RE = /(?<![\w.#-])(\d*\.?\d+)(ms|s)\b/g;
-const EASING_RE = /cubic-bezier\([^)]*\)|\bease-in-out\b|\bease-in\b|\bease-out\b|\blinear\(|\blinear\b|\bease\b|\bspring\b/g;
+const EASING_RE =
+  /cubic-bezier\([^)]*\)|\bease-in-out\b|\bease-in\b|\bease-out\b|\blinear\(|\blinear\b|\bease\b|\bspring\b/g;
 
 /** Canonical form so equal values compare equal: lowercase hex, collapsed spaces, no !important, no quotes. */
 function normalize(value) {
@@ -86,7 +133,14 @@ function scopeSnapshots(text) {
   const stack = [];
   let seg = 0;
   for (const m of text.matchAll(/[{};]/g)) {
-    if (m[0] === "{") stack.push(text.slice(seg, m.index).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim());
+    if (m[0] === "{")
+      stack.push(
+        text
+          .slice(seg, m.index)
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\s+/g, " ")
+          .trim(),
+      );
     else if (m[0] === "}") stack.pop();
     seg = m.index + 1;
     snaps.push([seg, stack.join(" > ")]);
@@ -129,16 +183,24 @@ function parseColor(value) {
     const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
     return [...rgb, h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
   }
-  m = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/);
+  m = v.match(
+    /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/,
+  );
   if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), parseAlpha(m[4])];
-  m = v.match(/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?\s*\)/);
+  m = v.match(
+    /^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?\s*\)/,
+  );
   if (m) {
     const h = ((Number(m[1]) % 360) + 360) % 360;
     const sat = Number(m[2]) / 100;
     const l = Number(m[3]) / 100;
     const f = (n) => {
       const k = (n + h / 30) % 12;
-      return Math.round(255 * (l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+      return Math.round(
+        255 *
+          (l -
+            sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))),
+      );
     };
     return [f(0), f(8), f(4), parseAlpha(m[4])];
   }
@@ -147,7 +209,8 @@ function parseColor(value) {
 
 function contrast(a, b) {
   const lum = ([r, g, bl]) => {
-    const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const f = (c) =>
+      (c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl);
   };
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
@@ -156,7 +219,12 @@ function contrast(a, b) {
 
 function isComment(line) {
   const t = line.trim();
-  return t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("<!--");
+  return (
+    t.startsWith("//") ||
+    t.startsWith("*") ||
+    t.startsWith("/*") ||
+    t.startsWith("<!--")
+  );
 }
 
 function addTo(map, category, value, loc) {
@@ -172,7 +240,8 @@ function addTo(map, category, value, loc) {
 }
 
 // Tailwind neutral families (gray/slate/zinc/neutral/stone) used in utility classes; more than one is drift.
-const NEUTRAL_RE = /(?<![\w-])(?:bg|text|border|ring|divide|fill|stroke|outline|placeholder|from|to|via)-(gray|slate|zinc|neutral|stone)-\d{2,3}(?![\w-])/g;
+const NEUTRAL_RE =
+  /(?<![\w-])(?:bg|text|border|ring|divide|fill|stroke|outline|placeholder|from|to|via)-(gray|slate|zinc|neutral|stone)-\d{2,3}(?![\w-])/g;
 
 // Icon packages, grouped by family. More than one family across package.json and imports is drift.
 const ICON_FAMILIES = [
@@ -189,11 +258,14 @@ const ICON_FAMILIES = [
   ["bootstrap-icons", /^bootstrap-icons$/],
 ];
 const IMPORT_RE = /(?:from\s+|require\(\s*|import\s+)["']([^"']+)["']/g;
-const iconFamily = (pkg) => ICON_FAMILIES.find(([, re]) => re.test(pkg))?.[0] ?? null;
+const iconFamily = (pkg) =>
+  ICON_FAMILIES.find(([, re]) => re.test(pkg))?.[0] ?? null;
 
 function declaredIconFamilies(root) {
   try {
-    const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+    const pkg = JSON.parse(
+      readFileSync(path.join(root, "package.json"), "utf8"),
+    );
     const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
     return [...new Set(names.map(iconFamily).filter(Boolean))].sort();
   } catch {
@@ -215,7 +287,8 @@ function scan(root, files) {
   const neutrals = new Map();
   const icons = new Map();
   const bump = (map, key, loc) => {
-    const e = map.get(key) ?? map.set(key, { count: 0, locations: [] }).get(key);
+    const e =
+      map.get(key) ?? map.set(key, { count: 0, locations: [] }).get(key);
     e.count++;
     if (e.locations.length < MAX_LOCATIONS) e.locations.push(loc);
   };
@@ -234,7 +307,9 @@ function scan(root, files) {
       const loc = `${rel}:${i + 1}`;
       const tokenSpans = [];
 
-      const tokenRes = PRE_FILE_RE.test(rel) ? [TOKEN_RE, PRE_TOKEN_RE] : [TOKEN_RE];
+      const tokenRes = PRE_FILE_RE.test(rel)
+        ? [TOKEN_RE, PRE_TOKEN_RE]
+        : [TOKEN_RE];
       for (const re of tokenRes) {
         for (const m of line.matchAll(re)) {
           const plain = normalize(m[2]);
@@ -243,7 +318,18 @@ function scan(root, files) {
           const scope = snaps ? scopeAt(snaps, lineStart[i] + m.index) : "";
           const alias = value.match(ALIAS_RE);
           if (alias) aliases.push({ name: m[1], alias: alias[1], loc, scope });
-          else if (value && !value.includes("var(") && !/^[$@][\w-]+$/.test(value)) tokens.push({ name: m[1], value, loc, scope, ...(format && { format }) });
+          else if (
+            value &&
+            !value.includes("var(") &&
+            !/^[$@][\w-]+$/.test(value)
+          )
+            tokens.push({
+              name: m[1],
+              value,
+              loc,
+              scope,
+              ...(format && { format }),
+            });
           tokenSpans.push([m.index, m.index + m[0].length]);
         }
       }
@@ -252,12 +338,21 @@ function scan(root, files) {
       for (const m of line.matchAll(PROP_RE)) {
         if (inToken(m.index)) continue;
         const value = normalize(m[2]);
-        if (value.includes("var(") || /^(inherit|initial|unset|none|auto|0)$/.test(value)) continue;
-        if (PROP_TO_CATEGORY.get(m[1]) === "maxWidth" && /^(100%|fit-content|max-content|min-content)$/.test(value)) continue;
+        if (
+          value.includes("var(") ||
+          /^(inherit|initial|unset|none|auto|0)$/.test(value)
+        )
+          continue;
+        if (
+          PROP_TO_CATEGORY.get(m[1]) === "maxWidth" &&
+          /^(100%|fit-content|max-content|min-content)$/.test(value)
+        )
+          continue;
         addTo(literals, PROP_TO_CATEGORY.get(m[1]), value, loc);
       }
 
-      for (const m of line.matchAll(BREAKPOINT_RE)) addTo(literals, "breakpoint", `${toPx(m[1], m[2])}px`, loc);
+      for (const m of line.matchAll(BREAKPOINT_RE))
+        addTo(literals, "breakpoint", `${toPx(m[1], m[2])}px`, loc);
       for (const m of line.matchAll(NEUTRAL_RE)) bump(neutrals, m[1], loc);
       for (const m of line.matchAll(IMPORT_RE)) {
         const fam = iconFamily(m[1]);
@@ -265,33 +360,75 @@ function scan(root, files) {
       }
 
       if (!NOT_COLOR_CONTEXT.test(line)) {
-        const compared = [...line.matchAll(COMPARED_HEX_RE)].map((c) => [c.index, c.index + c[0].length]);
+        const compared = [...line.matchAll(COMPARED_HEX_RE)].map((c) => [
+          c.index,
+          c.index + c[0].length,
+        ]);
         for (const m of line.matchAll(HEX_RE))
-          if (!inToken(m.index) && !compared.some(([s, e]) => m.index >= s && m.index < e)) addTo(literals, "color", normalize(m[0]), loc);
+          if (
+            !inToken(m.index) &&
+            !compared.some(([s, e]) => m.index >= s && m.index < e)
+          )
+            addTo(literals, "color", normalize(m[0]), loc);
       }
-      for (const m of line.matchAll(COLOR_FN_RE)) if (!inToken(m.index)) addTo(literals, "color", normalize(m[0]), loc);
+      for (const m of line.matchAll(COLOR_FN_RE))
+        if (!inToken(m.index)) addTo(literals, "color", normalize(m[0]), loc);
 
       if (MOTION_LINE.test(line) && !tokenSpans.length) {
-        for (const m of line.matchAll(DURATION_RE)) addTo(literals, "duration", `${m[1]}${m[2]}`, loc);
-        for (const m of line.matchAll(EASING_RE)) addTo(literals, "easing", normalize(m[0]), loc);
+        for (const m of line.matchAll(DURATION_RE))
+          addTo(literals, "duration", `${m[1]}${m[2]}`, loc);
+        for (const m of line.matchAll(EASING_RE))
+          addTo(literals, "easing", normalize(m[0]), loc);
       }
     });
   }
   // One level of `--a: var(--b)`: a token that points at another takes its value (same scope first), so exact swaps and parity see it.
   for (const a of aliases) {
-    const target = tokens.find((t) => t.name === a.alias && t.scope === a.scope) ?? tokens.find((t) => t.name === a.alias);
-    if (target) tokens.push({ name: a.name, value: target.value, loc: a.loc, scope: a.scope, alias_of: a.alias, ...(target.format && { format: target.format }) });
+    const target =
+      tokens.find((t) => t.name === a.alias && t.scope === a.scope) ??
+      tokens.find((t) => t.name === a.alias);
+    if (target)
+      tokens.push({
+        name: a.name,
+        value: target.value,
+        loc: a.loc,
+        scope: a.scope,
+        alias_of: a.alias,
+        ...(target.format && { format: target.format }),
+      });
   }
-  return { literals, tokens, neutrals, icons };
+  const invalidThemeColors = tokens
+    .filter(isBrokenThemeColor)
+    .map((t) => ({ name: t.name, alias_of: t.alias_of ?? null, loc: t.loc }));
+  return {
+    literals,
+    tokens: tokens.filter((t) => !isBrokenThemeColor(t)),
+    neutrals,
+    icons,
+    invalidThemeColors,
+  };
 }
+
+// Tailwind v4 reads `@theme` --color-* as a finished color: bare channels there (direct or through var()) paint nothing.
+const isBrokenThemeColor = (t) =>
+  t.format === "channels" &&
+  t.name.startsWith("--color-") &&
+  /@theme/.test(t.scope ?? "");
 
 function byCategory(entries) {
   const out = {};
   for (const e of entries) {
-    (out[e.category] ??= []).push({ value: e.value, count: e.count, locations: e.locations });
+    (out[e.category] ??= []).push({
+      value: e.value,
+      count: e.count,
+      locations: e.locations,
+    });
   }
-  for (const list of Object.values(out)) list.sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+  for (const list of Object.values(out))
+    list.sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+  return Object.fromEntries(
+    Object.entries(out).sort(([a], [b]) => a.localeCompare(b)),
+  );
 }
 
 /** Literals whose value equals a token's value exactly: the only safe auto-fix swaps. */
@@ -303,7 +440,11 @@ function exactTokenMatches(literals, tokens) {
   }
   // What the literal becomes: a channels token keeps its color function (`hsl(var(--x))`); `$x` / `@x` only inside a preprocessor file that already imports its definition.
   const swapAs = (name, format, value) =>
-    /^[$@]/.test(name) ? name : format === "channels" ? `${value.slice(0, value.indexOf("("))}(var(${name}))` : `var(${name})`;
+    /^[$@]/.test(name)
+      ? name
+      : format === "channels"
+        ? `${value.slice(0, value.indexOf("("))}(var(${name}))`
+        : `var(${name})`;
   const matches = [];
   for (const e of literals.values()) {
     const names = byValue.get(e.value);
@@ -327,7 +468,11 @@ function dedupeTokens(tokens) {
     const key = `${t.name}@${t.scope ?? ""}=${t.value}`;
     if (!seen.has(key)) seen.set(key, t);
   }
-  return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name) || (a.scope ?? "").localeCompare(b.scope ?? ""));
+  return [...seen.values()].sort(
+    (a, b) =>
+      a.name.localeCompare(b.name) ||
+      (a.scope ?? "").localeCompare(b.scope ?? ""),
+  );
 }
 
 function listFiles(root) {
@@ -350,10 +495,14 @@ function writeSystem(file, data) {
 }
 
 function tailwindConfigs(root) {
-  return walkFiles(root).filter((f) => /(^|\/)tailwind\.config\.[cm]?[jt]s$/.test(f)).sort();
+  return walkFiles(root)
+    .filter((f) => /(^|\/)tailwind\.config\.[cm]?[jt]s$/.test(f))
+    .sort();
 }
 
-const isColorValue = (v) => /^#[0-9a-f]{3,8}$/i.test(v) || /^(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/i.test(v);
+const isColorValue = (v) =>
+  /^#[0-9a-f]{3,8}$/i.test(v) ||
+  /^(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/i.test(v);
 
 /** Light/dark parity of color tokens and foreground-pair contrast read from the stylesheets. Report-only. */
 function themeChecks(tokens) {
@@ -364,11 +513,30 @@ function themeChecks(tokens) {
     if (DARK_RE.test(t.scope)) dark.set(t.name, t.value);
     else if (LIGHT_RE.test(t.scope)) light.set(t.name, t.value);
   }
-  const out = { has_dark: dark.size > 0, light_count: light.size, dark_count: dark.size, missing_in_dark: [], pair_failures: [], unparsed_pairs: 0 };
-  if (dark.size) out.missing_in_dark = [...light.keys()].filter((n) => !dark.has(n)).sort().slice(0, 30);
-  for (const [theme, map] of [["light", light], ["dark", dark]]) {
+  const out = {
+    has_dark: dark.size > 0,
+    light_count: light.size,
+    dark_count: dark.size,
+    missing_in_dark: [],
+    pair_failures: [],
+    unparsed_pairs: 0,
+  };
+  if (dark.size)
+    out.missing_in_dark = [...light.keys()]
+      .filter((n) => !dark.has(n))
+      .sort()
+      .slice(0, 30);
+  for (const [theme, map] of [
+    ["light", light],
+    ["dark", dark],
+  ]) {
     for (const [fg, fgValue] of map) {
-      const bgName = fg === "--foreground" ? "--background" : fg.endsWith("-foreground") ? fg.slice(0, -"-foreground".length) : null;
+      const bgName =
+        fg === "--foreground"
+          ? "--background"
+          : fg.endsWith("-foreground")
+            ? fg.slice(0, -"-foreground".length)
+            : null;
       if (!bgName || !map.has(bgName)) continue;
       const a = parseColor(fgValue);
       const b = parseColor(map.get(bgName));
@@ -376,9 +544,16 @@ function themeChecks(tokens) {
         out.unparsed_pairs++;
         continue;
       }
-      const fgOver = a[3] < 1 ? [0, 1, 2].map((i) => a[3] * a[i] + (1 - a[3]) * b[i]) : a;
+      const fgOver =
+        a[3] < 1 ? [0, 1, 2].map((i) => a[3] * a[i] + (1 - a[3]) * b[i]) : a;
       const ratio = Math.round(contrast(fgOver, b) * 100) / 100;
-      if (ratio < 4.5) out.pair_failures.push({ theme, foreground: fg, background: bgName, ratio });
+      if (ratio < 4.5)
+        out.pair_failures.push({
+          theme,
+          foreground: fg,
+          background: bgName,
+          ratio,
+        });
     }
   }
   return out;
@@ -401,7 +576,8 @@ function readDesignScale(root) {
     const m = raw.match(/^(\s*)([\w-]+)\s*:\s*(.*)$/);
     if (!m) continue;
     const indent = m[1].length;
-    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
+    while (stack.length > 1 && stack[stack.length - 1].indent >= indent)
+      stack.pop();
     const parent = stack[stack.length - 1].obj;
     const val = m[3].trim().replace(/^["']|["']$/g, "");
     if (val === "") {
@@ -421,18 +597,27 @@ function readDesignScale(root) {
     return [...out];
   };
   const scale = {
-    radius: Object.values(doc.rounded ?? {}).filter((v) => typeof v === "string"),
+    radius: Object.values(doc.rounded ?? {}).filter(
+      (v) => typeof v === "string",
+    ),
     fontSize: collect(doc.typography, ["fontSize"]),
     lineHeight: collect(doc.typography, ["lineHeight"]),
     letterSpacing: collect(doc.typography, ["letterSpacing"]),
-    spacing: Object.values(doc.spacing ?? {}).filter((v) => typeof v === "string"),
-    spacing_unit: typeof doc.spacing?.unit === "string" ? doc.spacing.unit : null,
+    spacing: Object.values(doc.spacing ?? {}).filter(
+      (v) => typeof v === "string",
+    ),
+    spacing_unit:
+      typeof doc.spacing?.unit === "string" ? doc.spacing.unit : null,
   };
-  return Object.values(scale).some((v) => (Array.isArray(v) ? v.length : v)) ? scale : null;
+  return Object.values(scale).some((v) => (Array.isArray(v) ? v.length : v))
+    ? scale
+    : null;
 }
 
 const dimPx = (v) => {
-  const m = String(v).trim().match(/^(-?[\d.]+)(px|rem|em)$/);
+  const m = String(v)
+    .trim()
+    .match(/^(-?[\d.]+)(px|rem|em)$/);
   return m ? toPx(m[1], m[2]) : null;
 };
 
@@ -455,14 +640,23 @@ function offScale(literals, scale) {
       if (e.category === "spacing" && unit && px % unit === 0) return false;
       return true;
     });
-    if (bad) out.push({ category: e.category, value: e.value, count: e.count, locations: e.locations });
+    if (bad)
+      out.push({
+        category: e.category,
+        value: e.value,
+        count: e.count,
+        locations: e.locations,
+      });
   }
   return out.sort((a, b) => b.count - a.count);
 }
 
 function buildInventory(root, isGit) {
   const files = listFiles(root);
-  const { literals, tokens, neutrals, icons } = scan(root, files);
+  const { literals, tokens, neutrals, icons, invalidThemeColors } = scan(
+    root,
+    files,
+  );
   const uniqueTokens = dedupeTokens(tokens);
   const designScale = readDesignScale(root);
   const declared = declaredIconFamilies(root);
@@ -478,9 +672,13 @@ function buildInventory(root, isGit) {
     values: byCategory(literals.values()),
     exact_token_matches: exactTokenMatches(literals, uniqueTokens),
     theme: themeChecks(uniqueTokens),
+    invalid_theme_colors: invalidThemeColors,
     design_scale: designScale,
     off_scale: offScale(literals, designScale),
-    tailwind_neutrals: { families: summarize(neutrals), mixed: neutrals.size > 1 },
+    tailwind_neutrals: {
+      families: summarize(neutrals),
+      mixed: neutrals.size > 1,
+    },
     icon_libs: { declared, imported, mixed: iconSet.size > 1 },
   };
 }
@@ -489,12 +687,15 @@ function parseAtmosphere(arg) {
   const out = {};
   for (const part of arg.split(",")) {
     const [k, v] = part.split("=").map((s) => s.trim());
-    if (!["density", "variance", "motion"].includes(k)) throw new Error(`unknown axis: ${k}`);
+    if (!["density", "variance", "motion"].includes(k))
+      throw new Error(`unknown axis: ${k}`);
     const n = Number(v);
-    if (!Number.isInteger(n) || n < 1 || n > 10) throw new Error(`${k} must be an integer 1-10`);
+    if (!Number.isInteger(n) || n < 1 || n > 10)
+      throw new Error(`${k} must be an integer 1-10`);
     out[k] = n;
   }
-  for (const k of ["density", "variance", "motion"]) if (!(k in out)) throw new Error(`missing axis: ${k}`);
+  for (const k of ["density", "variance", "motion"])
+    if (!(k in out)) throw new Error(`missing axis: ${k}`);
   return out;
 }
 
@@ -505,8 +706,14 @@ function main() {
   const atmosphereArg = flagValue("--atmosphere");
   if (atmosphereArg !== undefined) {
     const source = flagValue("--source") ?? "inferred";
-    if (!["inferred", "user"].includes(source)) throw new Error("--source must be inferred or user");
-    const atmosphere = { ...parseAtmosphere(atmosphereArg), source, basis: flagValue("--basis") ?? "", set_at: nowParts().iso };
+    if (!["inferred", "user"].includes(source))
+      throw new Error("--source must be inferred or user");
+    const atmosphere = {
+      ...parseAtmosphere(atmosphereArg),
+      source,
+      basis: flagValue("--basis") ?? "",
+      set_at: nowParts().iso,
+    };
     // An inferred motion score is a conservative cap, never above 4.
     if (source === "inferred" && atmosphere.motion > 4) atmosphere.motion = 4;
     const next = { schema_version: 1, ...(sys.data ?? {}), atmosphere };
@@ -517,26 +724,54 @@ function main() {
 
   if (hasFlag("--compare")) {
     if (!sys.data?.inventory) {
-      printJson({ has_inventory: false, note: "no stored inventory; run with --write on a full or first run" });
+      printJson({
+        has_inventory: false,
+        note: "no stored inventory; run with --write on a full or first run",
+      });
       return;
     }
     const scope = computeScope({});
-    const { literals, tokens, neutrals, icons } = scan(root, scope.files);
+    const { literals, tokens, neutrals, icons, invalidThemeColors } = scan(
+      root,
+      scope.files,
+    );
     const stored = sys.data.inventory;
-    const seen = new Set(Object.entries(stored.values ?? {}).flatMap(([cat, list]) => list.map((e) => `${cat}\u0000${e.value}`)));
-    const fresh = [...literals.values()].filter((e) => !seen.has(`${e.category}\u0000${e.value}`));
+    const seen = new Set(
+      Object.entries(stored.values ?? {}).flatMap(([cat, list]) =>
+        list.map((e) => `${cat}\u0000${e.value}`),
+      ),
+    );
+    const fresh = [...literals.values()].filter(
+      (e) => !seen.has(`${e.category}\u0000${e.value}`),
+    );
     // Tokens are matched against the stored token list plus tokens defined in these files.
-    const allTokens = dedupeTokens([...(stored.tokens ?? []), ...tokens]);
+    const allTokens = dedupeTokens([
+      ...(stored.tokens ?? []).filter((t) => !isBrokenThemeColor(t)),
+      ...tokens,
+    ]);
     printJson({
       has_inventory: true,
       scanned_files: scope.file_count,
       new_values: byCategory(fresh),
       exact_token_matches: exactTokenMatches(literals, allTokens),
-      off_scale: offScale(literals, stored.design_scale ?? readDesignScale(root)),
+      invalid_theme_colors: invalidThemeColors,
+      off_scale: offScale(
+        literals,
+        stored.design_scale ?? readDesignScale(root),
+      ),
       // Families the stored inventory has not seen (older inventories lack these keys: everything is then new).
-      new_neutral_families: summarize(neutrals).filter((e) => !(stored.tailwind_neutrals?.families ?? []).some((o) => o.family === e.family)),
+      new_neutral_families: summarize(neutrals).filter(
+        (e) =>
+          !(stored.tailwind_neutrals?.families ?? []).some(
+            (o) => o.family === e.family,
+          ),
+      ),
       new_icon_families: summarize(icons).filter(
-        (e) => !(stored.icon_libs?.declared ?? []).includes(e.family) && !(stored.icon_libs?.imported ?? []).some((o) => o.family === e.family),
+        (e) =>
+          !(stored.icon_libs?.declared ?? []).includes(e.family) &&
+          !(stored.icon_libs?.imported ?? []).some(
+            (o) => o.family === e.family,
+          ),
       ),
     });
     return;
@@ -550,12 +785,26 @@ function main() {
       wrote: toPosix(path.relative(root, sys.file)),
       file_count: inventory.file_count,
       token_count: inventory.token_count,
-      categories: Object.fromEntries(Object.entries(inventory.values).map(([k, v]) => [k, v.length])),
+      categories: Object.fromEntries(
+        Object.entries(inventory.values).map(([k, v]) => [k, v.length]),
+      ),
       exact_token_matches: inventory.exact_token_matches,
-      theme: { has_dark: inventory.theme.has_dark, missing_in_dark: inventory.theme.missing_in_dark, pair_failures: inventory.theme.pair_failures },
+      invalid_theme_colors: inventory.invalid_theme_colors,
+      theme: {
+        has_dark: inventory.theme.has_dark,
+        missing_in_dark: inventory.theme.missing_in_dark,
+        pair_failures: inventory.theme.pair_failures,
+      },
       off_scale: inventory.off_scale,
-      neutral_families: inventory.tailwind_neutrals.families.map((e) => e.family),
-      icon_families: [...new Set([...inventory.icon_libs.declared, ...inventory.icon_libs.imported.map((e) => e.family)])].sort(),
+      neutral_families: inventory.tailwind_neutrals.families.map(
+        (e) => e.family,
+      ),
+      icon_families: [
+        ...new Set([
+          ...inventory.icon_libs.declared,
+          ...inventory.icon_libs.imported.map((e) => e.family),
+        ]),
+      ].sort(),
       kept_keys: Object.keys(sys.data ?? {}).filter((k) => k !== "inventory"),
     });
     return;

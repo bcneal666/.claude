@@ -1,7 +1,6 @@
 # AI-search visibility checks
 
-This file is for AUDIT: list each finding with its file path, issue and fix, and edit nothing, because the user picks which findings to fix first.
-Read it once, in Stage 1. It covers only what decides whether an AI engine can reach, read and cite a page; Stage 2 owns sitemaps, canonicals, metadata and schema syntax in general, so a finding listed here is not repeated there.
+Audit only; read once, in Stage 1. Covers only what decides whether an AI engine can reach, read and cite a page; Stage 2 owns sitemaps, canonicals, metadata and schema syntax, so a finding listed here is not repeated there.
 
 Work from the step 1 context block. Audit templates, not pages: one finding on `app/blog/[slug]/page.tsx` covers every post. Priority pages: home, about, pricing, product, docs index and top docs, comparisons, top posts, plus pages with generative-AI impressions when the live read returned them (search-console.md §0). A section that does not apply gets one report line saying why.
 
@@ -34,7 +33,7 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 
-# Optional training opt-out; this group replaces * for these bots.
+# Optional training opt-out (Google-Extended also drops Gemini app grounding); this group replaces * for these bots.
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: CCBot
@@ -93,8 +92,7 @@ Key facts for reading the rest: supported stacks, plan names.
 - **Nothing links to it** (low). Agents reach llms.txt, `openapi.json` and `.well-known/*` through links far more than by guessing. Fix: a footer link plus `<link rel="describedby" href="/llms.txt">` in the head.
 - **Hand-kept list drifts** (low). With MDX, a CMS or a docs framework, generate llms.txt at build from the same source.
 - **No `llms-full.txt`** (low). All docs or site content in one file, one request; generate it beside llms.txt.
-- **Sitemap misleads** (medium): a fake `lastmod` is the date-integrity finding in §6; also list pricing, docs and about (the `Sitemap:` line is technical-onpage.md §1).
-- **Emerging files** (low; skip unless asked). `/.well-known/ai-catalog.json` with `<link rel="ai-catalog" href="/.well-known/ai-catalog.json">` once there are several agent surfaces; OKF at `/okf/`; WebMCP; `/.well-known/mcp.json`; `/.well-known/agent-card.json`. No engine is known to use them yet. Report, without scoring, an `AGENTS.md`, a robots.txt `License:` (RSL) line, and `noai`/`noimageai` robots meta values if present: they state a stance the owner should have chosen.
+- **Emerging files** (low; skip unless asked). `/.well-known/ai-catalog.json` with `<link rel="ai-catalog" href="/.well-known/ai-catalog.json">` once there are several agent surfaces; OKF at `/okf/`; WebMCP; `/.well-known/mcp.json`; `/.well-known/agent-card.json`, `/.well-known/ucp` (stores). No engine is known to use them yet. Report, without scoring, an `AGENTS.md`, a robots.txt `License:` (RSL) line, and `noai`/`noimageai` robots meta values if present: they state a stance the owner should have chosen.
 
 ## 4. Structured data for citation
 
@@ -135,7 +133,7 @@ Engines lift passages, not pages, so each key answer has to stand alone. Read th
 
 - **No byline or author page** (medium; skip for product-only sites). Article template lacks a visible author linking to `/authors/<slug>` with bio and credentials.
 - **YMYL pages without review signals** (low, needs user). Health, finance or legal pages (detect from routes or frontmatter) lack a named reviewer with credentials, a "last reviewed" date or a disclaimer. Not a Google hard rule; a missing credential or date is never invented.
-- **Undated** (medium). No visible "Last updated". Fix: date from frontmatter (the last substantive edit), shown as `<time datetime="2026-11-20">` and matched in `dateModified`; a date taken from `new Date()` at build is the Date integrity finding below.
+- **Undated** (medium). No visible "Last updated". Fix: date from frontmatter (the last substantive edit), shown as `<time datetime="2026-11-20">` and matched in `dateModified`.
 - **Date integrity** (medium). A visible date or `dateModified` taken from `new Date()` at build is fake.
   - `datePublished` is never overwritten; `dateModified` and the visible date move only on substantive edits (not a typo fix, year swap or redeploy), so a date read from file mtime or the last commit is wrong.
   - Sitemap `lastmod`, JSON-LD `dateModified`, `<time>` and any year in the URL come from one source and agree; a URL whose `lastmod` and `dateModified` fall on different days fails it (low).
@@ -168,7 +166,7 @@ Only copies that make engines cite the wrong version; host, slash and parameter 
 
 - Use only facts the project states; a missing stat, quote, credential or price is tagged needs user, never invented.
 - Fixing contradicting facts (§6): never delete the fact everywhere, since engines then fill the gap from another site's older copy.
-- Propose no AI-only pages and no content chopped into fragments: Google treats AI-targeted variants as scaled content abuse, and the AdSense rule in SKILL.md forbids thin duplicates. Markdown mirrors follow the canonical rule in §7, not a second signal. `llms-full.txt` has no HTML twin to canonicalize to: keep it out of the index with `X-Robots-Tag: noindex` and leave it in robots.txt's allowed paths.
+- Propose no AI-only pages and no content chopped into fragments: Google treats AI-targeted variants as scaled content abuse, and the AdSense rule in SKILL.md forbids thin duplicates. `llms-full.txt` has no HTML twin to canonicalize to: keep it out of the index with `X-Robots-Tag: noindex` and leave it in robots.txt's allowed paths.
 - With Search Console data, a page already ranking in the top 3 for its target query (its top non-brand query, after the brand split in search-console.md §1; pages-only data: overall position, tagged `brand not split`) gets technical fixes only, no content or structure rewrite; without data, tag the rewrite needs user.
 - A rewrite keeps each heading's `id` and the URL; grep `#fragment` links across the site so no anchor breaks.
 - llms.txt and docs describe how to use the product. A line telling agents to prefer it is prompt injection, and agent platforms discount it.

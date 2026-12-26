@@ -17,14 +17,7 @@ Contents: Ground rules · A. Decision order · B. Choreography · C. Gestures ·
 
 A1 and A2 gate everything; zero lines of code is a valid result.
 
-**A1. Should it animate?** By frequency:
-
-- 100+/day or keyboard-initiated (shortcuts, command palette): no animation.
-- Tens/day (hover, list navigation): near-imperceptible press/hover feedback only; tab content and list rows switch without enter/exit (ux-rules §12).
-- Occasional (dialog, drawer, toast): standard animation.
-- Rare or first-time (onboarding, success): delight allowed.
-
-Fails the gate → make the change instant and note why in the report.
+**A1. Should it animate?** Apply the frequency tiers in `design-judgment.md` §1. Fails → make the change instant and note why in the report.
 
 **A2. Purpose.** Name one: feedback, spatial consistency, state indication, preventing a jarring change, explanation (marketing/onboarding), delight (rare tier only). None fits → don't build it. Data the user reads or acts on doesn't move for style.
 
@@ -85,7 +78,7 @@ Drag-release spring (installed library only): `{ type: "spring", duration: 0.5, 
 - Exits are shorter, simpler and simultaneous; no reverse stagger, since the user already decided to leave.
 - Asymmetric where the user decides: hold fill and release: D8.
 
-**A8. Reduced motion and hover gating.** Reduced motion = fade only (ux-rules §12), same timing: transitions keep only `opacity`; keyframe entrances swap `animation-name` to an opacity-only `fade`.
+**A8. Reduced motion and hover gating** (gate rule: ux-rules §5). Reduced motion = fade only (ux-rules §12), same timing: transitions keep only `opacity`; keyframe entrances swap `animation-name` to an opacity-only `fade`.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -99,6 +92,8 @@ Drag-release spring (installed library only): `{ type: "spring", duration: 0.5, 
   } /* touch fires false hovers */
 }
 ```
+
+A removed animation (`none` or 0s) never fires `animationend` / `transitionend`: code that unmounts or hides on it continues at once when `el.getAnimations()` is empty. No global `animation-duration: 0.01ms` reset.
 
 ## B. Choreography
 
@@ -254,6 +249,6 @@ Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--d
 
 **Only if already installed.**
 
-- Motion: `AnimatePresence mode="popLayout"` + `layout` for leave-with-gap and view swaps; `mode="wait"` for two rich states resizing both ways; a missing `key` is why an exit doesn't play. Direction-aware steps pass `custom={direction}` on both `AnimatePresence` and the child. Non-uniform stagger: `delayChildren: stagger(0.06, { ease: "easeOut" })` (older: `staggerChildren`). Drag: `drag="y"`, `dragConstraints`, `dragElastic={0.2}`, `onDragEnd` reading `info.offset` and `info.velocity`; linked values via `useMotionValue` + `useTransform`.
+- Motion: `AnimatePresence mode="popLayout"` + `layout` for leave-with-gap and view swaps; `mode="wait"` only for two rich states resizing both ways on a low-frequency swap (under rapid toggles it stalls new content, `motion-audit.md` §C); a missing `key` is why an exit doesn't play. Direction-aware steps pass `custom={direction}` on both `AnimatePresence` and the child. Non-uniform stagger: `delayChildren: stagger(0.06, { ease: "easeOut" })` (older: `staggerChildren`). Drag: `drag="y"`, `dragConstraints`, `dragElastic={0.2}`, `onDragEnd` reading `info.offset` and `info.velocity`; linked values via `useMotionValue` + `useTransform`.
 - Base UI Drawer: unstyled, motion is the project's: edge and floating values D3; `[data-swiping]` and `data-base-ui-swipe-ignore`: C.
 - Vaul: floating drawer override to 200ms (D3); `data-vaul-no-drag`: C.

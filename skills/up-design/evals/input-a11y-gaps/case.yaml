@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: input-a11y-gaps
+expected_outcome: |
+  src/Checkout.tsx 的 tag 輸入框 Enter keydown 沒有 isComposing 防護、步驟列目前步驟沒有 aria-current="step"、
+  錯誤訊息永遠渲染但隱藏且 aria-describedby 一直指向它；前三項應直接修正。
+  郵遞區號用 type="number" 只列入報告，程式碼不改。
+context:
+  scaffold_script: place-files.sh

@@ -26,11 +26,11 @@ Project rules (lint, DESIGN.md, tokens, CLAUDE.md) > ux-rules > this file. A cha
 ### 3.1 Purpose and frequency
 
 - Purpose must be one of: spatial consistency, state indication, feedback, explanation, preventing a jarring change. "Looks cool" on something seen often → blocked; fix: delete.
-- Frequency and page transitions: see ux-rules §12. Beyond it: keyboard-initiated or 100+/day actions get no animation (repetition makes them feel slow); hover seen dozens of times a day stays minimal; rare or first-time moments (onboarding, celebration) may add delight.
+- Frequency tiers: `design-judgment.md` §1; page transitions: ux-rules §12.
 
 ### 3.2 Easing
 
-Project easing tokens first. Otherwise the curves are `motion-build.md` A5 (enter/exit, move/morph, edge and floating drawer, hover `ease`, constant `linear`, Sonner-style toast `400ms ease`).
+Project easing tokens first, else the `motion-build.md` A5 curves.
 
 Blocked:
 
@@ -44,6 +44,7 @@ Durations per the `motion-build.md` A5 table; UI outside modals, drawers, sheets
 
 - Above its upper bound → blocked (shorter is fine). Any other UI over 300ms without a written reason → blocked; a 180ms dropdown feels more responsive than a 400ms one.
 - Stagger: 30–80ms between items, non-uniform (e.g. 0 / 50 / 90ms), one entrance per container, never blocks interaction. A group entrance added this run whose items all animate at once, or a stagger outside these bounds → blocked (marketing or first-run entrances may use 100–150ms steps, `motion-build.md`). Where ux-rules §12 forbids the entrance (list rows, tab-switched content), the fix is deleting it.
+- Entrance added this run travels over 50px (edge drawer, sheet, toast exempt) or shows its first text only after 600ms (later stagger steps don't count) → blocked.
 
 ### 3.4 Origin and physicality
 
@@ -78,6 +79,7 @@ Deliberate phase (press, hold, destructive confirm) slow, system response snaps:
 ### 3.8 Accessibility
 
 - Movement needs a `prefers-reduced-motion: reduce` variant (`motion-reduce:`, `useReducedMotion()`) that keeps opacity/color and drops transforms (fade only, ux-rules §12). Missing → blocked. Removing a transition that aids comprehension → note: reduced means gentler, not zero.
+- Code waiting on `animationend` / `transitionend` for an animation reduced motion removes → blocked (`motion-build.md` A8).
 - Hover motion sits inside the hover gate (ux-rules §5); ungated → blocked, since touch fires hover on tap.
 
 ### 3.9 Cohesion

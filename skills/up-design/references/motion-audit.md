@@ -98,6 +98,7 @@ If the reduced motion no longer carries its purpose, delete it. Retuning curves 
 - **Code waiting for it**: `onAnimationEnd`, `transitionend`, `onExitComplete`, a `setTimeout` sized to a duration. Delete the wait too; without the exit, `AnimatePresence` unmounts at once, so move `onExitComplete` work to the close point.
 - **Layout animation hiding a jump**: `layout` or FLIP may mask a layout shift. List the shift as a 穩定性 item (fixed first) and make this removal depend on it.
 - **Focus moved in an animation callback**: move it immediately.
+- **Kept count-up**: the markup holds the final figure, so no-JS, reduced-motion and crawler views never show 0 (report-only).
 - **Tests and selectors** waiting on animation classes or durations.
 
 **Cleanup it leaves**: unreferenced `@keyframes` and utilities; `motion.div` → `div` where no motion props remain; empty `AnimatePresence`, unused variants; motion imports in files that no longer animate; zero-reference animation entries in Tailwind config or tokens. Library no longer imported → propose dropping it in 「未解決」; don't remove dependencies.
@@ -110,9 +111,10 @@ Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rule
 
 **Easing and duration**
 
-- Enter/exit → ease-out; on-screen move/morph → ease-in-out; hover/color → ease; constant motion (marquee, progress) → linear; default ease-out.
+- Which curve and duration: `motion-build.md` A5 (mapping, literals, table); project tokens first.
 - `ease-in` on UI is always a finding: it starts slow just when the user watches. Bare `ease`/`linear` on entrances is a finding (Sonner-style toasts excepted).
-- Built-in curves are too weak for deliberate motion. Use project tokens; with none, the curve literals and the duration table are `motion-build.md` A5. Other UI stays under 300ms. In a toolbar, tooltips after the first are instant.
+- Built-in curves are too weak for deliberate motion. UI outside modals, drawers, sheets and toasts stays under 300ms. In a toolbar, tooltips after the first are instant.
+- Entrance travel over 50px (edge drawer, sheet, toast exempt) or an entrance whose first text appears after 600ms is a finding (later stagger steps don't count).
 
 **Physicality and origin**
 
@@ -124,7 +126,7 @@ Input: §B's kept-but-poorly-done list and animation gaps queued so far (ux-rule
 **Interruptibility**
 
 - Transitions retarget mid-flight; keyframes restart from zero. Rapid or reversible UI (stacking toasts, toggles, expand/collapse) on `@keyframes` is a finding. Entry without JS: `@starting-style` (fallback: `data-mounted` set in an effect).
-- Causes of a motion that cannot be interrupted, each a finding with its fix: an `isAnimating` guard or a trigger disabled during the animation (delete it); an overlay that keeps catching clicks while it fades out (`pointer-events: none` as soon as closing starts); an old `setTimeout` / `animationend` that fires after quick toggles (cancel it on every change and read the current state before unmounting); a changing `key` or re-applied `initial` that restarts from zero (keep the element mounted and change its state). The rule underneath: state changes on the click, never when the animation ends.
+- Causes of a motion that cannot be interrupted, each a finding with its fix: an `isAnimating` guard or a trigger disabled during the animation (delete it); an overlay that keeps catching clicks while it fades out (`pointer-events: none` as soon as closing starts); an old `setTimeout` / `animationend` that fires after quick toggles (cancel it on every change and read the current state before unmounting); a changing `key` or re-applied `initial` that restarts from zero (keep the element mounted and change its state); `AnimatePresence mode="wait"` on a rapid swap, so new content waits for the old (`popLayout` or `sync`). The rule underneath: state changes on the click, never when the animation ends.
 - Asymmetric timing: deliberate phases (press, hold, destructive confirm) slow, the system's response snaps. Symmetric timing on press-and-hold or a destructive confirm is a finding; a plain click press (`motion-build.md` D1) is symmetric by design.
 - Gestures, only inside the project's existing Drawer or gesture component (ux-rules §7 bans hand-written ones and new packages; else 「未解決」): springs carry velocity, dismissal reads velocity not distance alone, rising friction at boundaries; values in `motion-build.md` A5 and C.
 

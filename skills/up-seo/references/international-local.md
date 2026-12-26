@@ -1,6 +1,6 @@
 # International and local checks
 
-This file is for AUDIT: list findings with file path and fix, and edit nothing, because the user picks what to fix after Stage 2.
+Audit only.
 
 Part 1 runs when the context block lists more than one locale; Part 2 when customers visit a location or the business serves a defined area. A skipped part gets one report line saying why. A finding already in `technical-onpage.md` is listed once, there.
 
@@ -71,10 +71,7 @@ Locale pages with untranslated main content count as duplicates, and Google's he
 - Signals: only nav and footer translated; keys missing and filled by `fallbackLocale`/`fallbackLng`; identical body files across locale folders (`diff -rq content/en content/de`); `generateStaticParams`/`getStaticPaths` emitting every locale for content that exists in one.
 - Word-count thin checks (technical-onpage.md §2) count CJK locales with `Intl.Segmenter`, not whitespace.
 - Fix: translate, or stop generating that locale's route and drop it from hreflang and sitemap. Noindex and cross-language canonicals contradict hreflang, so they are not fixes. (high) at volume, (medium) for a few pages
-
-### 1.6b Wording per market
-
-`zh-TW` and `zh-CN` (or `zh-Hant` and `zh-Hans`) twins whose text differs only by script conversion, with the same vocabulary (軟件 on both, 視頻 on both) → localize the wording and search terms per market (technical-onpage.md §3), or treat the weaker twin as untranslated (§1.6). (medium, **inferred**; the wording is needs user) Same for `en-US`/`en-GB` and `es-ES`/`es-MX` pairs that differ only in spelling.
+- Script-only twins: `zh-TW`/`zh-CN` (or `zh-Hant`/`zh-Hans`) pages with the same vocabulary after script conversion (軟件 and 視頻 on both), or `en-US`/`en-GB` and `es-ES`/`es-MX` pairs differing only in spelling → localize wording and search terms per market (technical-onpage.md §3), or treat the weaker twin as untranslated. (medium, **inferred**; the wording is needs user)
 
 ### 1.7 Locale sitemap
 

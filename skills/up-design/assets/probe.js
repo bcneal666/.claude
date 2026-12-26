@@ -1,4 +1,4 @@
-// up-design rendered-page probe. Runs in the page, returns one JSON-able object. Read-only: touches no DOM.
+// up-design rendered-page probe. Runs in the page, returns one JSON-able object. Read-only: changes no DOM (scrolls for the overlap check, then restores).
 //   agent-browser eval --stdin < <skill-dir>/assets/probe.js
 // Run at 375 and 1440 wide, after the page settled. Findings are leads, not verdicts: open the element
 // (selector + box) before reporting a gap. See references/rendered-checks.md for thresholds and handling.
@@ -256,7 +256,11 @@
     const sat = d / (1 - Math.abs(2 * l - 1));
     if (sat < 0.15) return null;
     let h =
-      mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      mx === r
+        ? ((g - b) / d) % 6
+        : mx === g
+          ? (b - r) / d + 2
+          : (r - g) / d + 4;
     h = (h * 60 + 360) % 360;
     return h;
   };
@@ -272,7 +276,11 @@
       if (b.width < 10 || b.width > 48 || b.height < 10 || b.height > 48)
         continue;
       const link = ic.closest("a[href]");
-      const label = (ic.getAttribute("alt") || ic.getAttribute("aria-label") || "")
+      const label = (
+        ic.getAttribute("alt") ||
+        ic.getAttribute("aria-label") ||
+        ""
+      )
         .toLowerCase()
         .trim();
       if (link && label && text(link).toLowerCase().includes(label)) continue;
@@ -316,7 +324,12 @@
     const n = lineCount(h);
     const limit = h.tagName === "H1" ? (W < 768 ? 3 : 2) : W >= 1024 ? 2 : 99;
     if (n > limit)
-      longHeads.push({ selector: sel(h), lines: n, text: text(h), box: box(h) });
+      longHeads.push({
+        selector: sel(h),
+        lines: n,
+        text: text(h),
+        box: box(h),
+      });
   }
   consistency.heading_lines = cap(longHeads);
 
@@ -325,14 +338,16 @@
   if (document.documentElement.scrollHeight > innerHeight + 40) {
     const padB = Math.max(
       parseFloat(cs(document.body).paddingBottom) || 0,
-      parseFloat(cs(document.querySelector("main") || document.body).paddingBottom) ||
-        0,
+      parseFloat(
+        cs(document.querySelector("main") || document.body).paddingBottom,
+      ) || 0,
       parseFloat(cs(document.documentElement).scrollPaddingBottom) || 0,
     );
     for (const el of document.querySelectorAll("body *")) {
       if (cs(el).position !== "fixed" || !visible(el)) continue;
       const b = el.getBoundingClientRect();
-      if (b.height < 32 || b.width < 120 || innerHeight - b.bottom > 24) continue;
+      if (b.height < 32 || b.width < 120 || innerHeight - b.bottom > 24)
+        continue;
       if (el.closest("[role='dialog'], [aria-modal='true'], dialog")) continue;
       if (padB < b.height)
         covers.push({
@@ -1269,7 +1284,9 @@
       examples: weakButtons.slice(0, 3),
     });
   // The same phrase in three headings, or a closing heading that repeats its own button.
-  const STOP = new Set("the a an of to and in for with your our how what why is are".split(" "));
+  const STOP = new Set(
+    "the a an of to and in for with your our how what why is are".split(" "),
+  );
   const hList = [...document.querySelectorAll("h1,h2,h3")].filter(visible);
   const grams = new Map();
   for (const h of hList) {
@@ -1294,9 +1311,20 @@
   const lastH2 = [...document.querySelectorAll("h2")].filter(visible).pop();
   const closeBtn = lastH2
     ?.closest("section")
-    ?.querySelector('a[class*="btn"], a[class*="button"], button, [role="button"]');
-  if (lastH2 && closeBtn && text(lastH2).toLowerCase() === text(closeBtn).toLowerCase())
-    echoes.push({ phrase: text(lastH2), headings: 1, example: sel(lastH2), close: true });
+    ?.querySelector(
+      'a[class*="btn"], a[class*="button"], button, [role="button"]',
+    );
+  if (
+    lastH2 &&
+    closeBtn &&
+    text(lastH2).toLowerCase() === text(closeBtn).toLowerCase()
+  )
+    echoes.push({
+      phrase: text(lastH2),
+      headings: 1,
+      example: sel(lastH2),
+      close: true,
+    });
   if (echoes.length)
     copy.push({
       id: "heading-echo",
@@ -1334,6 +1362,108 @@
   if (!document.querySelector('link[rel~="icon"]'))
     metaWarn.push("icon-missing");
   const meta = { title: title.slice(0, 60), fail: metaFail, warn: metaWarn };
+
+  // Pictures drawn at another aspect ratio than the file's own (object-fit: fill distorts).
+  const stretched = [];
+  for (const i of document.images) {
+    if (!i.naturalWidth || !i.naturalHeight || !visible(i)) continue;
+    if (/\.svg($|\?)|^data:image\/svg/i.test(i.currentSrc)) continue;
+    const s = cs(i);
+    if (s.objectFit !== "fill" || s.imageRendering === "pixelated") continue;
+    const w =
+      i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    const h =
+      i.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+    if (w < 120 || h < 80) continue;
+    const off = w / h / (i.naturalWidth / i.naturalHeight);
+    if (Math.max(off, 1 / off) > 1.05)
+      stretched.push({
+        selector: sel(i),
+        natural: `${i.naturalWidth}x${i.naturalHeight}`,
+        shown: `${Math.round(w)}x${Math.round(h)}`,
+        box: box(i),
+      });
+  }
+  consistency.stretched_images = cap(stretched);
+
+  // Text or a field with another box painted over it. Runs last: it scrolls the page, then restores it.
+  const floating = (el) => {
+    for (let n = el; n; n = n.parentElement)
+      if (
+        /fixed|sticky/.test(cs(n).position) ||
+        n.matches('dialog,[role="dialog"],[aria-modal="true"]')
+      )
+        return true;
+    return false;
+  };
+  const outOfClip = (el, x, y) => {
+    for (
+      let n = el.parentElement;
+      n && n !== document.body;
+      n = n.parentElement
+    ) {
+      const s = cs(n);
+      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      const b = n.getBoundingClientRect();
+      if (x < b.left || x > b.right || y < b.top || y > b.bottom) return true;
+    }
+    return false;
+  };
+  const lines = [];
+  const range = document.createRange();
+  const targets = nodes
+    .map(({ el }) => el)
+    .concat(
+      [...document.querySelectorAll("input,select,textarea")].filter(visible),
+    );
+  for (const el of new Set(targets.slice(0, 800))) {
+    if (floating(el) || cs(el).pointerEvents === "none") continue;
+    range.selectNodeContents(el);
+    const rects = el.matches("input,select,textarea")
+      ? [el.getBoundingClientRect()]
+      : [...range.getClientRects()];
+    for (const b of rects)
+      if (b.width >= 8 && b.height >= 8)
+        lines.push({
+          el,
+          x: b.left,
+          y: b.top + b.height / 2 + scrollY,
+          w: b.width,
+        });
+  }
+  lines.sort((a, b) => a.y - b.y);
+  const covered = new Map();
+  const startY = scrollY;
+  for (const l of lines) {
+    if (covered.has(l.el)) continue;
+    if (l.y - scrollY < 0 || l.y - scrollY >= innerHeight)
+      scrollTo({ top: l.y - innerHeight / 2, behavior: "instant" });
+    for (const f of [0.2, 0.5, 0.8]) {
+      const x = l.x + l.w * f;
+      const y = l.y - scrollY;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || l.el.contains(hit) || hit.contains(l.el)) continue;
+      // Outside the hit element's own box means a pseudo-element (stretched link, hit area); opacity 0 paints nothing.
+      const h = hit.getBoundingClientRect();
+      if (x < h.left || x > h.right || y < h.top || y > h.bottom) continue;
+      if (cs(hit).opacity === "0") continue;
+      if (
+        floating(hit) ||
+        outOfClip(l.el, x, y) ||
+        hit.closest("label")?.control === l.el
+      )
+        continue;
+      covered.set(l.el, {
+        selector: sel(l.el),
+        by: sel(hit),
+        text: text(l.el),
+        box: box(l.el),
+      });
+      break;
+    }
+  }
+  scrollTo({ top: startY, behavior: "instant" });
+  consistency.overlapping_text = cap([...covered.values()]);
 
   return {
     url: location.href,

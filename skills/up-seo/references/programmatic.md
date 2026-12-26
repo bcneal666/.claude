@@ -1,8 +1,6 @@
 # Programmatic SEO: fit, plan, pilot
 
-This file is for EVALUATION and PLANNING in Stage 3; read it once. Decide whether template-plus-data pages fit the project's real data, propose a plan, and create no pages.
-Pages built before fit is proven become thin pages at scale, which risks demotion and AdSense policy action.
-After the user picks, only route/template scaffolding and a small pilot set are built (§7).
+Stage 3, read once: decide whether template-plus-data pages fit the project's real data and propose a plan; create no pages, since pages built before fit is proven become thin pages at scale (demotion and AdSense risk). After the pick, build only §7's scaffolding and pilot.
 
 Reuse step 1's context (URL, framework, locales, rendering mode); don't re-ask. When project CLAUDE.md carries AdSense policy (no thin, duplicated or auto-spun pages), every gate below is a hard gate.
 
@@ -118,7 +116,5 @@ Build the route, template, data loader, content gate, hub and sitemap entry. Ren
 **Frameworks** (Next.js App Router, Astro, SvelteKit, Nuxt, Remix). Prerender or server-render an explicit pilot slug list (`generateStaticParams` + `dynamicParams = false`, `getStaticPaths`, `entries`, prerender routes); every other slug 404s, and a gate failure calls the framework's 404. Metadata sets title, description, absolute canonical and `robots` for noindex variants. The sitemap (split per page type when large) reads `getPublishedPages()`, with `lastmod` from real row dates; `@astrojs/sitemap` `filter` drops unpublished and noindex URLs.
 
 **CMS-backed** (WordPress, headless CMS). A collection or post type plus fields; per-item noindex and canonical via fields or the SEO plugin; check the plan's item limit against next year's page count.
-
-**Client-only SPA.** NO-GO until SSR or prerender exists; propose that as the first step instead.
 
 **Pilot size.** A small subset of the strongest pages (most complete rows, clearest demand): a few for a small dataset, a few dozen for a large one, never the whole set. Scale only after the pilot is live and Search Console shows pages indexed and earning impressions. Many "Crawled – currently not indexed" means the template is thin: fix it before adding rows. List these checks under live verification in the summary.
