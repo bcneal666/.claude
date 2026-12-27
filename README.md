@@ -162,6 +162,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 | Script                            | Event              | Purpose                                                                     |
 | --------------------------------- | ------------------ | --------------------------------------------------------------------------- |
 | `hooks/git-secret-guard.mjs`      | `PreToolUse`       | Block `git commit` / `git push` when the change contains secrets            |
+| `hooks/shell-guard.mjs`           | `PreToolUse`       | Block zsh pitfalls and `agent-browser --session` in shell commands          |
 | `settings.json` (inline command)  | `PostToolUse`      | Run `prettier --write` on every file Claude writes or edits                 |
 | `hooks/agent-browser-session.mjs` | `SessionStart`     | Give each Claude session its own `agent-browser` session name               |
 | `hooks/agent-browser-session.mjs` | `SessionEnd`       | Close that session's browser so no Chrome process is left behind            |
@@ -174,6 +175,12 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 - Scans added lines and untracked files for private keys, common API tokens, hard-coded credentials and `.env` files (`.env.example` is allowed)
 - Add `secret-scan:allow` to a line to skip a false positive
 - Skill directories (`.claude/skills/<name>/`, `.agents/skills/<name>/`) whose name is listed in the repo's `skills-lock.json` are not scanned; hand-written skills are
+- Fails open: any internal error lets the command through
+
+`shell-guard` details:
+
+- Blocks `$PIPESTATUS` and `status=` when `$SHELL` is zsh, and `agent-browser --session` in any shell
+- Add `shell-guard:allow` to a command to skip a false positive
 - Fails open: any internal error lets the command through
 
 ## 🔌 Plugins

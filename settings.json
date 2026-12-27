@@ -68,6 +68,11 @@
             "command": "node ~/.claude/hooks/git-secret-guard.mjs",
             "if": "Bash(*git*)",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/shell-guard.mjs",
+            "timeout": 5
           }
         ]
       },
@@ -79,6 +84,11 @@
             "command": "node ~/.claude/hooks/git-secret-guard.mjs",
             "if": "PowerShell(*git*)",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/shell-guard.mjs",
+            "timeout": 5
           }
         ]
       }
