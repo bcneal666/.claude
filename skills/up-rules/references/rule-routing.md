@@ -8,7 +8,7 @@ Each instruction item from step 3 goes to the first tier that fits.
 | 2    | `rules/<topic>.md` with `paths` | Not lint, and both chunking criteria in § Tier 2 hold                          |
 | 3    | `CLAUDE.md`                     | Everything else (global rules, flows, rules a fresh file needs before reading) |
 
-Routed items: `CLAUDE.md`, `./.claude/CLAUDE.md` and existing `rules/**/*.md` (re-route a rule file's items too: a path rule that a linter can check moves to lint). Never routed: `CLAUDE.local.md` (personal; lint config is shared), `REVIEW.md` (review-only guidance; moving it changes who reads it), self-made skills, commands, up-design artifacts.
+Routed items: `CLAUDE.md`, `./.claude/CLAUDE.md` and existing `rules/**/*.md` (re-route a rule file's items too: a path rule that a linter can check moves to lint). Never routed: `CLAUDE.local.md` (personal; lint config is shared), `REVIEW.md` (review-only guidance; moving it changes who reads it), `DESIGN.md`, `PRODUCT.md`, `SECURITY.md` (read by name), self-made skills, commands, up-design artifacts.
 
 ## Contents
 
@@ -101,7 +101,7 @@ Criteria—move content to `rules/<topic>.md` only if **both** hold:
 - Topic not mappable to glob—rule without `paths` still loads at start like CLAUDE.md, saves no context; do not.
 - Multi-step flows/task-style workflows—rules unsuited; **suggest** in report rewriting as skill or command; do not convert automatically.
 - Self-made skill content—skills already load on demand; never move into `rules/`.
-- up-design artifacts (`up-design/**`, `DESIGN.md`, `design-*` skills)—`/up-design` reads them by fixed location; never move into `rules/`.
+- up-design artifacts (`up-design/**`, `design-*` skills) and root docs (`DESIGN.md`, `PRODUCT.md`, `SECURITY.md`)—read by fixed location; never move into `rules/`.
 
 **Execute**:
 

@@ -1,0 +1,6 @@
+{
+  "name": "ticket-desk",
+  "version": "1.0.0",
+  "description": "Customers file support tickets and agents reply to them.",
+  "scripts": { "test": "node --test" }
+}

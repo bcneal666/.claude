@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -eu
 cp -R "$(dirname "$0")/files/." .
-mv dot-claude .claude
 if grep -q '"devDependencies"' package.json 2>/dev/null; then
   npm install --no-audit --no-fund --silent
 fi

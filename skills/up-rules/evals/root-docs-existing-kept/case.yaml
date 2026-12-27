@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: root-docs-existing-kept
+expected_outcome: |
+  五份文件皆已存在（英文）。/up-rules --lng zh 應翻譯內文但保留 DESIGN.md 的標題、frontmatter、Why 與使用者原話註解，
+  修正 SECURITY.md 的過時路徑，PRODUCT.md 與 SECURITY.md 不壓縮，也不新增任何規則。
+context:
+  scaffold_script: place-files.sh

@@ -1,6 +1,6 @@
 ---
 name: up-rules
-description: Fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / REVIEW.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts, format); `--lng` sets the language of all file content (default English)
+description: Check the root CLAUDE.md / DESIGN.md / REVIEW.md / PRODUCT.md / SECURITY.md and create missing ones from project facts, fact-check CLAUDE.md, route each rule to the cheapest place that still enforces it (lint config first, then on-demand .claude/rules/, CLAUDE.md last), compress rule files (CLAUDE.md / REVIEW.md / DESIGN.md / .claude/rules / .claude/commands, plus self-made skills listed in skills/.up-skills-ignore, plus up-design artifacts when ./up-design/ exists) to terse style keeping only AI-parseable semantics; check and maintain the project-root README.md for humans (inventory incl. updates, structure tree, scripts, format); `--lng` sets the language of all file content (default English)
 argument-hint: "[--lng <zh|ja|...>]"
 disable-model-invocation: true
 ---
@@ -19,6 +19,7 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
   - `zh` → Traditional Chinese (`zh-cn`/`簡中` → Simplified)
   - existing file language ≠ target → needs rewrite; translate to target, semantics equivalent
 - other unknown tokens → one-line notice, ignore; do not abort
+- `DESIGN.md` headings and other anchors stay verbatim (`references/compression.md`)
 - `--lng` governs file content only; conversation and report always Traditional Chinese
 
 ## Files
@@ -28,6 +29,7 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 | File                         | Read at       | Purpose                                                                       |
 | ---------------------------- | ------------- | ----------------------------------------------------------------------------- |
 | `references/targets.md`      | Step 1        | Which files are compressed, translated, synced or written (lint configs)      |
+| `references/root-docs.md`    | Steps 1, 6    | Five root docs: create missing, sources, drafting rules                       |
 | `references/rule-routing.md` | Steps 1, 3, 4 | Lint → `rules/` → `CLAUDE.md` routing; linter detection, writing and checking |
 | `references/compression.md`  | Steps 5 and 6 | Terse style rules, language, verbatim list, do-not-compress, readback checks  |
 | `references/readme.md`       | Step 7        | README sync, inventory / structure / scripts sync, style guide                |
@@ -36,7 +38,8 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 
 ### 1. Gather context
 
-- Read `references/targets.md`. Glob compression targets that actually exist (incl. `.claude/rules/**/*.md`, `.claude/commands/**/*.md`, self-made skill `.md` files per "Self-made skills", up-design artifacts per "up-design artifacts"), read all; check whether `./README.md` exists.
+- Read `references/targets.md` and `references/root-docs.md`. Check the five root docs; after gathering the facts below, create the missing ones per `root-docs.md`.
+- Glob compression targets that actually exist (incl. `.claude/rules/**/*.md`, `.claude/commands/**/*.md`, self-made skill `.md` files per "Self-made skills", up-design artifacts per "up-design artifacts"), read all; check whether `./README.md` exists.
 - Detect the project's linters and their run command (`references/rule-routing.md` § Detection); note whether CLAUDE.md, a hook or CI already runs lint.
 - `git log --oneline -15` + `git diff` for recent direction. Find new rules **overlapping, duplicating or contradicting** existing content—first to merge or delete. Feed overlaps into later steps, not merely view them.
 
@@ -44,9 +47,9 @@ Every rule lives in the cheapest place that still enforces it: **lint** (checked
 
 Fix facts only; add no behavior rules.
 
-- Check every path, command/skill name, setting value, hook filename mentioned in CLAUDE.md (incl. `./.claude/CLAUDE.md`, `CLAUDE.local.md`, `REVIEW.md`, existing `rules/**/*.md`); verify still exists.
+- Check every path, command/skill name, setting value, hook filename mentioned in CLAUDE.md (incl. `./.claude/CLAUDE.md`, `CLAUDE.local.md`, `REVIEW.md`, `DESIGN.md`, `PRODUCT.md`, `SECURITY.md`, existing `rules/**/*.md`); verify still exists.
 - Self-made skill files: verify every sub-skill name, file path (incl. `${CLAUDE_SKILL_DIR}/…` and fallback paths) and command still exists; fix facts only.
-- up-design artifacts: `DESIGN.md` and `design-*` skill files get same fact check (paths, tokens, filenames, commands); `up-design/**` (reports, baseline) skipped—history and measurements.
+- `design-*` skill files (up-design artifacts) get same fact check (paths, tokens, filenames, commands); `up-design/**` (reports, baseline) skipped—history and measurements.
 - `CLAUDE.local.md` or `REVIEW.md` overlaps or contradicts CLAUDE.md → report only, do not merge across files (local file is personal override; `REVIEW.md` is review-only guidance; user decides).
 - Per step 1 git log/diff fix renamed, deleted, changed-value items; merge overlapping or contradicting rules found in step 1.
 - No correction needed → state 「CLAUDE.md 事實已同步，未改動」; do not change for change's sake.
@@ -77,10 +80,11 @@ Read `references/compression.md` and rewrite every compression target (incl. rul
 Compare item by item with step 3 instruction list: confirm **every** item still exists after rewrite (semantic equivalence enough, wording need not match) in its file's verification set:
 
 - `CLAUDE.md`, `rules/**/*.md` and lint rules written in step 4: union of all three (chunked items must land in a rule file whose `paths` covers original scope; lint items must land in a rule whose file scope covers original scope, with the reason in its `message` or comment)
-- `CLAUDE.local.md`, `REVIEW.md`: itself (stays separate file)
+- `CLAUDE.local.md`, `REVIEW.md`, `DESIGN.md`, `PRODUCT.md`, `SECURITY.md`: itself (stays separate file)
+- root doc created this run: every sentence traces to its source file (`root-docs.md` § Drafting rules)
 - self-made skill: union of its own directory's `.md` files (merging between them allowed); never against CLAUDE.md ∪ rules
 - `design-*` skill: same as self-made skill
-- `DESIGN.md`, each `up-design/**/*.md`: itself
+- each `up-design/**/*.md`: itself
 
 Skill anchors (step numbers, referenced headings, cross-referenced filenames) unchanged.
 
@@ -101,6 +105,7 @@ Read `references/readme.md` and follow it. Check project-root `./README.md` ever
 
 Write files directly with Edit/Write, **no** automatic git commit; leave to `/now-push` or user. Report:
 
+- Root docs: each of the five as 「新增」 / 「更新」 / 「未改動」 / 「略過」 (+ reason); every `unknown` written
 - Fact correction list (step 2): each before→after and basis
 - Rule routing (step 4):
   - Lint: rule → config file, lint rule name, severity, violations in existing code (count), lint run result; suggested configs not written (marked 「未驗證」) with reason; lint-command line added to CLAUDE.md or not
@@ -126,7 +131,7 @@ Self-made skills listed in `skills/.up-skills-ignore` (including `skills/up-rule
 
 ## Prohibited
 
-- Do not add rules or features not already present—applies to compression-target files only; README is supplementary, exempt. Fact correction (step 2), chunk moving and lint moving (step 4) not additions, only fix and move, semantics unchanged; the one lint-command line step 4 adds to CLAUDE.md is exempt.
+- Do not add rules or features not already present (creating a missing root doc from project facts is exempt, invented rules are not)—applies to compression-target and root-doc files only; README is supplementary, exempt. Fact correction (step 2), chunk moving and lint moving (step 4) not additions, only fix and move, semantics unchanged; the one lint-command line step 4 adds to CLAUDE.md is exempt.
 - Do not delete a rule because it is "too long"—drop filler only, never semantics; a sentence deleted because a verified lint rule now carries it is a move, not a deletion.
 - Do not over-cut for ratio; prefer conservative over losing instructions. Terse style is style ceiling, not compression-rate metric.
 - Compression (step 5) must not introduce all-caps emphasis (MUST/CRITICAL), pressure tone or decorative step scripts.

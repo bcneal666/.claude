@@ -40,6 +40,9 @@ Prose after rewrite always in `--lng` language (default English); source languag
 - Quoted example strings (e.g. UI copy「確定」「建立工單」, sub-skill `args` task prompts in quotes)—they are content or prompts, not prose
 - Tokens other files or scripts match exactly: verdict values (`pass` / `gap` / `N/A` / `未驗證`), report section names, `{{PLACEHOLDER}}` template tokens—translating or rewording breaks matching
 
+- `DESIGN.md`: every heading, YAML frontmatter, tokens and values, dated `<!-- -->` comments (user's words included), `Why:` and `*推論*` markers
+- `Before building or changing UI, read DESIGN.md.` pointer line in `CLAUDE.md` / `AGENTS.md`: keep the filename and intent
+
 Compress only **prose around** these blocks; blocks themselves untouched.
 
 ## Do not compress
@@ -57,4 +60,4 @@ Test: **if compressed text has a second reasonable reading, do not compress.**
 
 Readback check: order/conditions not misread after fragmenting; technical terms, code, error strings, `@path` imports untouched verbatim; no invented abbreviations.
 
-Language check: target-file prose all in `--lng` language (excl. verbatim blocks and proper nouns); translation changed no negation, qualifier, number, conditional branch; target language inside quotes of language rules untouched. up-design artifacts excluded from language check (never translated); headings, tables, `last-run.json` unchanged (`git diff`). Language-only targets: agents prose + `description`, hook comments, command `description` all in `--lng`; `git diff hooks/` shows only comment lines changed, `node --check` passes; frontmatter keys other than `description` untouched.
+Language check: target-file prose all in `--lng` language (excl. verbatim blocks and proper nouns); translation changed no negation, qualifier, number, conditional branch; target language inside quotes of language rules untouched. `DESIGN.md` prose checked, its verbatim anchors excluded; `PRODUCT.md`, `SECURITY.md` checked; up-design artifacts excluded from language check (never translated); headings, tables, `last-run.json` unchanged (`git diff`). Language-only targets: agents prose + `description`, hook comments, command `description` all in `--lng`; `git diff hooks/` shows only comment lines changed, `node --check` passes; frontmatter keys other than `description` untouched.

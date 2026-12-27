@@ -10,7 +10,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 ## 🚀 Quick start
 
 ```text
-/up-rules                    # route rules to lint/rules/CLAUDE.md, compress, sync this README
+/up-rules                    # fill in root docs, route and compress rules, sync this README
 /up-skills                   # batch-update skills
 /now-push --pr --merge       # commit, push, open a PR and squash merge
 ```
@@ -56,7 +56,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 | `review-fix`                    | Test and review uncommitted changes (`--full`: whole project), max 3 rounds; manual-only       |
 | `stitch-extract-design-md`      | Extract a design-system doc (DESIGN.md) from frontend source or a live URL                     |
 | `up-design`                     | Incremental UI diagnose-and-fix pass with state and rules; manual-only (usage under Pipelines) |
-| `up-rules`                      | Route rules to lint, `rules/` or `CLAUDE.md`, compress them, sync this README                  |
+| `up-rules`                      | Fill in root docs, route and compress rules, sync this README                                  |
 | `up-seo`                        | SEO pipeline with shared context; manual-only (usage under Pipelines)                          |
 | `up-skills`                     | Batch-update skills (`/up-skills [global\|project]`); manual-only (usage below)                |
 | `vercel-react-best-practices`   | React and Next.js performance guidelines for writing and reviewing code                        |
@@ -128,9 +128,9 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Runs only when you type `/up-rules [--lng <code>]` (`disable-model-invocation: true`)
 - `--lng <code>` sets the language of everything written, including `agents/` prose, `hooks/` comments, command descriptions and lint messages (`zh` = Traditional Chinese, `ja`; absent = English); content in a different language is translated
 - Flow, in order:
-  1. Fact-check `CLAUDE.md`
+  1. Check `CLAUDE.md`, `DESIGN.md`, `REVIEW.md`, `PRODUCT.md` and `SECURITY.md`, draft missing ones from project facts (not in `~/.claude`), then fact-check
   2. Route each rule to the cheapest place that still enforces it: a lint rule in the project's existing linter (the reason goes in the lint message), then `rules/<topic>.md` loaded on demand via `paths`, then `CLAUDE.md`
-  3. Compress `CLAUDE.md`, `REVIEW.md` (if present), `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files, `DESIGN.md` and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics)
+  3. Compress `CLAUDE.md`, `REVIEW.md`, `DESIGN.md` (headings kept), `.claude/rules/**/*.md`, `.claude/commands/**/*.md` and the `.md` files of self-made skills listed in `skills/.up-skills-ignore` (plus, when `./up-design/` exists, its `.md` files and `.claude/skills/design-*/`; never translated) in terse style (drops filler only, never semantics); `PRODUCT.md` and `SECURITY.md` are translated, not compressed
   4. Check and sync this README: inventory tables (added, removed and updated items; plugin versions go in the report only), the directory tree and the Scripts table, then check the README format every run
 - Never installs a linter or edits source code; a new lint rule stays an error, and only files that already break it are downgraded to warn and counted in the report
 - The README is written for humans, so it is exempt from terse compression and follows a style guide (structure, emoji, callouts, folding)

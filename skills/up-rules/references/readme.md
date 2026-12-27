@@ -32,7 +32,7 @@ Run every time, whether README exists or not. Compare what actually exists with 
 
 ## Structure sync
 
-Run every time. Source = tracked top-level entries of the project (not a git repo → top-level directory listing minus `.git`, `node_modules`, build output). Skip tool-config dotfiles (`.gitignore`, `.gitattributes`, `.prettierrc*`, `.editorconfig`), lockfiles and backup files (`*.bak*`, `*~`).
+Run every time. Source = tracked top-level entries of the project, plus root docs and `README.md` created this run (not a git repo → top-level directory listing minus `.git`, `node_modules`, build output). Skip tool-config dotfiles (`.gitignore`, `.gitattributes`, `.prettierrc*`, `.editorconfig`), lockfiles and backup files (`*.bak*`, `*~`).
 
 - README has no `📁 Structure` → add one, `text` tree per "Markdown features".
 - README has one → adjust the tree:
