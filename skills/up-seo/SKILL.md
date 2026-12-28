@@ -15,13 +15,13 @@ Arguments: `$ARGUMENTS`
 
 `<skill-dir>` = directory of this SKILL.md. Everything the run needs ships here; read each file at the stage that names it. The references are written for auditing: they list findings with fixes and do not edit files, because the user picks first.
 
-| File                                | Read at                                                                  | Purpose                                                                                        |
-| ----------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `references/ai-visibility.md`       | Stage 1                                                                  | llms.txt, AI-crawler access, citable structure, which schema types and fields to cite          |
-| `references/technical-onpage.md`    | Stage 2                                                                  | Crawlability, indexation, metadata, schema syntax and validity, performance                    |
-| `references/international-local.md` | Stage 2, only with multiple locales or a local business (yes or unknown) | hreflang, locale URLs, LocalBusiness markup                                                    |
+| File                                | Read at                                                                  | Purpose                                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `references/ai-visibility.md`       | Stage 1                                                                  | llms.txt, AI-crawler access, citable structure, which schema types and fields to cite                                        |
+| `references/technical-onpage.md`    | Stage 2                                                                  | Crawlability, indexation, metadata, schema syntax and validity, performance                                                  |
+| `references/international-local.md` | Stage 2, only with multiple locales or a local business (yes or unknown) | hreflang, locale URLs, LocalBusiness markup                                                                                  |
 | `references/search-console.md`      | Step 1 (§0–§1) and Stage 2, only with a `.csv` export or live data       | Live read (incl. AI performance), shape, brand split, CTR gap, striking distance, coverage, question queries, period compare |
-| `references/programmatic.md`        | Stage 3                                                                  | Playbook fit, go/no-go, quality safeguards, pilot plan                                         |
+| `references/programmatic.md`        | Stage 3                                                                  | Playbook fit, go/no-go, quality safeguards, pilot plan                                                                       |
 
 ## Steps
 

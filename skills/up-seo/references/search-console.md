@@ -17,17 +17,17 @@ Run only when the session has a Search Console tool (e.g. `mcp__gsc__*`) and its
 
 Identify its shape from the header row, state it in the context block, and run only the checks it supports:
 
-| Shape                                               | Runs                                                                                     |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Query × page rows (API, Looker Studio, bulk export) | everything below                                                                         |
-| Pages table only (UI `Pages.csv`)                   | §2 CTR gap (overall position, tagged `brand not split`), §4 coverage, §5 siblings        |
-| Queries table only (UI `Queries.csv`)               | §1 brand split, §6 query groups, §8 questions; skip per-page checks, say why             |
-| Queries and Pages files together                    | both rows above, read as one period                                                      |
-| Devices table (UI `Devices.csv`)                    | mobile vs desktop position or CTR gap → mobile parity (technical-onpage.md §3)           |
-| Countries table (UI `Countries.csv`)                | impressions from a market with no locale → demand hint for international-local.md Part 1 |
-| Dates table (UI `Dates.csv`)                        | the day traffic dropped, checked against the anomaly list below                          |
+| Shape                                                                                     | Runs                                                                                                                              |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Query × page rows (API, Looker Studio, bulk export)                                       | everything below                                                                                                                  |
+| Pages table only (UI `Pages.csv`)                                                         | §2 CTR gap (overall position, tagged `brand not split`), §4 coverage, §5 siblings                                                 |
+| Queries table only (UI `Queries.csv`)                                                     | §1 brand split, §6 query groups, §8 questions; skip per-page checks, say why                                                      |
+| Queries and Pages files together                                                          | both rows above, read as one period                                                                                               |
+| Devices table (UI `Devices.csv`)                                                          | mobile vs desktop position or CTR gap → mobile parity (technical-onpage.md §3)                                                    |
+| Countries table (UI `Countries.csv`)                                                      | impressions from a market with no locale → demand hint for international-local.md Part 1                                          |
+| Dates table (UI `Dates.csv`)                                                              | the day traffic dropped, checked against the anomaly list below                                                                   |
 | Generative-AI performance by page (live: clicks, impressions, CTR; no query, no position) | Stage 1 priority order only, no §2: a page with AI impressions is a priority page; none proves neither non-indexing nor exclusion |
-| Two exports of the same shape (`@a.csv @b.csv`)     | the rows above, plus §9 period compare                                                   |
+| Two exports of the same shape (`@a.csv @b.csv`)                                           | the rows above, plus §9 period compare                                                                                            |
 
 - Google omits rare queries from tables, so query rows sum below page totals: report the unnamed share, and never read a missing query as no demand.
 - A file with exactly 1,000 data rows hit the UI export cap: it is a truncated sample. Skip §4 and tag every other result "sample truncated".

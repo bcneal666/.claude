@@ -3,7 +3,7 @@
 - Code is truth.
 - Shift left.
 - First principles.
--May I no longer be the one who holds you back, my agent.
+- May I no longer be the one who holds you back, my agent.
 
 - Date/time ops: Asia/Taipei (UTC+8).
 - On Linux, shell is zsh, not bash (`shell-guard` hook blocks `PIPESTATUS` and `status=`); when exit code matters, don't pipe to tail/head, redirect to a file.
