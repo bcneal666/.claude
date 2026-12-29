@@ -56,10 +56,10 @@ Durations per the `motion-build.md` A5 table; UI outside modals, drawers, sheets
 
 ### 3.5 Interruptibility
 
-- Rapid triggers (toasts, toggles, items added repeatedly) use `transition` or a spring, which retarget from the current state. `@keyframes` there → blocked: they restart from zero.
+- An element that can change target while still moving (toggle, expand/collapse, a toast dismissed or pushed up) uses `transition` or a spring, which retarget from the current state. `@keyframes` there → blocked: they restart from zero. A one-shot entrance that never changes course (each new toast is a new element) passes.
 - Entry without JS: `@starting-style`.
 - Drag, swipe, sheets, gesture code: see ux-rules §7.
-- Blocked: any cause listed under Interruptibility in `motion-audit.md` §C (`isAnimating` guard, overlay still catching clicks, uncancelled `animationend` / timeout, changing `key` or re-applied `initial`).
+- Blocked: any cause listed under Interruptibility in `motion-audit.md` §C (`isAnimating` guard, overlay still catching clicks, uncancelled `animationend` / timeout, changing `key` or re-applied `initial`), or a closed element left mounted and still tabbable (no `visibility: hidden`, `motion-build.md` A3).
 - Test in the browser when one is available, otherwise mark 未驗證: interrupt at about 30% and 70% of the duration and read `transform` / `opacity` each frame (a jump is a value that moves far more in the frame after the click than in the frames around it); toggle five times within one second (it must end in the state of the last click); press Esc halfway (it closes and focus returns to the trigger); click the page behind it while it closes (the click goes through).
 
 ### 3.6 Asymmetric timing
@@ -69,7 +69,7 @@ Deliberate phase (press, hold, destructive confirm) slow, system response snaps:
 ### 3.7 Performance (code level)
 
 - Animate `transform` and `opacity`; `clip-path` and a measured-height accordion are the exceptions. `width`/`height`/`margin`/`padding`/`top`/`left` → blocked (layout + paint + composite every frame); fix with `transform` (`translateY(100%)` moves by the element's own height).
-- `transition: all` → blocked; name the properties.
+- `transition: all`, or no property named (means `all`) → blocked; name the properties.
 - Motion `x`/`y`/`scale` on `motion` < 14.2 while the page is busy → blocked; fix with the full string, `animate={{ transform: "translateX(100px)" }}`.
 - `layout`/`layoutId` runs on the main thread in every version: while the page is busy → blocked, otherwise note.
 - Parent CSS variable driving child transforms (`setProperty('--swipe-amount', …)`) → blocked: it recalculates every child. Set `element.style.transform` directly.
@@ -107,7 +107,7 @@ One row per changed animation that passes; one row per violated rule otherwise.
 | file:line       | Changed value                         | Verdict | Rule                      | Fix                                                          |
 | --------------- | ------------------------------------- | ------- | ------------------------- | ------------------------------------------------------------ |
 | `Menu.tsx:58`   | `transition: transform 300ms ease-in` | blocked | 3.2 ease-in; 3.3 dropdown | `transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1)` |
-| `Toast.css:12`  | `animation: slideIn 400ms`            | blocked | 3.5 keyframes on toast    | `transition: transform 400ms ease` + `@starting-style`       |
+| `Toast.css:12`  | `animation: slideIn 400ms`            | blocked | 3.5 pushed mid-entry      | `transition: transform 400ms ease` + `@starting-style`       |
 | `Dialog.tsx:31` | `zoom-in-95 duration-200`             | pass    | 3.3 modal; 3.4 centered   | —                                                            |
 
 - A blocked verdict quotes the literal changed token from the diff (CSS value, utility class, Motion prop) and gives the exact replacement. For an omission (e.g. no reduced-motion guard), quote the added declaration that lacks it. "Easing feels off" gives step 3 nothing to change and the retry nothing to check. No changed value to name → the problem predates this run: out of scope (section 1).

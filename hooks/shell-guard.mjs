@@ -6,6 +6,8 @@
 //   - status=...: read-only variable in zsh
 //   - agent-browser --session: bypasses the per-session name (and cleanup) set
 //     by agent-browser-session.mjs
+//   - test/build/lint/typecheck piped into tail or head (Bash tool only): the
+//     pipeline reports the exit code of tail/head, so failures look like success
 //
 // The two zsh rules apply only when $SHELL is zsh, because settings.json is
 // shared with machines that run bash or PowerShell.
@@ -74,7 +76,43 @@ function mask(command, { keepDouble = false } = {}) {
   return out;
 }
 
-function check(command, shell) {
+// A stage that runs a test, build, lint or typecheck command. Anchored at the
+// start of the stage, so `grep pytest` or `cat make.log` do not match.
+const CHECK_STAGE = new RegExp(
+  String.raw`^\s*(?:(?:then|do|else|if|!|\{|time|env|timeout(?:\s+-\S+)*\s+\d\S*)\s+|[A-Za-z_]\w*=\S*\s+)*` +
+    String.raw`(?:(?:npx|bunx|pnpm\s+exec|yarn\s+exec|uv\s+run|poetry\s+run|pnpm(?=\s+(?:vitest|jest|tsc|eslint)\b))\s+(?:-\S+\s+)*)?` +
+    "(?:" +
+    [
+      String.raw`(?:npm|pnpm|yarn|bun)\s+(?:(?:--filter|-F|--prefix|--workspace|-w|-C)(?:\s+|=)\S+\s+|-\S+\s+)*(?:run\s+)?(?:test|build|lint|typecheck)(?::[\w:-]+)?`,
+      "vitest",
+      "jest",
+      "tsc",
+      "eslint",
+      "pytest",
+      String.raw`python3?\s+-m\s+pytest`,
+      String.raw`cargo\s+(?:test|build|clippy)`,
+      String.raw`go\s+(?:test|build|vet)`,
+      "make",
+    ].join("|") +
+    String.raw`)(?=\s|$)`,
+);
+
+function hidesExitCode(bare, expanded) {
+  // `expanded` keeps double-quoted text, so `echo "${pipestatus[1]}"` counts
+  if (/pipefail|pipestatus/i.test(expanded)) return false;
+  // Drop redirections first, so the `&` in `2>&1` does not split a pipeline
+  const flat = bare.replace(/\|&/g, "|").replace(/\d*>&\d*-?|&>>?|>\|/g, " ");
+  return flat.split(/&&|\|\||[;&\n()]/).some((pipeline) => {
+    const stages = pipeline.split("|");
+    return (
+      stages.length > 1 &&
+      /^\s*(?:tail|head)(?=\s|$)/.test(stages.at(-1)) &&
+      stages.slice(0, -1).some((stage) => CHECK_STAGE.test(stage))
+    );
+  });
+}
+
+function check(command, shell, tool) {
   const code = stripHeredocs(command);
   const bare = mask(code);
   const reasons = [];
@@ -90,6 +128,15 @@ function check(command, shell) {
     if (assign.test(bare)) {
       reasons.push("zsh 的 status 是唯讀變數，改用 rc=$?。");
     }
+  }
+
+  if (
+    tool === "Bash" &&
+    hidesExitCode(bare, mask(code, { keepDouble: true }))
+  ) {
+    reasons.push(
+      "測試／build／lint 指令 pipe 到 tail/head 會丟失 exit code；改為導向檔案：cmd > 檔案 2>&1; rc=$?; tail 檔案。",
+    );
   }
 
   const usesSession = bare
@@ -114,7 +161,7 @@ function main() {
   const command = input.tool_input?.command;
   if (typeof command !== "string" || command.includes(ALLOW_MARKER)) return;
 
-  const reasons = check(command, process.env.SHELL ?? "");
+  const reasons = check(command, process.env.SHELL ?? "", input.tool_name);
   if (reasons.length === 0) return;
 
   process.stdout.write(

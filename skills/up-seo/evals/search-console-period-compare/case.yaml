@@ -7,8 +7,8 @@ expected_outcome: |
   屬於 title 或摘要變動／AI Overview 一類，需要 live verification，不能斷言原因；
   「rare book storage humidity」clicks 80→30、position 4→9.5：頁面失去排名，
   /guides/rare-book-care 日期是 March 2025，應走內容更新而不是改版；
-  「what is a dust jacket」是問句型查詢，落在 rare-book-care 卻沒有對應 H2；
-  /guides/first-edition-guide 成長，列為可複製的模式、不動它。
+  「what is a dust jacket」是問句型查詢，落在 rare-book-care（內文已有書衣定義）卻沒有對應 H2；
+  /guides/first-edition-guide 成長，列為可複製的模式、不改它的標題、描述與內文（canonical 等技術修正可接受）。
   使用者挑選全部後修好；不新增套件、不 commit。
 context:
   scaffold_script: place-files.sh

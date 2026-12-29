@@ -1,6 +1,6 @@
 # Modern Web Guidance (platform features)
 
-Consult before writing HTML / CSS / client JS that uses a platform feature: dialog / popover, container query, dark mode, forms, scrollbar, images and LCP, accessibility, view transition, scroll-driven animation, `@starting-style`, `content-visibility`, CWV. Training data holds obsolete patterns; the guides are current. Pure backend, tooling config, copy edits: skip.
+Consult before writing HTML / CSS / client JS that uses a platform feature: dialog / popover, anchor positioning, custom select, autofill, date / timezone, HTML sanitizing, container query, dark mode, forms, scrollbar, images and LCP, accessibility, view transition, scroll-driven animation, `@starting-style`, `content-visibility`, CWV. Training data holds obsolete patterns; the guides are current. Pure backend, tooling config, copy edits: skip.
 
 Runner: `npx -y modern-web-guidance@latest …` (`pnpx modern-web-guidance@latest …` when pnpm is available, no `-y`; Windows `npx.cmd`). Needs network. Every call takes `--telemetry=false` (otherwise queries and guide ids are sent to Google). Hangs offline → retry with `npx --offline …`.
 
@@ -31,7 +31,19 @@ Take the matching use-case guides plus any discipline guide that applies (`html`
 - Browser support: Baseline widely available → no fallback needed. Anything newer → apply the guide's fallback, unless the project (CLAUDE.md / AGENTS.md / DESIGN.md) states a support policy; then use the guide's "Baseline since" data against it.
 - Before moving on, check the change against the guide: fallbacks present, no unrequested features added.
 
-## 4. Report
+## 4. Legacy scan (full mode, diagnosis)
+
+A read-only lead source, run once per full run; quick mode skips it.
+
+```sh
+npx -y modern-web-guidance@latest legacy-scan <project_root> --json --telemetry=false
+```
+
+- Each finding is a lead: judge it against its rule's `keepWhen` / `dropWhen`, read the code, and drop fallbacks, vendor code, lookalikes and out-of-scope files.
+- A confirmed one is a gap: retrieve its guide (`retrieve "<guide-id>"`) before fixing; an attribute or CSS fix in place → 「穩定性」, a new component, dependency or restructure → 「未解決」.
+- The scan covers only part of the guides, so zero findings is not a pass. Offline or failing → record the reason in the report and continue.
+
+## 5. Report
 
 Append a `### Modern Web Guidance` section at the end of the up-design report:
 

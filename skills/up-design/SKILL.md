@@ -28,7 +28,7 @@ Order: **fix what is broken** (animation on an unstable layout is wasted) → **
 | `references/motion-build.md`              | step 2.10, 3.3                                   | Implementing animation; A5 owns curve and duration values                       |
 | `references/motion-review.md`             | step 4.1                                         | Reviewing this run's animation                                                  |
 | `references/rule-routing.md`              | step 1.5, 5                                      | Turning the user's corrections into lint / DESIGN.md / project skill            |
-| `references/modern-web-guidance.md`       | step 3, before platform-feature fixes            | Search and retrieve current platform guides, report format                      |
+| `references/modern-web-guidance.md`       | step 2.8 (full), 3                               | Current platform guides before fixes, legacy scan, report format                |
 | `assets/*-template.md`                    | as named                                         | Report, perf baseline, DESIGN.md, project skill skeletons                       |
 | `assets/probe.js`                         | Screen verification, 4.3                         | In-page measurement; run with `agent-browser eval --stdin`                      |
 | `scripts/inventory.mjs`                   | step 1.6, 2.3                                    | Writes/compares `up-design/system.json` (inventory, atmosphere)                 |
@@ -100,7 +100,7 @@ Find problems only; edit no file. A `.ts` / `.js` file clearly unrelated to UI i
 5. **Worst-case data** (`stress-mobile.md` §1): overflow, truncation, empty states, extreme data. Skip when no data-rendering component is in scope. **Layout shift** (§4): content that moves unprompted (fonts, images, async data, button labels, banners, hydration).
 6. **Mobile** (`stress-mobile.md` §2): only when `mobile` is true.
 7. **Sonner** (`stress-mobile.md` §3): only when `uses_sonner` is true. shadcn/ui's toast component wraps Sonner, so shadcn projects usually qualify. **AI UX** (`ai-ux.md`): only when `uses_ai` is true.
-8. **Performance** (`motion-audit.md` §A): measure and compare with `up-design/perf-baseline.md`. Probe `resources` per `rendered-checks.md` §3 join the same comparison.
+8. **Legacy scan** (full mode only; `modern-web-guidance.md` §4): read-only leads for outdated web patterns. **Performance** (`motion-audit.md` §A): measure and compare with `up-design/perf-baseline.md`. Probe `resources` per `rendered-checks.md` §3 join the same comparison.
 9. **Removal proposals** (`motion-audit.md` §B): list animations to remove; proposals only. The atmosphere motion dial feeds the gate but never excuses keeping an item. "Kept but poorly done" items go to the next step. Skip when no animation is in scope.
 10. **Audit of existing motion** (`motion-audit.md` §C; skip when no animation is in scope): input = the "kept but poorly done" items, the animation gaps queued so far, and ux-rules §7 and §12.
 11. **Missing motion** (`motion-audit.md` §D): full mode only, and only as far as the atmosphere motion dial allows, because finding missing motion needs the whole app. Input = queued "missing motion" items (incl. shadscan interaction / states) and ux-rules §7 and §12.

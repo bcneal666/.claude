@@ -4,7 +4,7 @@
 // The built-in system prompt only gives a date snapshot at session start
 // ("Today's date is ..."), with no time of day, weekday or timezone, and it
 // goes stale across midnight or in long sessions. This hook always uses
-// Asia/Taipei (the timezone set in CLAUDE.md), independent of the machine's
+// Asia/Taipei (`timeZone` in settings.json), independent of the machine's
 // own timezone, via Intl.DateTimeFormat, so it behaves the same on
 // Windows / macOS / Linux.
 //

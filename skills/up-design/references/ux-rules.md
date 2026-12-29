@@ -24,7 +24,7 @@ Mobile keeps no floating dropdown, menu, Popover.
 | Component                                                                    | Tablet / desktop `≥ md`         | Mobile `< md`                                                                                                                                           |
 | ---------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Short dialog (confirm, ≤ 3 fields)                                           | centered `Dialog`               | bottom `Drawer`, swipe down to close; primary button pinned at bottom with safe area padding                                                            |
-| Confirm box (only for irreversible actions: delete, discard unsaved changes) | `AlertDialog`                   | bottom `Drawer`; confirm on top, cancel below, both full width                                                                                          |
+| Confirm box (when to use one: below)                                         | `AlertDialog`                   | bottom `Drawer`; confirm on top, cancel below, both full width                                                                                          |
 | Long form (new record, many fields; judgment and routing in next subsection) | centered `Dialog`               | full-screen page: route change, back button left in title bar, submit button sticky at bottom; form body extracted into a shared component used by both |
 | Form dropdown `Select`                                                       | floating list                   | `Drawer` + 48px option rows, closes on pick, current option checked; groups, icons, descriptions allowed                                                |
 | List filter                                                                  | dropdown pills                  | search box + "篩選" button (shows selected count) → panel lists each condition and "清除篩選"; tap a condition to stack a second-level option Drawer    |
@@ -88,14 +88,14 @@ Mobile keeps no floating dropdown, menu, Popover.
   - Numbers, amounts, dates and any value users compare are not truncated; give enough space.
 - Numbers with thousands separators via `Intl.NumberFormat` by locale, no hand-written separators. Relative time ("3 天前") beyond ~1 week switches to absolute date; use `Intl.RelativeTimeFormat` / `Intl.DateTimeFormat`. Pick the language from `Accept-Language` / `navigator.languages` or the user's saved choice, never from the IP address (report-only).
 - Empty states: 0 records and no search results both get explicit, separate empty states. Pagination and "共 N 筆" must not break at exactly one page vs one record more. ≥ 1,000 records → paginate or virtual scroll.
-- Number columns and figures users compare (prices, counts, stats) use `font-variant-numeric: tabular-nums` and right-align, so digits line up (report-only: it moves pixels). Live-updating digits are in `stress-mobile.md` §1.
+- Number columns and figures users compare (prices, counts, stats) use `font-variant-numeric: tabular-nums` and right-align, so digits line up (report-only: it moves pixels). Live-updating digits are in `stress-mobile.md` §1. Put the property after any `font:` shorthand, which resets it.
 - A list of roughly 50–1,000 heavy rows that is neither paginated nor virtualized: `content-visibility: auto` with `contain-intrinsic-size: auto <row height>` on each row skips off-screen rendering without a dependency (report-only; check current platform limits via `modern-web-guidance.md` first). ≥ 1,000 stays paginate or virtualize.
 
 ## 5. Touch and input
 
 - Coarse pointer (`pointer-coarse:`): interactive targets ≥ 44px with ≥ 8px spacing between adjacent targets; visual may stay 40px, enlarge hit area with padding, `pointer-coarse:`, or an invisible `::before` (`position: absolute; inset: -Npx`) that leaves layout and the visual untouched. Mobile option rows 48px.
 - Fine pointer (mouse, trackpad): targets ≥ 24×24px (WCAG 2.5.8). A smaller one passes when a 24px circle centered on it touches no other target. The probe reports `small_tap_targets` at 1440 against 24; at desktop widths the finding is report-only, since enlarging a target moves pixels.
-- Feedback on press (`:active`), commit on release: the pressed state shows at once, while custom pressables run the action on `click`/`pointerup`, not `pointerdown`, so sliding the finger off before release cancels. Disable browser tap flash globally (`-webkit-tap-highlight-color: transparent`); components or project provide the pressed state.
+- Feedback on press (`:active`), commit on release: the pressed state shows at once, while custom pressables run the action on `click`/`pointerup`, not `pointerdown`, so sliding the finger off before release cancels. Remove the browser tap flash (`-webkit-tap-highlight-color: transparent`) only where the element has its own `:active` state, as it is otherwise the only feedback; set it on `html` (inherited) only when every control has one.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
 - Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry; an action that exists only in a right-click menu (`onContextMenu`, a ContextMenu) also needs a visible entry, since touch has no right-click (new UI → 「未解決」). Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
 - Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; email, username, code and ID fields add `spellcheck="false"` (auto-fix: attribute only); `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
@@ -126,6 +126,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - No field blocks paste or password managers (WCAG 3.3.8): `onPaste` with `preventDefault` is removed (auto-fix). The same flow does not ask again for already-entered data (3.3.7).
 - Placeholders show an example value ("例：0912-345-678"), not the label repeated; never the only label (report-only, wording).
 - An input with `value=` and no `onChange` or `readOnly` is frozen: the user cannot type. Adding `readOnly` where the field is meant to display is auto-fix; switching to `defaultValue` turns a controlled input into an uncontrolled one, so that is report-only.
+- A count the person picks (guests, seats, tickets, nights) is a number field or `Select`, not a slider (report-only).
 - Liberal accept, strict store: trim whitespace; full-width digits to half-width; phone, tax ID allow spaces and `-`, normalize before storing.
 - Disabled needs a reason: actions without permission are hidden; disable only when temporarily unavailable, and explain the reason in text beside it (tooltip invisible on touch).
 - A form shows success only after the request answers. `action="#"` or an empty `action`, or `preventDefault()` followed by a success state with no request, is a fake success (report only; wiring a real endpoint is the user's call).
@@ -142,7 +143,7 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - While finger holds, follow 1:1, no easing, no delay; mid-close can be grabbed back, do not wait for animation to finish.
 - Draggable area sets `touch-action`, handing only the drag direction to the gesture to avoid fighting page scroll; pressing buttons and inputs inside Drawer does not start a drag.
 - Every drag or swipe needs a tap alternative (WCAG 2.5.7): Drawer has close button and "取消", drag sort has "上移／下移", swipe-revealed row actions have a menu entry. Gesture accelerates, never the only entry.
-- Press-and-hold confirm (hold to delete): progress advances at constant speed, honestly showing remaining time; released before full → snaps back quickly.
+- Press-and-hold confirm (hold to delete): progress advances at constant speed, honestly showing remaining time; released before full, or the pointer slid off the button → snaps back quickly, and the next press starts from empty. A timer started on press fires the action, never `transitionend` (re-pressing a draining fill reverses the transition, which the browser shortens, so it can fire early).
 - Reduced motion (`prefers-reduced-motion`): keep finger-following drag (user's own action); drop fling inertia and bounce, after release use only a short fade-out, no displacement.
 - Hand-written drag: while dragging, `user-select: none` on the body (restored on release) and the dragged element is `inert` or its drag image `pointer-events: none`, so text does not get selected and the pointer does not hit the thing it carries. A hand-written drag also handles `pointercancel` (the browser takes over for scrolling, or a system gesture interrupts): restore the pre-drag state instead of leaving the element halfway. A local fix, inside the existing handler, is auto-fix; wiring a new drag handler → 「未解決」.
 
@@ -178,7 +179,7 @@ Every click gets an immediate reaction.
 - Error toasts do not auto-dismiss, or stay longer than success; toasts with "復原" stay long enough, pause timer on hover or focus (WCAG 2.2.1) and while the tab is hidden. Durations follow component default, not hardcoded.
 - After "復原" the restored item reappears in place and is scrolled into view.
 - The "復原" button names the action when several toasts can appear ("復原刪除", not a bare "復原"); wording only.
-- Copy button: click swaps icon to check mark and text to "已複製", reverts after ~2 seconds; the button keeps its width across both states.
+- Copy button: click swaps icon to check mark and text to "已複製", reverts after ~2 seconds; the button keeps its width across both states. A label that changes in place (Copy → 已複製, Save → 已儲存) must still reach screen readers (report-only).
 
 **Errors and exceptions**
 

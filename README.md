@@ -7,6 +7,16 @@ Personal global Claude Code configuration shared across projects: skills, status
 | 🧩 Skills   | Custom and third-party **skills**, including self-contained `/up-*` workflows |
 | ⚙️ Settings | Version-controlled **settings**, hooks and a single-process Node statusline   |
 
+- [Quick start](#-quick-start)
+- [Structure](#-structure)
+- [Scripts](#-scripts)
+- [Skills](#-skills)
+- [Subagents](#-subagents)
+- [Hooks](#-hooks)
+- [Plugins](#-plugins)
+- [Settings](#%EF%B8%8F-settings)
+- [Maintenance](#%EF%B8%8F-maintenance)
+
 ## 🚀 Quick start
 
 ```text
@@ -92,6 +102,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - Px `line-height` on scalable text, and hand-written drags that ignore `pointercancel`
 - A 保留 list of what must not change, so a fix does not flatten what works
 - A browser walk (console errors, content still hidden after scrolling, focus behind fixed bars, larger root font at 320px), stretched-image and overlapping-text probes, IME guards on every Enter handler, and Tailwind v4 bare-HSL theme colors
+- A read-only legacy web-pattern scan on full runs, hidden closed overlays left in the Tab order, a count picked with a slider, clashing photo grades, cards crowding a device mockup
 
 </details>
 
@@ -162,9 +173,9 @@ Personal global Claude Code configuration shared across projects: skills, status
 | Script                            | Event              | Purpose                                                                     |
 | --------------------------------- | ------------------ | --------------------------------------------------------------------------- |
 | `hooks/git-secret-guard.mjs`      | `PreToolUse`       | Block `git commit` / `git push` when the change contains secrets            |
-| `hooks/shell-guard.mjs`           | `PreToolUse`       | Block zsh pitfalls and `agent-browser --session` in shell commands          |
+| `hooks/shell-guard.mjs`           | `PreToolUse`       | Block zsh pitfalls, hidden exit codes and `agent-browser --session`         |
 | `settings.json` (inline command)  | `PostToolUse`      | Run `prettier --write` on every file Claude writes or edits                 |
-| `hooks/agent-browser-session.mjs` | `SessionStart`     | Give each Claude session its own `agent-browser` session name               |
+| `hooks/agent-browser-session.mjs` | `SessionStart`     | Give each Claude session its own `agent-browser` session and restore key    |
 | `hooks/agent-browser-session.mjs` | `SessionEnd`       | Close that session's browser so no Chrome process is left behind            |
 | `hooks/inject-datetime.mjs`       | `UserPromptSubmit` | Add an `Asia/Taipei` timestamp with time of day and weekday to every prompt |
 
@@ -180,6 +191,7 @@ The built-in system prompt gives only a date snapshot at session start, so `inje
 `shell-guard` details:
 
 - Blocks `$PIPESTATUS` and `status=` when `$SHELL` is zsh, and `agent-browser --session` in any shell
+- Blocks test / build / lint / typecheck commands piped into `tail` or `head` (Bash tool only), unless the command uses `pipefail` or `pipestatus`
 - Add `shell-guard:allow` to a command to skip a false positive
 - Fails open: any internal error lets the command through
 
@@ -222,9 +234,9 @@ Allowed: `git add`, `git commit -m`, `git push`, read-only `git status` / `log` 
 
 - `AGENT_BROWSER_IDLE_TIMEOUT_MS=900000` shuts the browser and daemon down after 15 minutes of inactivity
 - `AGENT_BROWSER_SCREENSHOT_DIR` / `AGENT_BROWSER_DOWNLOAD_PATH` send screenshots and downloads to `/tmp/agent-browser/`, where the system's tmp cleanup removes them
-- `hooks/agent-browser-session.mjs` runs on `SessionStart` / `SessionEnd`: start writes `AGENT_BROWSER_SESSION=cc-<session_id>` into `CLAUDE_ENV_FILE` so each Claude session gets its own browser; end runs `agent-browser close --session cc-<session_id>` (other concurrent sessions are untouched). `SessionEnd` has `timeout: 10` because the default is 1.5s
-- On Windows, `CLAUDE_ENV_FILE` is only available to hooks run through Git Bash; without it the session variable is not set and cleanup falls back to the idle timeout
-- An idle shutdown discards cookies, logins and open tabs, so `CLAUDE.md` tells Claude to add `--restore` for login or multi-turn authenticated flows
+- `hooks/agent-browser-session.mjs` runs on `SessionStart` / `SessionEnd`: start writes `AGENT_BROWSER_SESSION` and `AGENT_BROWSER_RESTORE` (both `cc-<session_id>`) into `CLAUDE_ENV_FILE` so each Claude session gets its own browser; end runs `agent-browser close --session cc-<session_id>` (other concurrent sessions are untouched). `SessionEnd` has `timeout: 10` because the default is 1.5s
+- On Windows, `CLAUDE_ENV_FILE` is only available to hooks run through Git Bash; without it neither variable is set, so nothing is restored and cleanup falls back to the idle timeout
+- `AGENT_BROWSER_RESTORE` saves cookies and localStorage on close and idle shutdown and loads them on the next launch; open tabs are still lost. State files stay in `~/.agent-browser/sessions/` (agent-browser deletes them after 30 days by default)
 
 </details>
 

@@ -30,7 +30,7 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 
 ## 診斷
 
-<!-- Ordered by priority. Per item: file, problem, source (reference §, shadscan, static design criteria) -->
+<!-- Ordered by priority. Per item: file, problem, source (reference §, shadscan, legacy scan, static design criteria) -->
 
 | #   | 檔案 | 問題 | 來源 |
 | --- | ---- | ---- | ---- |
@@ -99,7 +99,7 @@ Atmosphere：<!-- density / variance / motion, source (user or inferred), basis 
 
 ## 未解決
 
-<!-- Failed review, out-of-scope problems, structural fixes and items needing a new dependency / animation library, lint rules set to warn because of out-of-scope errors, pre-existing lint/typecheck errors -->
+<!-- Failed review, out-of-scope problems, structural fixes and items needing a new dependency / animation library, files downgraded to warn for existing out-of-scope lint errors, pre-existing lint/typecheck errors -->
 
 ## 規則變更
 

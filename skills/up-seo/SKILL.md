@@ -9,7 +9,7 @@ SEO pass over current project (cwd): AI visibility → technical/on-page audit �
 
 Arguments: `$ARGUMENTS`
 
-**Pick** = AskUserQuestion, multiSelect, ≤4 options per question: up to three findings plus an "All" option. Findings beyond three go in further questions, highest priority first.
+**Pick** = AskUserQuestion, multiSelect, ≤4 options per question: up to three findings plus an "All" option. Findings beyond three go in further questions, highest priority first. "All", or an up-front "fix everything", covers only findings that need nothing from the user: a `needs user` finding stays unapplied and goes in the summary with candidates or the exact question. Picks given up front skip the question, not the output: still print each stage's findings (and the target-query map) before editing.
 
 ## Files
 

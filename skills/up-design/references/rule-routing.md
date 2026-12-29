@@ -118,14 +118,27 @@ Find the linter config (ESLint, Stylelint, Biome, Oxlint: any config file or `pa
 
 ### Check after writing
 
-| Result                                             | Action                                                                                           |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Config invalid (parse failure, unknown rule)       | Revert; keep only the DESIGN.md rule; attach suggested config in the report                      |
-| In-scope code errors                               | Fix the code                                                                                     |
-| Out-of-scope old code errors                       | Set the rule to warn; record in 「未解決」 with violation count                                  |
-| Lint cannot run (dependencies missing, no command) | Do not write lint; write DESIGN.md only; attach suggested config in the report marked 「未驗證」 |
+| Result                                             | Action                                                                                                          |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Config invalid (parse failure, unknown rule)       | Revert; keep only the DESIGN.md rule; attach suggested config in the report                                     |
+| In-scope code errors                               | Fix the code                                                                                                    |
+| Out-of-scope old code errors                       | Keep the rule `error`; per-file override to `warn` for those files only (below); record the count in 「未解決」 |
+| Lint cannot run (dependencies missing, no command) | Do not write lint; write DESIGN.md only; attach suggested config in the report marked 「未驗證」                |
 
-Cannot run → do not write, because the config cannot be confirmed valid and a wrong lint config can fail CI outright. Out-of-scope errors drop to warn so one new rule does not fail the whole project's lint. When editing an existing config, keep its original format and comment style.
+Cannot run → do not write, because the config cannot be confirmed valid and a wrong lint config can fail CI outright. When editing an existing config, keep its original format and comment style.
+
+### Existing violations
+
+A rule left at `warn` lets lint exit 0 on a new violation, and the agent only fixes errors. Keep the rule `error` and downgrade only the out-of-scope files that already break it, with the linter's per-file override:
+
+| Tool      | Per-file override                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| ESLint    | Extra flat-config object `{ files: [...], rules: { "<rule>": "warn" } }` (severity only keeps the options and `message`)     |
+| Stylelint | `overrides: [{ files: [...], rules: { "<rule>": [<options>, { severity: "warning" }] } }]`                                   |
+| Biome     | `overrides: [{ includes: [...], linter: { rules: { ... } } }]` (Biome 1.x: `include`; confirm against the installed version) |
+| Oxlint    | `overrides: [{ files: [...], rules: { "<rule>": "warn" } }]`                                                                 |
+
+Add a comment beside the override when the format allows one (e.g. `// existing violations, warn until migrated`). The linter cannot scope the downgrade → do not write lint; write DESIGN.md only, attach the suggested config in the report.
 
 ### Common built-in rules
 

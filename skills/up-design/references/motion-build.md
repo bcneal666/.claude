@@ -31,9 +31,11 @@ A1 and A2 gate everything; zero lines of code is a valid result.
 
 Exit without a library: style the closed state the primitive exposes (`data-closed`, `data-ending-style`, `data-state="closed"`), or keep the node mounted with a `leaving` flag until the animation's `finished`. Neither possible → 「未解決」.
 
+A closed element that stays mounted also gets `visibility: hidden`, listed in `transition` so it flips when the exit ends: `opacity: 0` alone (or with `pointer-events: none`) leaves it in the Tab order.
+
 **A4. Properties.**
 
-- `transform` and `opacity` skip layout and paint; `clip-path` is also allowed; `height` only for accordions, kept short. Name each property; no `transition: all`.
+- `transform` and `opacity` skip layout and paint; `clip-path` is also allowed; `height` only for accordions, kept short. Name each property; no `transition: all`, no property-less shorthand (same thing).
 - No `scale(0)`; nothing real appears from nothing. Start at `scale(0.95–0.97)` + `opacity: 0`.
 - Anchored popover, menu, tooltip: `transform-origin` at the trigger via the primitive's variable (Base UI `--transform-origin`, Radix `--radix-<component>-content-transform-origin`). Modals stay centered.
 - SVG: put the `transform` on a `<g>` wrapper (or the element) with `transform-box: fill-box; transform-origin: center`; without them it rotates and scales around the SVG's top-left origin.
@@ -59,7 +61,10 @@ No `ease-in` on UI: it delays the moment the user is watching. Built-in `ease-ou
 | Edge sheet      | 500ms     | iOS drawer |
 | Floating drawer | ~200ms    | floating   |
 | Toast           | ~400ms    | `ease`     |
+| Frequent toast  | 200–250ms | `ease`     |
 | Marketing       | longer    | ease-out   |
+
+Frequent toast = a confirmation seen many times a day (saved, copied): shorter enter and travel; how long it stays is ux-rules §9.
 
 In this table and in B, C and D, "ease-out" and "ease-in-out" name the A5 curves (`var(--ease-out)`, `var(--ease-in-out)`: the project token, else the A5 literal), never the bare CSS keywords.
 
@@ -76,14 +81,18 @@ Drag-release spring (installed library only): `{ type: "spring", duration: 0.5, 
 
 - Overlays and in-container views leave the way they came (ux-rules §7); page transitions are enter-only (ux-rules §12).
 - Exits are shorter, simpler and simultaneous; no reverse stagger, since the user already decided to leave.
-- Asymmetric where the user decides: hold fill and release: D8.
+- Asymmetric where the user decides (hold fill vs release: D8).
 
-**A8. Reduced motion and hover gating** (gate rule: ux-rules §5). Reduced motion = fade only (ux-rules §12), same timing: transitions keep only `opacity`; keyframe entrances swap `animation-name` to an opacity-only `fade`.
+**A8. Reduced motion and hover gating** (gate rule: ux-rules §5). Reduced motion = fade only (ux-rules §12), same timing: transitions keep only `opacity`; keyframe entrances swap `animation-name` to an opacity-only `fade`. The override must win: match the specificity of the start and end state selectors, and restate the whole `transition` rather than `transition-property` alone, which re-pairs durations.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
   .panel {
-    transition-property: opacity;
+    transition: opacity 200ms var(--ease-out); /* the panel's own timing */
+  }
+  .panel[data-starting-style],
+  .panel[data-ending-style] {
+    transform: none;
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -146,7 +155,7 @@ For two or more elements moving on one event. Cut moving parts and run the rest 
 
 ## C. Gestures
 
-Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Base UI Drawer, Vaul) or gesture code the project already has; CSS-only gestures (hold-to-confirm, press, `touch-action`, `overscroll-behavior: contain`); drag props of an installed motion library. New drag or swipe-to-close, snap-point sheets, momentum flings, drag-to-reorder and swipe cards go to 「未解決」 with a suggested component or package: they need momentum, velocity-aware dismissal, focus trap and Escape done right.
+Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Base UI Drawer, Vaul) or gesture code the project already has; hold-to-confirm (D8), CSS-only gestures (press, `touch-action`, `overscroll-behavior: contain`); drag props of an installed motion library. New drag or swipe-to-close, snap-point sheets, momentum flings, drag-to-reorder and swipe cards go to 「未解決」 with a suggested component or package: they need momentum, velocity-aware dismissal, focus trap and Escape done right.
 
 **Track (pointer down): the element is the finger.**
 
@@ -161,8 +170,8 @@ Policy is ux-rules §7. In scope: tuning an existing Drawer/sheet (e.g. Base UI 
 **Release (pointer up): physics finishes.**
 
 - `pointercancel` is not a release: restore the pre-drag state (ux-rules §7).
-- Velocity from the last few `pointermove` samples (position + timestamp), not the current point.
-- Dismiss on distance or velocity: past 40–50% of travel, or a flick, i.e. average `|distance| / elapsed > 0.11` px/ms (Sonner) or `info.velocity > 500` px/s (Motion). Distance-only makes flicks feel ignored.
+- Velocity = speed of the last move (position + timestamp per `pointermove`); 0 when that move is more than 50ms before release, since a resting finger sends no more events. A longer average hides a change of direction.
+- Dismiss on distance or velocity: past 40–50% of travel, or a flick: last-move speed `> 0.11` px/ms (Sonner; with Motion drag props `> 500` px/s) toward the way out. A flick back cancels, even past the distance threshold. Distance-only makes flicks feel ignored. A dismissed element travels past the viewport edge, not just its own width.
 - Snap points: pick the one nearest the projected rest, not the release point. Projected rest = `current + (v / 1000) * d / (1 - d)`, `v` in px/s, `d = 0.998`.
 - No library: settle with a transition from the current position, edge sheet 500ms on the iOS drawer curve (its steep start keeps 500ms snappy), floating drawer ~200ms; overlay opacity on the same duration and curve.
 - Installed library: spring seeded with the release velocity, bounce 0.1–0.3. Motion `dragMomentum={false}` when it should stop where the finger stops or `onDragEnd` hands off to its own spring.
@@ -224,18 +233,18 @@ function leave(el, onDone) {
 **D7. Stagger** (one-shot entrance, never a high-frequency list). Set `--delay` inline per item with shrinking gaps (B). `both` keeps delayed items hidden instead of flashing their final state.
 Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--delay, 0ms)` set inline; `@keyframes enter` from `opacity: 0; transform: translateY(8px)`.
 
-**D8. Hold to confirm.** `linear` because the fill is progress. Commit in JS when the fill's `transitionend` fires while still pressed.
+**D8. Hold to confirm.** `linear` because the fill is progress. JS sets `data-holding` on press and starts a 2s timer that commits; release or slide-off clears both (rules: ux-rules §7). Slide-off: test the button's box on `pointermove`, since touch sends no `pointerleave` mid-press. Every press restarts the fill from empty.
 
 ```css
 .hold .fill {
   clip-path: inset(0 100% 0 0);
   transition: clip-path 200ms var(--ease-out);
 }
-.hold:active .fill {
+.hold[data-holding] .fill {
   clip-path: inset(0);
   transition: clip-path 2s linear;
 }
-.hold:active {
+.hold[data-holding] {
   transform: scale(0.97);
 }
 ```
@@ -249,6 +258,6 @@ Per item `animation: enter 0.3s var(--ease-out) both`, `animation-delay: var(--d
 
 **Only if already installed.**
 
-- Motion: `AnimatePresence mode="popLayout"` + `layout` for leave-with-gap and view swaps; `mode="wait"` only for two rich states resizing both ways on a low-frequency swap (under rapid toggles it stalls new content, `motion-audit.md` §C); a missing `key` is why an exit doesn't play. Direction-aware steps pass `custom={direction}` on both `AnimatePresence` and the child. Non-uniform stagger: `delayChildren: stagger(0.06, { ease: "easeOut" })` (older: `staggerChildren`). Drag: `drag="y"`, `dragConstraints`, `dragElastic={0.2}`, `onDragEnd` reading `info.offset` and `info.velocity`; linked values via `useMotionValue` + `useTransform`.
+- Motion: `AnimatePresence mode="popLayout"` + `layout` for leave-with-gap and view swaps; `mode="wait"` only for two rich states resizing both ways on a low-frequency swap (under rapid toggles it stalls new content, `motion-audit.md` §C); a missing `key` is why an exit doesn't play. Direction-aware steps pass `custom={direction}` on both `AnimatePresence` and the child. Non-uniform stagger: `delayChildren: stagger(0.06, { ease: "easeOut" })` (older: `staggerChildren`). Drag: `drag="y"`, `dragConstraints`, `dragElastic={0.2}`, `onDragEnd` reading `info.offset` for distance and the speed you track in `onDrag` from `info.delta` (skip zero deltas), not `info.velocity` (averaged over 100ms, so a flick back still reads forward); `onDragEnd` also runs on `pointercancel`, so check `event.type`; linked values via `useMotionValue` + `useTransform`.
 - Base UI Drawer: unstyled, motion is the project's: edge and floating values D3; `[data-swiping]` and `data-base-ui-swipe-ignore`: C.
 - Vaul: floating drawer override to 200ms (D3); `data-vaul-no-drag`: C.

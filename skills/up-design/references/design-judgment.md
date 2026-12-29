@@ -61,7 +61,7 @@ Judge existing translucent surfaces; turning opaque chrome translucent is a rede
 - Bigger surfaces read thicker (stronger blur, deeper shadow) than chips; shadow heavier over busy content, lighter over plain.
 - Modal task → dim scrim, background pushed back. Non-blocking parallel panel → translucency or offset, no scrim, so flow isn't broken.
 - Glass surfaces enter by animating blur and scale together, not opacity alone, so they read as material arriving (mind blur cost); under `prefers-reduced-motion` the entry is a plain fade with no blur, scale or depth (auto-fix: add the branch).
-- Honor `prefers-reduced-transparency: reduce` (opaque background, no blur) and `prefers-contrast: more` (near-solid background, defined border); translucency is where these users lose legibility first. Grep `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch: adding `@media (prefers-reduced-transparency: reduce)` with an existing surface token and `backdrop-filter: none` changes nothing for default users (auto-fix; no fitting token → suggestion). The `prefers-contrast` branch is report-only.
+- Honor `prefers-reduced-transparency: reduce` (opaque background, no blur) and `prefers-contrast: more` (near-solid background, defined border); translucency is where these users lose legibility first. Grep `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch: adding `@media (prefers-reduced-transparency: reduce)` with existing surface and text tokens (set both, or dark mode can end up light on light) and `backdrop-filter: none` changes nothing for default users (auto-fix; no fitting tokens → suggestion). Place it after the theme rules so it wins; a light-only app gets no dark variant. The `prefers-contrast` branch is report-only.
 - Highlights and shadows on one page agree on a single light source from above; a shadow cast sideways or upward on one card is a finding **[report-only]**.
 - Sticky header over scrolling content: a short fade or blur mask beats a 1px divider **[report-only]**.
 
@@ -102,6 +102,7 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
   - Template chrome (tracked all-caps eyebrow over each heading, `A · B · C` meta, `WORD — fragment` labels, #0B0B0B/#111 as black, monospace data labels, `→` appended to links and buttons; a callout with a colored left border plus rounded corners).
   - A colored glow behind a card, device or screenshot (shadow blur ≥24px, or a radial blob; animated glow: `motion-audit.md` §B).
   - An unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
+  - Floating cards laid over or crowded beside a device mockup.
 - Borders used before space and surface color; group with spacing or a background tint first, and keep any remaining border as light as it can be.
 - One word in a headline accented by italic, bold or color; all-caps labels (restating labels: `criteria.md` › Subtraction).
 - Numbered markers (01 / 02 / 03) or other structural devices on content that isn't a sequence; borders, dividers, eyebrows and numbers should encode information, not decorate.

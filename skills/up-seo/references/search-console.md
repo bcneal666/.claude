@@ -40,14 +40,20 @@ Brand terms come from the site name, `Organization.name`, `og:site_name` and the
 
 ## 2. CTR gap
 
-Pages with 200+ impressions and a non-brand average position of 1–10.
+Pages with 200+ impressions and a non-brand average position of 1–10 (round an average position to the nearest whole number before bucketing it or calling it top 3).
 
 - Compare each page's CTR with the median of its position bucket (1–3, 4–10) when the bucket holds 5+ pages; below 5, use a fixed floor (house heuristic): under 3% at positions 1–3, under 1% at 4–10. A page below half the median, or below the floor, is a gap.
 - **Off-topic queries**: when the top queries don't match the page's topic, don't rewrite the title toward them; move the query to a better page or split the content. (needs user)
 - **Position 4–10**: rewrite the title and description toward the page's top query (title shapes: technical-onpage.md §3). (medium)
-- **Position 1–3**: a page already top 3 for its target query gets technical fixes only (ai-visibility.md, Fix guardrails). Check for `nosnippet`/`max-snippet:0`, and for a Google-rewritten title caused by length, stacked brand or an H1 mismatch (technical-onpage.md §3); do not rewrite copy. (low)
+- **Position 1–3**: technical fixes only (Edit precedence below). Check for `nosnippet`/`max-snippet:0`, and for a Google-rewritten title caused by length, stacked brand or an H1 mismatch (technical-onpage.md §3); do not rewrite copy. (low)
 - A CTR-gap page changes only its title and description this round (one change to measure): list the §3 and §8 heading or body edits for it, don't apply them.
 - Rank by impressions × (median or floor CTR − current CTR) and label the result an estimate. When estimates are close, a money page (pricing, product, signup, main services; technical-onpage.md §5) ranks above an informational one; this order also applies to §3. Say where a gain would come from (a new ranking, a higher position, or more clicks at the same position); size a query group once, never adding overlapping queries; with no baseline call it "total potential"; with no number give a direction.
+
+**Edit precedence.** Rules fire per query but edits land per page. When one page matches several, apply in this order and list what was held back:
+
+1. A decline (§9) decides what the page needs.
+2. A page top 3 for its target query then gets technical fixes plus additions that leave existing copy alone (a missing question heading and answer, §8).
+3. A CTR gap then changes only the title and description.
 
 ## 3. Striking distance, page by page
 
@@ -75,7 +81,7 @@ When a whole template shows none, carry that into Stage 3 as a reason not to add
 
 ## 5. Sibling gaps
 
-Within a template of 4+ pages, compare impressions and position. For a weak page beside a strong one, compare content depth, inbound links and title with the strong sibling's (technical-onpage.md §2, sibling method) and bring the weak page up to it. Leave the strong sibling untouched.
+Within a template of 4+ pages, compare impressions and position. For a weak page beside a strong one, compare content depth, inbound links and title with the strong sibling's (technical-onpage.md §2, sibling method) and bring the weak page up to it. Keep the strong sibling's title, description, headings and body copy (technical fixes still apply).
 
 ## 6. Query groups with no matching page
 
@@ -87,16 +93,16 @@ One query splitting impressions across 2+ of the project's URLs confirms the tec
 
 ## 8. Question queries
 
-Needs a query column. Non-brand queries with impressions that open with `how`, `what`, `why`, `when`, `can`, 如何, 什麼, 為什麼, 怎麼, or end in `?`/？. For each, find the page that gets its impressions (queries-only data: match by the target-query map, **inferred**) and check for an H2/H3 that states the question and a direct answer right under it. Missing → add the heading and a short answer from facts the page already holds (ai-visibility.md headings rule); no landing page → needs-user new page, as §6. Expect no FAQPage rich result from it (technical-onpage.md §7). Check the page's intent against the query's (technical-onpage.md §2). (medium)
+Needs a query column. Non-brand queries with impressions that open with `how`, `what`, `why`, `when`, `can`, 如何, 什麼, 為什麼, 怎麼, or end in `?`/？. For each, find the page that gets its impressions (queries-only data: match by the target-query map, **inferred**) and check for an H2/H3 that states the question and a direct answer right under it. Missing → add the heading and a short answer from facts the page already holds (ai-visibility.md headings rule); the page holds no answer → needs user, write no definition or fact of your own; no landing page → needs-user new page, as §6. Expect no FAQPage rich result from it (technical-onpage.md §7). Check the page's intent against the query's (technical-onpage.md §2). (medium)
 
 ## 9. Period compare
 
-Needs two exports of the same shape. Order them by the date range or the file's dates, else by filename; unclear → ask once. A query or page that lost 30%+ of clicks and had 50+ clicks in the earlier file is a decline. If either range overlaps the §0 under-reporting range, compare clicks only, skip the position and CTR steps below and mark the cause unconfirmed.
+Needs two exports of the same shape. Order them by the date range or the file's dates, else by filename; unclear → ask once. A query or page that lost 30%+ of clicks and had 50+ clicks in the earlier file is a decline. If either range overlaps the §0 under-reporting range, declare declines from clicks only. Give every declining query its candidate causes, tagged **inferred** and needs live verification (title or snippet change, AI Overview, season), and use the steps below to choose them, never offering a Position or CTR change as support or calling one likely. What the page itself shows (a stale date, thin content) is not an affected metric: report it as usual, tied to the queries it loses.
 
 - First check position and CTR on the declined row. Position fell → the page lost ground: content age (§3 date and statistic check), then a sibling or new page taking the query (§7).
 - Position held but CTR fell → title or snippet change (technical-onpage.md §3), or an AI Overview ahead of the result (needs live verification).
 - Page gone from the later file but routed and indexable → needs live verification (URL Inspection).
-- Rows that grew: list them as the pattern to repeat; leave them untouched.
+- Rows that grew: list them as the pattern to repeat; keep their title, description, headings and body copy. Site-wide technical fixes (canonical, sitemap) still apply.
 
 ## Report
 
