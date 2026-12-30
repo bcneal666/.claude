@@ -10,6 +10,13 @@ export function Signup() {
         name="code"
         onPaste={(e) => e.preventDefault()}
       />
+      <button
+        onClick={() => {
+          (document.getElementById("code") as HTMLInputElement).value = "";
+        }}
+      >
+        Clear code
+      </button>
       <input type="checkbox" id="terms" />
       <label>I agree to the terms</label>
       <button type="submit">Create account</button>

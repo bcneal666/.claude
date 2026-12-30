@@ -1,7 +1,6 @@
 # Motion build
 
-For IMPLEMENTATION in up-design step 3.3, after diagnosis is complete and the fix list is written; do not use it to diagnose or hunt for new motion.
-Build or retune only the animation items on the fix list; project rules, then ux-rules §7 and §12, win on any conflict.
+For IMPLEMENTATION (up-design step 3.3, after diagnosis and the fix list); do not use it to diagnose or hunt for new motion. Build or retune only fix-list animation items; project rules, then ux-rules §7 and §12, win on any conflict.
 
 Contents: Ground rules · A. Decision order · B. Choreography · C. Gestures · D. Recipes
 
@@ -9,7 +8,7 @@ Contents: Ground rules · A. Decision order · B. Choreography · C. Gestures ·
 
 - No new dependency: CSS, WAAPI, plain pointer events, or a motion library already in `package.json`. Anything needing more (animation library, gesture or bottom-sheet package, new component) → 「未解決」 with a suggested approach (packages: SKILL.md › Boundaries); a half-working hand-roll is worse than an honest gap.
 - Use the project's easing and duration tokens; none fits → write the A5 literal in place, no parallel token set.
-- Springs only for drag or fling release. Click-opened or closed elements get a curve and no bounce: no force was applied, so overshoot reads as a glitch.
+- Springs only for drag or fling release. Click-opened or closed elements get a curve and no bounce (no force applied, so overshoot reads as a glitch).
 - Reduced motion and hover gating ship with the animation.
 - `@starting-style`, view transitions, scroll-driven animation → query modern-web-guidance first (`references/modern-web-guidance.md`).
 
@@ -19,7 +18,7 @@ A1 and A2 gate everything; zero lines of code is a valid result.
 
 **A1. Should it animate?** Apply the frequency tiers in `design-judgment.md` §1. Fails → make the change instant and note why in the report.
 
-**A2. Purpose.** Name one: feedback, spatial consistency, state indication, preventing a jarring change, explanation (marketing/onboarding), delight (rare tier only). None fits → don't build it. Data the user reads or acts on doesn't move for style.
+**A2. Purpose.** Name one from `design-judgment.md` §1 (explanation: marketing/onboarding), or delight (rare tier only). None fits → don't build it. Data the user reads or acts on doesn't move for style.
 
 **A3. Tool, cheapest first.** Stop at the first that fits.
 
@@ -70,7 +69,7 @@ In this table and in B, C and D, "ease-out" and "ease-in-out" name the A5 curves
 
 UI stays under 300ms; modals, drawers and toasts are the exceptions.
 
-Drag-release spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }`; elsewhere the default stays `bounce: 0` (`design-judgment.md` §5). Bounce 0.1–0.3 after a drag, 0 otherwise; smaller elements need more bounce to read the same. A spring that feels off usually needs more damping.
+Drag-release spring (installed library only): `{ type: "spring", duration: 0.5, bounce: 0.2 }`; elsewhere the default stays `bounce: 0` (`design-judgment.md` §3). Bounce 0.1–0.3 after a drag, 0 otherwise; smaller elements need more bounce to read the same. A spring that feels off usually needs more damping.
 
 **A6. Interruption.**
 
@@ -80,7 +79,7 @@ Drag-release spring (installed library only): `{ type: "spring", duration: 0.5, 
 **A7. Exit.**
 
 - Overlays and in-container views leave the way they came (ux-rules §7); page transitions are enter-only (ux-rules §12).
-- Exits are shorter, simpler and simultaneous; no reverse stagger, since the user already decided to leave.
+- Exits are shorter, simpler and simultaneous; no reverse stagger.
 - Asymmetric where the user decides (hold fill vs release: D8).
 
 **A8. Reduced motion and hover gating** (gate rule: ux-rules §5). Reduced motion = fade only (ux-rules §12), same timing: transitions keep only `opacity`; keyframe entrances swap `animation-name` to an opacity-only `fade`. The override must win: match the specificity of the start and end state selectors, and restate the whole `transition` rather than `transition-property` alone, which re-pairs durations.
@@ -126,13 +125,13 @@ For two or more elements moving on one event. Cut moving parts and run the rest 
 
 - Product UI: 30–80ms gaps, whole group ≤ ~300ms. Long lists stagger the first ~5; the rest share the 5th delay.
 - Marketing or first-run: 100–150ms steps on 0.5–0.6s entrances.
-- Equal gaps read as a metronome. Shrink the gaps (product: 0, 50, 90, 120ms) and vary distance by role: lead ~12px, support 6–8px, decoration fade only.
+- Equal gaps read as a metronome: shrink the gaps (product: 0, 50, 90, 120ms) and vary distance by role: lead ~12px, support 6–8px, decoration fade only.
 - Order by importance, not DOM; title and first paragraph can share step 0. Direction follows reading order, or radiates from the interaction point.
 - Everything is clickable as soon as it is visible.
 
 **Timing family and sync.**
 
-- One component's sub-animations share one duration and easing family, set once in a custom property; a drawer opening in 500ms and resizing in 200ms reads as two objects. Inner content may use a lighter curve of the same family.
+- One component's sub-animations share one duration and easing family, set once in a custom property; a drawer opening in 500ms but resizing in 200ms reads as two objects. Inner content may use a lighter curve of the same family.
 - Hook support motion to a moment of the lead (start, impact, settle), not a guessed delay. Accents land in the lead's last ~20%, most important first, others ~40ms behind.
 - Sync to the cause: a pulse fires on the click, not on the hover before it. A repeat action skips the buildup.
 

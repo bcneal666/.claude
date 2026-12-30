@@ -561,13 +561,18 @@ function themeChecks(tokens) {
 
 /** DESIGN.md YAML frontmatter (typography / rounded / spacing) as the declared scale. Minimal indent-based reader, no dependency. */
 function readDesignScale(root) {
-  let text;
-  try {
-    text = readFileSync(path.join(root, "DESIGN.md"), "utf8");
-  } catch {
-    return null;
+  // The root DESIGN.md wins; a generated .stitch/DESIGN.md (read-only) is the fallback.
+  let fm = null;
+  let source;
+  for (source of ["DESIGN.md", ".stitch/DESIGN.md"]) {
+    try {
+      const text = readFileSync(path.join(root, source), "utf8");
+      fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    } catch {
+      // missing file: try the next one
+    }
+    if (fm) break;
   }
-  const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!fm) return null;
   const doc = {};
   const stack = [{ indent: -1, obj: doc }];
@@ -610,7 +615,7 @@ function readDesignScale(root) {
       typeof doc.spacing?.unit === "string" ? doc.spacing.unit : null,
   };
   return Object.values(scale).some((v) => (Array.isArray(v) ? v.length : v))
-    ? scale
+    ? { source, ...scale }
     : null;
 }
 

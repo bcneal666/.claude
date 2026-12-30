@@ -1,6 +1,6 @@
 # Static design criteria
 
-During diagnosis, score item by item with evidence (screenshot region or `file:line`). Every gap needs a fix with real numbers. When the project's own rules conflict with a criterion, the project rule wins; list the conflict in the report.
+Score item by item with evidence (screenshot region or `file:line`); every gap needs a fix with real numbers. A conflicting project rule wins; list the conflict in the report.
 
 Two handling classes:
 
@@ -12,7 +12,7 @@ Two handling classes:
 Auto-fix:
 
 - At most 2 font families; ≤3 weights; no faux bold / italic: a weight or italic the page uses but never loads is synthesized by the browser, so load it or set `font-synthesis: none` (auto-fix only when the face is confirmed missing). `font-variant: small-caps` or shrunken capitals on a font without a real `smcp` face is fake small caps (report-only).
-- Body 16–20px, line-height 1.5–1.7, line length 45–75ch; headings line-height 1.0–1.25.
+- Body 16–20px, line-height 1.5–1.7, line length 45–75ch; headings line-height 1.0–1.25. At atmosphere density ≥7 (`system-drift.md` §4) body size and line length are report-only (a 14px dashboard is a choice; the 16px touch input rule, ux-rules §5, still holds). Latin display text ≥ 80px with tighter leading or tracking is not a gap.
 - `font-display: swap` with a metric-matched fallback (`size-adjust` and `*-override` generated from the font files, never guessed; no generator tool or framework font loader → 「未解決」, stress-mobile §4), so the swap does not shift layout. `font-display: block` (invisible text, then a jump) → `swap`.
 - CJK: dedicated CJK fallback, line-height ≥1.7, no mixed punctuation widths.
 - Latin display headings (≥ ~32px): letter-spacing ≈ -0.02em; CJK headings stay 0 (negative tracking crowds glyphs). Text ≤12px never gets negative tracking: reset it to 0 (small text wants 0 to slightly positive). Skip manual tracking when the family is `system-ui`, `-apple-system` or SF (the OS already tracks by size); a variable font with an `opsz` axis wants `font-optical-sizing: auto` instead (report-only).
@@ -59,14 +59,14 @@ Report-only: ratio of 1 primary, 1 accent, neutrals (accent ≈10%); avoid defau
 Auto-fix:
 
 - No horizontal scroll at any width (320px included); no clipped or overlapping content.
-- Images crop per breakpoint; line length stays in range; fixed elements do not eat the viewport.
+- Images crop per breakpoint; line length stays in range (density ≥7: see Typography); fixed elements do not eat the viewport.
 
-Report-only: whether the layout is rearranged by design or merely shrunk.
+Report-only: whether the layout is rearranged by design or merely shrunk; text on a photo, whose contrast and subject overlap are judged at 375, 768 and 1440 separately (each crop puts other pixels behind it; fix with `object-position`, a local gradient or text beside the picture, not a flat veil).
 
 ## Originality
 
 Report-only:
 
 - At least one distinctive idea a template cannot produce (layout, type treatment, illustration, interaction concept).
-- Consistent visual language; not a template layout (`design-judgment.md` §9 template tells).
+- Consistent visual language; not a template layout (`design-judgment.md` §6 template tells).
 - Originality must not cost readability, accessibility or AdSense policy.

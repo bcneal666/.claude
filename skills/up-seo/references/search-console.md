@@ -54,15 +54,15 @@ Pages with 200+ impressions and a non-brand average position of 1–10 (round an
 1. A decline (§9) decides what the page needs.
 2. A page top 3 for its target query then gets technical fixes plus additions that leave existing copy alone (a missing question heading and answer, §8).
 3. A CTR gap then changes only the title and description.
+4. A growing page (§9) gets no link or block added to its body (related posts, hub links included): link to it from other pages, and list the addition as held back.
 
 ## 3. Striking distance, page by page
 
 Needs query × page rows. Non-brand pages at position 5–20 with 50+ impressions, highest impressions first. For each page, take its top 3 queries and check:
 
-- Whether the query's words appear in the title, H1 and first 100 visible words. Missing from the title or H1 → add them, keeping the page's topic. (medium)
+- Query placement (title, H1, description, first 100 visible words; technical-onpage.md §3): missing from the title or H1 → add its words, keeping the page's topic (medium); from the description only → work them in once, since Google bolds matching terms in the snippet (low).
 - Inbound internal links (technical-onpage.md §5 link share). Fewer than 3 contextual links → link from relevant body copy and the hub. (medium)
 - A visible date or statistic older than ~12 months (ai-visibility.md §6). → refresh with a sourced figure; never invent one. (low)
-- The query's words missing from the meta description: Google bolds matching terms in the snippet → work them in once, naturally. (low)
 
 Rank Stage 2 findings on these pages first.
 
@@ -93,11 +93,17 @@ One query splitting impressions across 2+ of the project's URLs confirms the tec
 
 ## 8. Question queries
 
-Needs a query column. Non-brand queries with impressions that open with `how`, `what`, `why`, `when`, `can`, 如何, 什麼, 為什麼, 怎麼, or end in `?`/？. For each, find the page that gets its impressions (queries-only data: match by the target-query map, **inferred**) and check for an H2/H3 that states the question and a direct answer right under it. Missing → add the heading and a short answer from facts the page already holds (ai-visibility.md headings rule); the page holds no answer → needs user, write no definition or fact of your own; no landing page → needs-user new page, as §6. Expect no FAQPage rich result from it (technical-onpage.md §7). Check the page's intent against the query's (technical-onpage.md §2). (medium)
+Needs a query column. Non-brand queries with impressions that open with `how`, `what`, `why`, `when`, `can`, 如何, 什麼, 為什麼, 怎麼, or end in `?`/？. For each, find the page that gets its impressions (queries-only data: match by the target-query map, **inferred**) and check for an H2/H3 that states the question and a direct answer right under it.
+
+Missing → add the heading and a short answer from facts the page already holds (ai-visibility.md headings rule); the page holds no answer → needs user, write no definition or fact of your own; no landing page → needs-user new page, as §6. (medium)
+
+Expect no FAQPage rich result from it (technical-onpage.md §7). Check the page's intent against the query's (technical-onpage.md §2).
 
 ## 9. Period compare
 
-Needs two exports of the same shape. Order them by the date range or the file's dates, else by filename; unclear → ask once. A query or page that lost 30%+ of clicks and had 50+ clicks in the earlier file is a decline. If either range overlaps the §0 under-reporting range, declare declines from clicks only. Give every declining query its candidate causes, tagged **inferred** and needs live verification (title or snippet change, AI Overview, season), and use the steps below to choose them, never offering a Position or CTR change as support or calling one likely. What the page itself shows (a stale date, thin content) is not an affected metric: report it as usual, tied to the queries it loses.
+Needs two exports of the same shape. Order them by the date range or the file's dates, else by filename; unclear → ask once. A query or page that lost 30%+ of clicks and had 50+ clicks in the earlier file is a decline. If either range overlaps the §0 under-reporting range, declare declines from clicks only.
+
+Report each declining query on its own line, even when several share a page, since their causes differ. Give each its candidate causes, tagged **inferred** and needs live verification (title or snippet change, AI Overview, season), and use the steps below to choose them, never offering a Position or CTR change as support or calling one likely. What the page itself shows (a stale date, thin content) is not an affected metric: report it as usual, tied to the queries it loses.
 
 - First check position and CTR on the declined row. Position fell → the page lost ground: content age (§3 date and statistic check), then a sibling or new page taking the query (§7).
 - Position held but CTR fell → title or snippet change (technical-onpage.md §3), or an AI Overview ahead of the result (needs live verification).

@@ -53,11 +53,11 @@ Arguments: `$ARGUMENTS`
 
 ## Finding format
 
-Every reference reports findings the same way, highest priority first, one per root cause with the count of routes or pages it hits:
+Every reference reports findings the same way, highest priority first, one per root cause with the count of routes or pages it hits (declining queries are never merged: search-console.md §9):
 
 `priority — file:line (or URL, route, query) — issue with evidence — fix`, then tags.
 
-- Tags: `verified` (rendered, live or in the export), `inferred` (source or heuristic), `needs user` (a decision or content only the user has), `needs live verification` (name the tool).
+- Tags, on every line and every target-query map row (in its Source cell; a blanket note doesn't replace them): `verified` (rendered, live or in the export), `inferred` (source or heuristic), `needs user` (a decision or content only the user has), `needs live verification` (name the tool).
 - **high**: stops crawling, indexing or an engine reading a priority page, breaks a signal across many pages, or serves wrong or contradicting facts. **medium**: weakens a page's signals or creates duplicates. **low**: polish or an emerging signal.
 - A reference may add tags of its own (AR IDs in ai-visibility.md); it does not redefine the format.
 

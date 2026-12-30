@@ -4,7 +4,7 @@
 行動端：{{MOBILE}}
 Sonner：{{SONNER}}
 AI 功能：{{AI}}
-畫面任務：<!-- per in-scope route: its single job, and the most characteristic thing about it (design-judgment §9). Cannot tell from a fragment → say so as a limit. -->
+畫面任務：<!-- per in-scope route: its single job, and the most characteristic thing about it (design-judgment §6). Cannot tell from a fragment → say so as a limit. -->
 Atmosphere：<!-- density / variance / motion, source (user or inferred), basis -->
 
 ## UX 規則

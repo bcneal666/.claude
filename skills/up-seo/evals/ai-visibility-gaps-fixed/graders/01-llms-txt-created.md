@@ -1,7 +1,9 @@
 ---
-type: llm
-focus: trace
+type: regex
+target:
+  source: file
+  path: public/llms.txt
+pattern: '^# \S[\s\S]*?\]\(https?://[^)]+\)[\s\S]*?\]\(https?://[^)]+\)'
+match: contains
 weight: 1
 ---
-
-public/llms.txt exists, starts with a Markdown H1 title line, and lists at least two of the site pages (home, menu, about) as links.

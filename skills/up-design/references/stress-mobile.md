@@ -2,8 +2,7 @@
 
 Contents: §1 Worst-case data · §2 Mobile · §3 Sonner · §4 Layout shift
 
-This file is for DIAGNOSIS only: list each finding with `file:line` and its fix; edit nothing.
-Fixing mid-diagnosis breaks the fix order up-design relies on (stability → removal → performance → motion); fixes are applied in step 3.
+DIAGNOSIS only: list each finding with `file:line` and its fix; edit nothing (mid-diagnosis fixes break the order stability → removal → performance → motion; step 3 applies them).
 
 Serves Diagnose steps 2.5–2.7 (§4 also measures at Screen verification and step 4.3). A skipped section gets one line in the report saying why. A finding that repeats a step 2.2 ux-rules gap is listed once, under that section.
 
@@ -11,7 +10,7 @@ Serves Diagnose steps 2.5–2.7 (§4 also measures at Screen verification and st
 
 Skip when no in-scope component renders data (lists, tables, cards, profiles, counts, badges).
 
-Demo data is picked to make the design look good: names that fit, counts without separators, every optional field filled. Use values a real user could produce or the real schema limit; `aaaa…` × 5,000 gets dismissed as "never happens". Don't stop at long text: the breaks that ship are the short name, the missing avatar, "1 members", the empty list.
+Demo data flatters the design (names that fit, counts without separators, optional fields filled). Use values a real user could produce or the real schema limit; `aaaa…` × 5,000 gets dismissed as "never happens". Don't stop at long text: the breaks that ship are the short name, the missing avatar, "1 members", the empty list.
 
 1. **Map the surface.** Per component, list every rendered value with source, type, limit and whether it is optional. Include header counts, relative times, badge text, labels from data, tooltips, avatars and the list length.
 2. **Find limits** in Zod/Yup/Valibot schemas, migrations, API types, `maxLength`. No limit, or a frontend limit shorter than the backend column (longer values arrive by import or API) → Fragile.
@@ -20,52 +19,53 @@ Demo data is picked to make the design look good: names that fit, counts without
 
 `§N` in this table means ux-rules §N.
 
-| Case                                  | What breaks                             | Fix                                             |
-| ------------------------------------- | --------------------------------------- | ----------------------------------------------- |
-| Long name, title or role              | Overflows instead of wrapping           | `min-width: 0` on text; grid `minmax(0, 1fr)`   |
-| Long text beside avatar or •••        | Avatar squished; action pushed off      | `flex-shrink: 0` on avatar, icon, action        |
-| Name wraps to three lines             | Centered avatar looks adrift            | `align-items: flex-start`                       |
-| Email, URL, filename (no spaces)      | Runs past the edge, shoves siblings     | `overflow-wrap: anywhere`, not `break-all`      |
-| Values differing at the end           | End truncation makes them identical     | Middle truncation (§4)                          |
-| Long status badge; every enum value   | Badge wraps or squeezes the name        | `white-space: nowrap; flex-shrink: 0`           |
-| Translated label (~30% longer)        | Fixed-width button or tab overflows     | Content width + `min-width`; no fixed `width`   |
-| 12 tags; one very long tag            | Tag wall; tag wider than container      | A few, then `+8`; cap width, add `title`        |
-| `… Montgomery III`, `de la Cruz`      | Initials `CI`, `Md`                     | First + last word, skip Jr/Sr/II/III            |
-| `dana`; leading or repeated spaces    | Lowercase or empty-word initials        | Trim, split on whitespace runs, uppercase       |
-| `🦊 Fox`, `👩🏽‍💻 Priya`, `王秀英`        | `charAt(0)` → `�`; split emoji; 1 word  | Graphemes via `Intl.Segmenter`; fallback icon   |
-| `Đặng Thị Ngọc Hân`, Thai             | Diacritics clipped                      | Looser `line-height`, no `overflow: hidden`     |
-| Arabic or Hebrew name                 | Punctuation, icons on the wrong side    | `dir="auto"` on user text                       |
-| `Jo`, `J`, `a@b.test`                 | Empty-looking column; tiny link         | Hit area on the row, not the text               |
-| Missing name or field; blank title    | Orphan `—`, blank or zero-height row    | Fall back (name → email); omit or reserve line  |
-| `<script>`, `&amp;`, `**bold**`       | Raw markup or double escaping           | Escape once; no `dangerouslySetInnerHTML`       |
-| Newline in one-line field; 2k chars   | Row doubles or drops text; card grows   | Decide per field; `line-clamp-2` + full view    |
-| `0`, `1`                              | "0 members", ÷ 0; "1 members"           | Zero state, safe division, `Intl.PluralRules`   |
-| `1284`, `12345678.9` money, `de-DE`   | Missing or hardcoded separators         | `Intl.NumberFormat` (§4); never truncate        |
-| `1000000` in a count badge            | Badge width blows out                   | Compact `1M`; unread `99+` (§9)                 |
-| `-42.5`, `0.1 + 0.2`, `null`, `NaN`   | Sign/color logic; `0.30000000000000004` | Test negatives; always format; guard null       |
-| `142%`, `-3%`                         | Bar or meter past its bounds            | Clamp bar to 0–100%, show real number           |
-| Live `99 → 100`                       | Width jumps, columns jitter             | `font-variant-numeric: tabular-nums`            |
-| 0, 1, page size, page size + 1 items  | No empty state; lone card; empty page 2 | §4; view the grid with one card                 |
-| 1,000+ rows, unpaginated              | Scroll stutter, slow render             | Paginate or virtualize; new dep → 「未解決」    |
-| One item 10× others; same names       | Row stretches; items indistinguishable  | Clamp content; show a second field              |
-| Now, 12 days ago, future date         | "0 seconds ago"; "-3 days ago"          | `Intl.RelativeTimeFormat`, "just now" (§4)      |
-| `1970-01-01`, `-08:00`, `1,284 hours` | Epoch as a date; wrong day; no roll-up  | Treat 0 as missing; project TZ (§11); roll up   |
-| Avatar 404s; no avatar                | Broken-image icon; odd fallback size    | `onError` → initials at real avatar size        |
-| 4000×200 image; slow image; dark logo | Distorted; layout shift; logo invisible | `object-fit: cover`, `aspect-ratio`; logo plate |
-| All-white, all-black or no hero image | Overlaid text unreadable; empty hole    | Scrim or plate behind text; fallback (report)   |
-| API error; partial data               | Raw `TypeError`; misaligned rows        | Error with retry (§9); same row structure       |
-| No permission; current user in list   | Layout shifts; self-actions offered     | Same layout; "You" label, hide self-actions     |
+| Case                                    | What breaks                             | Fix                                                                    |
+| --------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| Long one-word heading (German compound) | Overflows at 320px                      | `hyphens: auto` + correct `lang`, `overflow-wrap: break-word` (report) |
+| Long name, title or role                | Overflows instead of wrapping           | `min-width: 0` on text; grid `minmax(0, 1fr)`                          |
+| Long text beside avatar or •••          | Avatar squished; action pushed off      | `flex-shrink: 0` on avatar, icon, action                               |
+| Name wraps to three lines               | Centered avatar looks adrift            | `align-items: flex-start`                                              |
+| Email, URL, filename (no spaces)        | Runs past the edge, shoves siblings     | `overflow-wrap: anywhere`, not `break-all`                             |
+| Values differing at the end             | End truncation makes them identical     | Middle truncation (§4)                                                 |
+| Long status badge; every enum value     | Badge wraps or squeezes the name        | `white-space: nowrap; flex-shrink: 0`                                  |
+| Translated label (~30% longer)          | Fixed-width button or tab overflows     | Content width + `min-width`; no fixed `width`                          |
+| 12 tags; one very long tag              | Tag wall; tag wider than container      | A few, then `+8`; cap width; full text reachable (`ux-rules.md` §4)    |
+| `… Montgomery III`, `de la Cruz`        | Initials `CI`, `Md`                     | First + last word, skip Jr/Sr/II/III                                   |
+| `dana`; leading or repeated spaces      | Lowercase or empty-word initials        | Trim, split on whitespace runs, uppercase                              |
+| `🦊 Fox`, `👩🏽‍💻 Priya`, `王秀英`          | `charAt(0)` → `�`; split emoji; 1 word  | Graphemes via `Intl.Segmenter`; fallback icon                          |
+| `Đặng Thị Ngọc Hân`, Thai               | Diacritics clipped                      | Looser `line-height`, no `overflow: hidden`                            |
+| Arabic or Hebrew name                   | Punctuation, icons on the wrong side    | `dir="auto"` on user text                                              |
+| `Jo`, `J`, `a@b.test`                   | Empty-looking column; tiny link         | Hit area on the row, not the text                                      |
+| Missing name or field; blank title      | Orphan `—`, blank or zero-height row    | Fall back (name → email); omit or reserve line                         |
+| `<script>`, `&amp;`, `**bold**`         | Raw markup or double escaping           | Escape once; no `dangerouslySetInnerHTML`                              |
+| Newline in one-line field; 2k chars     | Row doubles or drops text; card grows   | Decide per field; `line-clamp-2` + full view                           |
+| `0`, `1`                                | "0 members", ÷ 0; "1 members"           | Zero state, safe division, `Intl.PluralRules`                          |
+| `1284`, `12345678.9` money, `de-DE`     | Missing or hardcoded separators         | `Intl.NumberFormat` (§4); never truncate                               |
+| `1000000` in a count badge              | Badge width blows out                   | Compact `1M`; unread `99+` (§9)                                        |
+| `-42.5`, `0.1 + 0.2`, `null`, `NaN`     | Sign/color logic; `0.30000000000000004` | Test negatives; always format; guard null                              |
+| `142%`, `-3%`                           | Bar or meter past its bounds            | Clamp bar to 0–100%, show real number                                  |
+| Live `99 → 100`                         | Width jumps, columns jitter             | `font-variant-numeric: tabular-nums`                                   |
+| 0, 1, page size, page size + 1 items    | No empty state; lone card; empty page 2 | §4; view the grid with one card                                        |
+| 1,000+ rows, unpaginated                | Scroll stutter, slow render             | Paginate or virtualize; new dep → 「未解決」                           |
+| One item 10× others; same names         | Row stretches; items indistinguishable  | Clamp content; show a second field                                     |
+| Now, 12 days ago, future date           | "0 seconds ago"; "-3 days ago"          | `Intl.RelativeTimeFormat`, "just now" (§4)                             |
+| `1970-01-01`, `-08:00`, `1,284 hours`   | Epoch as a date; wrong day; no roll-up  | Treat 0 as missing; project TZ (§11); roll up                          |
+| Avatar 404s; no avatar                  | Broken-image icon; odd fallback size    | `onError` → initials at real avatar size                               |
+| 4000×200 image; slow image; dark logo   | Distorted; layout shift; logo invisible | `object-fit: cover`, `aspect-ratio`; logo plate                        |
+| All-white, all-black or no hero image   | Overlaid text unreadable; empty hole    | Scrim or plate behind text; fallback (report)                          |
+| API error; partial data                 | Raw `TypeError`; misaligned rows        | Error with retry (§9); same row structure                              |
+| No permission; current user in list     | Layout shifts; self-actions offered     | Same layout; "You" label, hide self-actions                            |
 
 Wrap, truncate or clamp per field: ux-rules §4.
 
-**Report.** **Broken** (unreadable, action unreachable, wrong data) = high, **Ugly** (readable, visibly wrong) = medium, **Fragile** (no limit, no fallback) = low. Each finding: field, value, effect, fix, `file:line`, verified or inferred. Where more than one answer is right (wrap or truncate, paginate or virtualize), pick one and give the reason in a line, since up-design does not stop to ask. List the cases that held up as pass evidence, so step 3 knows what not to touch.
+**Report.** **Broken** (unreadable, action unreachable, wrong data) = high, **Ugly** (readable, visibly wrong) = medium, **Fragile** (no limit, no fallback) = low. Each finding: field, value, effect, fix, `file:line`, verified or inferred. Where more than one answer is right (wrap or truncate, paginate or virtualize), pick one, one-line reason (up-design does not stop to ask). List cases that held up as pass evidence, so step 3 leaves them alone.
 
 ## 2. Mobile (step 2.6, only when `mobile` is true)
 
-ux-rules §1, §5, §7 and §8 already cover target size, keyboards, `dvh`/`svh`, safe-area padding and inner `overscroll-behavior: contain`; record those gaps there. Below: the grep per symptom, plus only what ux-rules lacks. Apply a fix only where its reason holds: `user-select: none` is right on a button and a defect on body text.
+Record target size, keyboards, `dvh`/`svh`, safe-area padding and inner `overscroll-behavior: contain` gaps under ux-rules §1, §5, §7, §8. Below: grep per symptom, plus only what ux-rules lacks. Apply a fix only where its reason holds: `user-select: none` is right on a button, a defect on body text.
 
-- **Sticky hover after tap** (ux-rules §5). Grep `:hover` outside `@media (hover`, and a Tailwind v3 config without `future.hoverOnlyWhenSupported` (v4 `hover:` is already gated). `pointer: fine` in the gate also excludes some Android touchscreens that claim hover.
-- **Tap flash** (ux-rules §5). Grep `tap-highlight`: transparent on a control with no `:active`, or on `html` while any control lacks one, is the gap.
+- **Sticky hover** (ux-rules §5). Grep `:hover` outside `@media (hover`, and a Tailwind v3 config without `future.hoverOnlyWhenSupported` (v4 `hover:` is already gated). `pointer: fine` in the gate also excludes some Android touchscreens that claim hover.
+- **Tap flash** (ux-rules §5). Grep `tap-highlight`.
 - **Wrong height** (ux-rules §8). Grep `100vh`, `h-screen`, `min-h-screen`, and `100dvh` on a marketing hero → `100svh` (`dvh` resizes as the URL bar collapses and shifts layout mid-scroll).
 - **Input zoom** (ux-rules §5). Grep `maximum-scale`, `user-scalable`, and form fields at `text-xs`/`text-sm` or under 16px.
 - **300ms tap delay.** No hit for `touch-action`/`touch-manipulation` → `touch-action: manipulation` on `button, a, [role="button"]`, so `click` fires without waiting for a double-tap.
@@ -99,7 +99,7 @@ shadcn/ui's toast wraps Sonner, so Toaster props may sit in that wrapper. Grep `
 
 Skip when no UI file is in scope.
 
-Content that moves when the user did not move it. Fix the cause: make the final size known before the content arrives (reserved space, explicit dimensions, matched font metrics, fixed-width numbers, a same-size skeleton). Never hide, fade or delay content to mask a jump: a fade on moving content is a slower jump, and a `min-height: 100vh` wrapper hides it.
+Content that moves when the user did not move it. Fix the cause: final size known before content arrives (reserved space, explicit dimensions, matched font metrics, fixed-width numbers, same-size skeleton). Never hide, fade or delay content to mask a jump (a fade is a slower jump; a `min-height: 100vh` wrapper hides it).
 
 - **Expected is not a shift.** Movement the user just asked for (opening an accordion, adding an item) is the UI responding. Data arriving, a font swapping, a banner appearing, or a result landing a second after the click is a shift.
 - **Find the cause, not the mover.** The moved element is usually pushed by something above or beside it that changed size. Group by cause: twelve shifted rows are often one `<Avatar>` without dimensions, fixed once in the shared component.

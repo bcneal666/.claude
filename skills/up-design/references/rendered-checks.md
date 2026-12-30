@@ -1,6 +1,6 @@
 # Rendered-page checks
 
-What the code cannot show: the computed result in a real browser. One probe script measures it; the agent judges and routes the findings. Diagnosis only; step 3 applies the fixes in section 4.
+The computed result in a real browser, which code cannot show. A probe measures; the agent judges and routes. Diagnosis only; step 3 applies section 4 fixes.
 
 ## Contents
 
@@ -40,38 +40,38 @@ Project has a dark theme (`color-scheme`, `prefers-color-scheme` or a `.dark` cl
 
 Step 2 results are the baseline; step 4.3 reruns the identical command and compares finding counts per section. A count that rose, or a new selector, is a regression (fix once, then list as 「未解決」). The probe changes no DOM; its overlap check scrolls and then restores, which can fire lazy loads and reveals, so take screenshots first (§0).
 
-Findings are leads. The scan is heuristic (a gradient hides a backdrop, an intentional variant looks like drift): open each `selector` and `box` in the screenshot or code before it becomes a gap. Never report a probe line without having looked.
+Findings are heuristic leads (a gradient hides a backdrop, an intentional variant looks like drift): open each `selector` and `box` in screenshot or code before it becomes a gap. Never report a probe line without having looked.
 
-Quick mode: probe only routes that contain in-scope files. A route the quick scope does not touch keeps its last result; do not claim it was checked.
+Quick mode: probe only routes containing in-scope files. An untouched route keeps its last result; do not claim it was checked.
 
 ## 2. What it reports and how to read it
 
-`consistency`
+`consistency` (flag on any entry unless the item states its own threshold)
 
 - `buttons`: flag on `looks` > 3, or `row_height_mismatch` non-empty. Look = background, border, radius, height, font size. Variants chosen by the design system (typically primary, secondary, ghost; destructive usually reuses primary's shape) are 3 or fewer; more means drift. A row of buttons at two heights is always a finding
-- `stretched_images`: flag on any entry. An `<img>` with `object-fit: fill` drawn more than 5% off the file's aspect ratio (SVG, pixelated and under 120×80 skipped).
-- `overlapping_text`: flag on any entry. A text line or field with another box over it (`elementFromPoint`; fixed, sticky and dialog layers, pseudo-element hit areas, `opacity: 0` overlays and `pointer-events: none` text excluded). Only window scrolling is walked: content inside an inner scroll container (app shell) is checked as far as it is on screen. Lead: confirm in the screenshot (`criteria.md` › Responsive).
+- `stretched_images`: An `<img>` with `object-fit: fill` drawn more than 5% off the file's aspect ratio (SVG, pixelated and under 120×80 skipped).
+- `overlapping_text`: A text line or field with another box over it (`elementFromPoint`; fixed, sticky and dialog layers, pseudo-element hit areas, `opacity: 0` overlays and `pointer-events: none` text excluded). Only window scrolling is walked: content inside an inner scroll container (app shell) is checked as far as it is on screen. Lead: confirm in the screenshot (`criteria.md` › Responsive).
 - `text_links`: flag on `looks` ≥ 3. Inline links in running text: color, underline, weight
-- `heading_scale`: flag on any entry. Adjacent heading levels closer than 1.25× (criteria.md Typography)
-- `heading_alignment`: flag on any entry. Three or more h2s where one or two differ in alignment from the rest (centered vs started): the minority ones are listed
-- `misaligned_lists`: flag on any entry. Stacked siblings whose left edges differ by 1–8px: a sub-grid mistake, not a design choice
-- `misaligned_rows`: flag on any entry. Side-by-side siblings of equal height whose tops differ by 1–8px: cards in a row that do not line up
-- `nested_boxes`: flag on any entry. A bordered / shadowed / filled box inside two others (card in card in card)
-- `stat_over_heading`: flag on any entry. A bare figure set at 1.08× the h2 or more. Landing-page lead: skip at atmosphere density ≥ 7 (a data-first screen sets figures large on purpose)
+- `heading_scale`: Adjacent heading levels closer than 1.25× (criteria.md Typography)
+- `heading_alignment`: Three or more h2s where one or two differ in alignment from the rest (centered vs started): the minority ones are listed
+- `misaligned_lists`: Stacked siblings whose left edges differ by 1–8px: a sub-grid mistake, not a design choice
+- `misaligned_rows`: Side-by-side siblings of equal height whose tops differ by 1–8px: cards in a row that do not line up
+- `nested_boxes`: A bordered / shadowed / filled box inside two others (card in card in card)
+- `stat_over_heading`: A bare figure set at 1.08× the h2 or more. Landing-page lead: skip at atmosphere density ≥ 7 (a data-first screen sets figures large on purpose)
 - `hero_actions`: flag on `flag` (more than 2 outside header and nav), or `twins` non-empty. Actions in the first viewport. `twins`: a header button with the same text or href as a first-viewport button; the header one steps aside while the hero is on screen (suggestion). Landing-page lead, skipped at density ≥ 7; one primary and one secondary is the usual ceiling
-- `icon_hues`: flag on any entry. Small icons (10–48px) or their tiles in one section spread over 3 or more hues, greys and brand logos in links excluded: a rainbow of icon tiles. Report-only; suggest one accent plus neutrals (see mixed icon sets in `system-drift.md` §2)
-- `heading_lines`: flag on any entry. h1 over 3 lines at 375 or over 2 at 768 and up; h2 over 2 lines at 1024 and up. Report-only: shorten the text or set a smaller size; changing either moves layout
-- `fixed_covers`: flag on any entry. A fixed element docked within 24px of the bottom, 32px or taller, taller than the page's bottom padding: it covers the last running text (`ux-rules.md` §8). Modals excluded
+- `icon_hues`: Small icons (10–48px) or their tiles in one section spread over 3 or more hues, greys and brand logos in links excluded: a rainbow of icon tiles. Report-only; suggest one accent plus neutrals (see mixed icon sets in `system-drift.md` §2)
+- `heading_lines`: h1 over 3 lines at 375 or over 2 at 768 and up; h2 over 2 lines at 1024 and up. Report-only: shorten the text or set a smaller size; changing either moves layout
+- `fixed_covers`: A fixed element docked within 24px of the bottom, 32px or taller, taller than the page's bottom padding: it covers the last running text (`ux-rules.md` §8). Modals excluded
 - `surface_colors`: flag on `flag` (more than 3). Distinct flat full-width section backgrounds. Base, surface and inverse make 3. Landing-page lead, skipped at density ≥ 7; check `groups` against the tokens before reporting
-- `caption_touching_image`: flag on any entry. Caption under 4px from its picture. A gap of 3–4px from the inline-image baseline is the usual cause
-- `low_contrast`: flag on any entry. Text under 4.5:1 (3:1 large) against its opaque backdrop. Text over images or gradients is skipped, not passed: check it by eye. Ancestor `opacity` between the text and its opaque background is multiplied into the text alpha (`opacity-50` muted text reads as low contrast); an `opacity` above the background layer is not modelled
-- `small_tap_targets`: flag on any entry. `min` 44 under 768px wide, 24 at 768 and up (the width split is a proxy: a `pointer: coarse` target under 44 stays a gap at any width, ux-rules §5; WCAG 2.5.8; its spacing exception is judged from the screenshot); inline text links are exempt; ux-rules §5 holds the spacing rule
-- `small_text`: flag on any entry. Text under 12px, or weight ≤300 under 18px (thin strokes break up at small sizes). Report-only: changing a size changes the layout
-- `low_contrast_ui`: flag on any entry. Non-text contrast (WCAG 1.4.11). `FAIL`: a text field whose border and fill both sit under 3:1 against its surroundings. `WARN`: a borderless button fill under 1.3:1. Focus rings are not measured here (ux-rules §13)
-- `placeholder_contrast`: flag on any entry. `::placeholder` color (with its opacity) under 4.5:1 against the field background. The text walk never reaches placeholders; a label still must not be replaced by one (`ux-rules.md` §13)
-- `clipped_text`: flag on any entry with `lead: false`. Text cut off by its own or an ancestor's `overflow: hidden`/`clip`. `lead: true` (ellipsis or `line-clamp`) is intended truncation: confirm the full text stays reachable (title, expand, detail page). Run at 375; at 320 only when the 320 overflow check failed
-- `scroll_padding`: flag on any entry. A fixed or sticky bar at the top or bottom edge taller than the root `scroll-padding-*`, with no `scroll-margin-*` on the `#anchor` targets: keyboard focus and jumped-to elements scroll under the bar (WCAG 2.4.11; `ux-rules.md` §8). The probe reads styles and never moves focus: whether a given control ends up covered stays 「未驗證」 until tabbed through on a device
-- `sparse_sections`: flag on any entry. A `main > section` at least 60% of the viewport tall whose text and media span under half its height. Lead: at atmosphere density ≤ 3 airy sections are expected; the fix (merge with the neighbor, add its picture) is structural, so report-only
+- `caption_touching_image`: Caption under 4px from its picture. A gap of 3–4px from the inline-image baseline is the usual cause
+- `low_contrast`: Text under 4.5:1 (3:1 large) against its opaque backdrop. Text over images or gradients is skipped, not passed: check it by eye. Ancestor `opacity` between the text and its opaque background is multiplied into the text alpha (`opacity-50` muted text reads as low contrast); an `opacity` above the background layer is not modelled
+- `small_tap_targets`: `min` 44 under 768px wide, 24 at 768 and up (the width split is a proxy: a `pointer: coarse` target under 44 stays a gap at any width, ux-rules §5; WCAG 2.5.8; its spacing exception is judged from the screenshot); inline text links are exempt; ux-rules §5 holds the spacing rule
+- `small_text`: Text under 12px, or weight ≤300 under 18px (thin strokes break up at small sizes). Report-only: changing a size changes the layout
+- `low_contrast_ui`: Non-text contrast (WCAG 1.4.11). `FAIL`: a text field whose border and fill both sit under 3:1 against its surroundings. `WARN`: a borderless button fill under 1.3:1. Focus rings are not measured here (ux-rules §13)
+- `placeholder_contrast`: `::placeholder` color (with its opacity) under 4.5:1 against the field background. The text walk never reaches placeholders; a label still must not be replaced by one (`ux-rules.md` §13)
+- `clipped_text`: flag on any entry with `lead: false`. Text cut off by its own or an ancestor's `overflow: hidden`/`clip`. `lead: true` (ellipsis or `line-clamp`) is intended truncation: confirm the full text stays reachable (`ux-rules.md` §4). Run at 375; at 320 only when the 320 overflow check failed
+- `scroll_padding`: A fixed or sticky bar at the top or bottom edge taller than the root `scroll-padding-*`, with no `scroll-margin-*` on the `#anchor` targets: keyboard focus and jumped-to elements scroll under the bar (WCAG 2.4.11; `ux-rules.md` §8). The probe reads styles and never moves focus: whether a given control ends up covered stays 「未驗證」 until tabbed through on a device
+- `sparse_sections`: A `main > section` at least 60% of the viewport tall whose text and media span under half its height. Lead: at atmosphere density ≤ 3 airy sections are expected; the fix (merge with the neighbor, add its picture) is structural, so report-only
 - `content_edges`: flag on `flag` true. Three or more distinct left content lines (more than 8px apart) across header, sections and footer: blocks pushed off the page's shared container. Centered hero blocks make a lead, not a verdict; report-only
 - `section_gaps`: flag on `flag` true. Padding plus margin between consecutive `main > section` blocks differs by more than 25% (and 8px): uneven vertical rhythm. A deliberate hero or footer gap is judged from the screenshot
 

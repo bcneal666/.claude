@@ -103,6 +103,7 @@ Personal global Claude Code configuration shared across projects: skills, status
 - A 保留 list of what must not change, so a fix does not flatten what works
 - A browser walk (console errors, content still hidden after scrolling, focus behind fixed bars, larger root font at 320px), stretched-image and overlapping-text probes, IME guards on every Enter handler, and Tailwind v4 bare-HSL theme colors
 - A read-only legacy web-pattern scan on full runs, hidden closed overlays left in the Tab order, a count picked with a slider, clashing photo grades, cards crowding a device mockup
+- Chart legibility, variant pickers, results kept in view on phones, form buttons that submit by accident, `:invalid` styling, prefilled passwords, false 「已複製」, hover-content behavior, row action names, reordered focus, clipped focus rings, off-screen loops, text over photos
 
 </details>
 

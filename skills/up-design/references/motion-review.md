@@ -2,10 +2,9 @@
 
 Contents: §1 Scope · §2 Precedence · §3 Checklist · §4 Severity · §5 Fixes · §6 Output · §7 Retry loop
 
-This file is for VERIFICATION (step 4.1) of the animation this run added or changed, not for diagnosis or building motion.
-Each changed animation gets pass, blocked or note; blocked goes back to step 3.
+VERIFICATION (step 4.1) of the animation this run added or changed, not diagnosis or building. Each gets pass, blocked or note; blocked goes back to step 3.
 
-A transition that runs but feels sluggish, lands from the wrong origin, fires too often or drops frames is a regression.
+A transition that runs but feels sluggish, has the wrong origin, fires too often or drops frames is a regression.
 
 ## 1. Scope
 
@@ -25,7 +24,7 @@ Project rules (lint, DESIGN.md, tokens, CLAUDE.md) > ux-rules > this file. A cha
 
 ### 3.1 Purpose and frequency
 
-- Purpose must be one of: spatial consistency, state indication, feedback, explanation, preventing a jarring change. "Looks cool" on something seen often → blocked; fix: delete.
+- Purpose must be one listed in `design-judgment.md` §1. "Looks cool" on something seen often → blocked; fix: delete.
 - Frequency tiers: `design-judgment.md` §1; page transitions: ux-rules §12.
 
 ### 3.2 Easing
@@ -34,21 +33,21 @@ Project easing tokens first, else the `motion-build.md` A5 curves.
 
 Blocked:
 
-- `ease-in` on any UI: it delays the moment the user watches; ease-out at 200ms feels faster than ease-in at 200ms.
-- Bare keyword `ease-out` / `ease-in-out` on a deliberate enter, exit or move, or bare `ease` / `linear` on an entrance: built-in curves are too weak (project token exempt; Sonner-style toast `ease` exempt).
-- Spring bounce > 0.3. Reference drag-release spring: `motion-build.md` A5 (default elsewhere is `bounce: 0`, `design-judgment.md` §5); bounce 0.1–0.3 belongs to drag-to-dismiss or playful UI, so bounce on crisp UI (dashboards, forms) → note.
+- `ease-in` on any UI (why: `motion-build.md` A5).
+- Bare keyword `ease-out` / `ease-in-out` on a deliberate enter, exit or move, or bare `ease` / `linear` on an entrance (project token and Sonner-style toast `ease` exempt).
+- Spring bounce > 0.3. Reference drag-release spring: `motion-build.md` A5 (default elsewhere is `bounce: 0`, `design-judgment.md` §3); bounce 0.1–0.3 belongs to drag-to-dismiss or playful UI, so bounce on crisp UI (dashboards, forms) → note.
 
 ### 3.3 Duration
 
 Durations per the `motion-build.md` A5 table; UI outside modals, drawers, sheets and toasts stays under 300ms; marketing / explanatory may be longer.
 
-- Above its upper bound → blocked (shorter is fine). Any other UI over 300ms without a written reason → blocked; a 180ms dropdown feels more responsive than a 400ms one.
+- Above its upper bound → blocked (shorter is fine). Any other UI over 300ms without a written reason → blocked.
 - Stagger: 30–80ms between items, non-uniform (e.g. 0 / 50 / 90ms), one entrance per container, never blocks interaction. A group entrance added this run whose items all animate at once, or a stagger outside these bounds → blocked (marketing or first-run entrances may use 100–150ms steps, `motion-build.md`). Where ux-rules §12 forbids the entrance (list rows, tab-switched content), the fix is deleting it.
 - Entrance added this run travels over 50px (edge drawer, sheet, toast exempt) or shows its first text only after 600ms (later stagger steps don't count) → blocked.
 
 ### 3.4 Origin and physicality
 
-- `scale(0)` → blocked; nothing appears from nothing. Start at `scale(0.95–0.97)` + `opacity: 0` (default 0.95).
+- `scale(0)` → blocked. Start at `scale(0.95–0.97)` + `opacity: 0` (default 0.95).
 - Pure-fade entrance with no initial transform → blocked, except the reduced-motion variant, backdrops/scrims, fade-only page transitions per ux-rules §12, and fade-only results that `motion-audit.md` §B (Reduce, group fade) or `motion-build.md` B (decoration) prescribe.
 - Popover, dropdown, tooltip at `transform-origin: center` → blocked; scale from the trigger: `var(--transform-origin)` (Base UI), `var(--radix-<component>-content-transform-origin)` (Radix/shadcn). Modals stay centered.
 - Press feedback: values per `motion-build.md` D1 (0.95–0.98).
@@ -68,12 +67,12 @@ Deliberate phase (press, hold, destructive confirm) slow, system response snaps:
 
 ### 3.7 Performance (code level)
 
-- Animate `transform` and `opacity`; `clip-path` and a measured-height accordion are the exceptions. `width`/`height`/`margin`/`padding`/`top`/`left` → blocked (layout + paint + composite every frame); fix with `transform` (`translateY(100%)` moves by the element's own height).
+- Animate `transform` and `opacity`; `clip-path` and a measured-height accordion are the exceptions. `width`/`height`/`margin`/`padding`/`top`/`left` → blocked; fix with `transform` (`translateY(100%)` moves by the element's own height).
 - `transition: all`, or no property named (means `all`) → blocked; name the properties.
 - Motion `x`/`y`/`scale` on `motion` < 14.2 while the page is busy → blocked; fix with the full string, `animate={{ transform: "translateX(100px)" }}`.
 - `layout`/`layoutId` runs on the main thread in every version: while the page is busy → blocked, otherwise note.
 - Parent CSS variable driving child transforms (`setProperty('--swipe-amount', …)`) → blocked: it recalculates every child. Set `element.style.transform` directly.
-- `filter: blur` ≥ 20px → blocked: expensive, worst in Safari.
+- `filter: blur` ≥ 20px → blocked.
 - Predetermined motion in JS/rAF instead of CSS → note: it stutters under load.
 
 ### 3.8 Accessibility

@@ -1,17 +1,16 @@
 # Design judgment
 
-Contents: 1 Should it animate · 2 Easing and duration · 3 Component polish · 4 Interruptibility · 5 Springs and gestures · 6 Materials and depth · 7 Motion performance · 8 Reduced motion · 9 Static design
+Contents: 1 Should it animate · 2 Easing and duration · 3 Springs and gestures · 4 Materials and depth · 5 Reduced motion · 6 Static design
 
-Judgment baseline for the whole up-design run: how to diagnose and fix static design, interaction polish and motion taste.
-Read once at the start of the run; project rules and ux-rules outrank it.
+Run-wide judgment baseline for static design, interaction polish and motion taste; read once at the start. Project rules and ux-rules outrank it.
 
-It adds only what `ux-rules.md` and `criteria.md` lack; where they cover a point it says `see ux-rules §N`. Project tokens (easing, duration, radius, fonts) replace every default value here, being the user's explicit choice. Items tagged or listed under **[report-only]** are taste or redesign: list them in 設計建議（未套用） with a concrete alternative; don't edit code. Everything else is fix-eligible within up-design's boundaries (in-scope files, no new dependency or component).
+It adds only what `ux-rules.md` and `criteria.md` lack; where they cover a point it says `see ux-rules §N`. Project tokens (easing, duration, radius, fonts), the user's explicit choice, replace every default here. **[report-only]** items (tagged or listed) are taste or redesign: list them in 設計建議（未套用） with a concrete alternative; don't edit code. Everything else is fix-eligible within up-design's boundaries (in-scope files, no new dependency or component).
 
 ## 1. Should it animate
 
 Decide in order; stop at the first "no".
 
-1. **Frequency.** Repetition turns any delay into friction. 100+/day or keyboard-initiated (shortcuts, command palette): no animation. Tens/day (hover, list navigation): remove, or cut to a color/opacity or press cue; tab content and list rows switch without enter/exit (ux-rules §12). Occasional (dialog, drawer, toast): standard. Rare or first-time (onboarding, success): delight allowed.
+1. **Frequency.** 100+/day or keyboard-initiated (shortcuts, command palette): no animation. Tens/day (hover, list navigation): remove, or cut to a color/opacity or press cue; tab content and list rows switch without enter/exit (ux-rules §12). Occasional (dialog, drawer, toast): standard. Rare or first-time (onboarding, success): delight allowed.
 2. **Purpose.** Keep motion only for spatial consistency (enter and exit along one path), state indication (a morph shows what changed), explanation, feedback (a press confirms input), or preventing a jarring jump. "Looks nice" on a frequent surface is a removal candidate.
 3. **Easing**, then **duration** (section 2).
 
@@ -21,17 +20,11 @@ Match motion to the product (work tool: crisp and fast; playful consumer app: so
 
 ## 2. Easing and duration
 
-Curve mapping, literals and the duration table: `motion-build.md` A5 (diagnosis `motion-audit.md` §C, verification `motion-review.md` 3.2–3.3). Principles: shorter motion (and a faster spinner) makes the app feel faster at identical load time; exit faster than enter (e.g. 250ms in, 200ms out) because the user has already decided to leave; slow where the user decides, fast where the system responds (hold-to-confirm: `motion-build.md` D8, ux-rules §7).
+Press, origin, stagger and other polish: `motion-build.md` A4, B, D1–D9; interruption: A6; performance: `motion-audit.md` §A.
 
-## 3. Component polish
+Curve mapping, literals and the duration table: `motion-build.md` A5 (diagnosis `motion-audit.md` §C, verification `motion-review.md` 3.2–3.3). Principles: shorter motion (and a faster spinner) feels faster at identical load time; exit faster than enter (e.g. 250ms in, 200ms out: the user has already decided to leave); slow where the user decides, fast where the system responds (hold-to-confirm: `motion-build.md` D8, ux-rules §7).
 
-Press scale, entrance from `scale(0.95)`, trigger `transform-origin`, tooltip groups, `transition: all`, blur-masked crossfade, percentage offsets, `clip-path` reveals and stagger: see `motion-build.md` A4, B and D1–D9.
-
-## 4. Interruptibility
-
-See `motion-build.md` A6 and `motion-review.md` 3.5.
-
-## 5. Physical feel: springs and gestures
+## 3. Physical feel: springs and gestures
 
 Use physical-feel motion only where the user's hand drives it (drag, swipe, sheet, fling, momentum carousel) or one element must feel alive; elsewhere use critically damped springs or ease-out.
 
@@ -51,7 +44,7 @@ Use physical-feel motion only where the user's hand drives it (drag, swipe, shee
 - Smooth decorative pointer tracking (cursor tilt, parallax) through a spring (e.g. stiffness 100, damping 10); raw 1:1 mapping feels mechanical. Functional data displays get no such motion.
 - Run 2D motion as separate X and Y springs; one spring on the distance desyncs when axis velocities differ.
 
-## 6. Materials and depth
+## 4. Materials and depth
 
 Judge existing translucent surfaces; turning opaque chrome translucent is a redesign **[report-only]**.
 
@@ -65,16 +58,12 @@ Judge existing translucent surfaces; turning opaque chrome translucent is a rede
 - Highlights and shadows on one page agree on a single light source from above; a shadow cast sideways or upward on one card is a finding **[report-only]**.
 - Sticky header over scrolling content: a short fade or blur mask beats a 1px divider **[report-only]**.
 
-## 7. Motion performance
-
-See `motion-audit.md` §A and `motion-review.md` 3.7.
-
-## 8. Reduced motion and comfort
+## 5. Reduced motion and comfort
 
 - Reduced motion: see ux-rules §12 and §7. Gentler, not none.
 - Avoid full-viewport moving backgrounds and slow loops near 0.2 Hz (one cycle per ~5s); both cause vestibular discomfort. Ease theme switches instead of jumping brightness.
 
-## 9. Static design: intent over template
+## 6. Static design: intent over template
 
 **Screen job.** For each in-scope route write one sentence: the screen's single job, and the most characteristic thing about it, from its code, screenshots and copy (the report's 「畫面任務」). Originality and hierarchy are judged against it. A fragment or wireframe that cannot show it → record that as a limit, not a gap; a screen whose job cannot be stated in one sentence is itself a hierarchy finding. Landing page, atmosphere density below 7: the first viewport (h1 plus lead) says what is offered and to whom, and holds one concrete fact (a price, place, number or date); a heading that is only a section label (「我們的服務」, "Our rooms") over marketing copy is a lead. Report-only.
 
@@ -103,6 +92,7 @@ At atmosphere variance ≤3, skip the layout-originality and asymmetry suggestio
   - A colored glow behind a card, device or screenshot (shadow blur ≥24px, or a radial blob; animated glow: `motion-audit.md` §B).
   - An unchosen default face (Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans) or an accent near OKLCH hue 270–330 (the stock purple), unless `DESIGN.md` or the tokens name it.
   - Floating cards laid over or crowded beside a device mockup.
+  - Gradient-filled headline text (`bg-clip-text text-transparent`; also check its contrast by eye); a custom cursor replacing the system one (`cursor: none`).
 - Borders used before space and surface color; group with spacing or a background tint first, and keep any remaining border as light as it can be.
 - One word in a headline accented by italic, bold or color; all-caps labels (restating labels: `criteria.md` › Subtraction).
 - Numbered markers (01 / 02 / 03) or other structural devices on content that isn't a sequence; borders, dividers, eyebrows and numbers should encode information, not decorate.

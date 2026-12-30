@@ -4,9 +4,9 @@ Contents: §1 Breakpoints · §2 Overlays · §3 Narrow layouts · §4 Data disp
 
 Cross-project interaction and layout rules: tablet / desktop vs mobile presentation, touch and gestures, data display, loading feedback. Visuals (color, type size, radius) live in project `DESIGN.md` and `criteria.md`.
 
-This file is a diagnostic baseline: up-design checks the in-scope files against it section by section; verdict per section: `pass` / `gap` / `N/A` / `未驗證`. A section the scope does not touch is `N/A（不在範圍）`. Project rules (lint, DESIGN.md, CLAUDE.md, tokens) outrank this file.
+Diagnostic baseline: checked section by section (verdicts: SKILL.md step 2.2). Project rules (lint, DESIGN.md, CLAUDE.md, tokens) outrank this file.
 
-Tablet / desktop Dialog, mobile Drawer: each project wraps its own. Switch `Dialog`/`Drawer` with the project's width media-query hook, extract content into a shared component, behavior per this file. Project has no Drawer component → do not add one: list it under 「未解決」 as a structural fix; do not hand-write gestures, do not add a bottom-sheet package for this. Component names follow the project's existing ones (`Combobox`, `Sidebar`, `Spinner`, `Kbd` etc. are generic; use project equivalent when it exists).
+Tablet / desktop Dialog, mobile Drawer: each project wraps its own. Switch `Dialog`/`Drawer` with the project's width media-query hook, extract content into a shared component, behavior per this file. Project has no Drawer component → do not add one: list it under 「未解決」 as a structural fix; do not hand-write gestures, do not add a bottom-sheet package for this. `Combobox`, `Sidebar`, `Spinner`, `Kbd` etc. are generic names: use the project's equivalent.
 
 ## 1. Breakpoints and decision principles
 
@@ -14,7 +14,7 @@ Tablet / desktop Dialog, mobile Drawer: each project wraps its own. Switch `Dial
 - Width decides layout (Dialog vs Drawer, table vs cards); pointer capability decides interaction. Detect touch with `(hover)`/`(pointer)` media queries or `pointer-coarse:`; never `navigator.userAgent`, never infer from width (iPad has touch and mouse). Width hook only for layout switching, never for hover or click behavior.
 - Acceptance widths 375/768/1024/1440 + real device. Emulators miss sticky hover, tap delay, safe area, soft keyboard; checked only at tablet / desktop widths = not done.
 - 320px page must not scroll horizontally (WCAG 1.4.10 reflow); blocks that scroll internally (tables, code) excepted. 320 is a reflow check only, not an acceptance width.
-- Never hide sideways scroll with `overflow-x: hidden`/`clip` on `html`, `body` or the root layout: content past the edge becomes unreachable and the 320px check passes falsely; fix the element that is too wide (report-only).
+- Never hide sideways scroll with `overflow-x: hidden`/`clip` on `html`, `body` or the root layout: content past the edge is unreachable and the 320px check passes falsely; fix the element that is too wide (report-only).
 - Narrow widths keep the same functions; only how much is visible changes. Actions move into a menu or Drawer on mobile, never dropped.
 
 ## 2. Overlays and pickers: mobile always bottom Drawer
@@ -55,12 +55,13 @@ Mobile keeps no floating dropdown, menu, Popover.
 
 ### Other overlay rules
 
-- Confirm boxes only for irreversible actions (delete, discard unsaved changes). Reversible actions (disable, archive, remove from) execute directly with a toast carrying an "復原" button; overusing confirms trains users to press confirm by reflex.
+- Confirm boxes only for irreversible actions (delete, discard unsaved changes). Reversible actions (disable, archive, remove from) execute directly with a toast carrying an "復原" button; overused confirms get pressed by reflex.
 - Options > 10 auto-searchable: tablet / desktop uses `Combobox` (search box on top), mobile `Drawer` search box on top; match option text and group names.
 - No stacked Drawers: no Drawer opened from a dialog or Drawer. Exceptions: pickers inside the "篩選" panel, and `Select`, date, multi-select dropdown inside a dialog, stacked as second level. Contexts like "pick a person" in a dialog: list "search box + list" directly inside the Drawer.
 - Checkbox and Radio shown directly on the page stay inline (not overlays, not moved into Drawer). Radio > 6–7 options → `Select` (Drawer on mobile).
 - "Shown on open" multi-choice lists always use the multi-select dropdown (components and closing behavior: table above): Checkbox groups with > 5–6 options are not laid out on the page.
 - `HoverCard`, `Tooltip` for supplementary info only (invisible on touch); essential info needs a click-accessible alternative.
+- Hover content closes on Esc without moving the pointer, stays open while the pointer moves onto it, and does not time out; a menu never opens on hover alone (WCAG 1.4.13; report-only).
 - Native `<select>` is the simple fallback when not adopting Drawer, not first choice.
 - Full-screen image preview, video and similar "content itself" are the exception: full screen at every size, neither dialog nor Drawer.
 - Dialog or Drawer holding edited input: every close path (Esc, backdrop click, swipe down, close button) goes through the 「放棄變更」 confirm box or keeps a draft; never silently drops input.
@@ -78,24 +79,29 @@ Mobile keeps no floating dropdown, menu, Popover.
 | Toast               | bottom-left                         | bottom-left                                    | bottom-center, 16px left/right, clear of safe area                                                 |
 | Login/sign-up       | two-column card                     | same as desktop                                | single column, illustration hidden                                                                 |
 
+- At 375, operating a picker, slider or filter shows its result (preview, total, count) in the same viewport; else place the result directly under the control or repeat the key value beside it (report-only: moves layout).
+
 ## 4. Data display
 
-- **Truncation must not hide data**: each field decides wrap, truncate or line limit, and guarantees the truncated value is fully reachable (`title`, tooltip, or detail page).
+- **Truncation must not hide data**: each field decides wrap, truncate or line limit, and guarantees the truncated value is fully reachable by keyboard and touch (wrap, expand, focusable tooltip, or detail page). `title` alone does not count: it shows only on mouse hover (report-only).
   - Wrap: text used to identify items (names, detail page titles); two lines usually enough.
   - End truncation: secondary info meaningful from the start (job title, description, last-message preview).
   - Middle truncation: values that differ at the end (filenames, same-domain emails, paths); end truncation would make them look identical.
   - Multi-line preview in cards uses `line-clamp` for uniform card height.
   - Numbers, amounts, dates and any value users compare are not truncated; give enough space.
-- Numbers with thousands separators via `Intl.NumberFormat` by locale, no hand-written separators. Relative time ("3 天前") beyond ~1 week switches to absolute date; use `Intl.RelativeTimeFormat` / `Intl.DateTimeFormat`. Pick the language from `Accept-Language` / `navigator.languages` or the user's saved choice, never from the IP address (report-only).
+- Thousands separators via `Intl.NumberFormat` by locale, never hand-written. Relative time ("3 天前") beyond ~1 week switches to absolute date; use `Intl.RelativeTimeFormat` / `Intl.DateTimeFormat`. Pick the language from `Accept-Language` / `navigator.languages` or the user's saved choice, never from the IP address (report-only).
 - Empty states: 0 records and no search results both get explicit, separate empty states. Pagination and "共 N 筆" must not break at exactly one page vs one record more. ≥ 1,000 records → paginate or virtual scroll.
-- Number columns and figures users compare (prices, counts, stats) use `font-variant-numeric: tabular-nums` and right-align, so digits line up (report-only: it moves pixels). Live-updating digits are in `stress-mobile.md` §1. Put the property after any `font:` shorthand, which resets it.
+- Number columns and figures users compare (prices, counts, stats) use `font-variant-numeric: tabular-nums` and right-align, (report-only: moves pixels). Live-updating digits are in `stress-mobile.md` §1. Put the property after any `font:` shorthand, which resets it.
 - A list of roughly 50–1,000 heavy rows that is neither paginated nor virtualized: `content-visibility: auto` with `contain-intrinsic-size: auto <row height>` on each row skips off-screen rendering without a dependency (report-only; check current platform limits via `modern-web-guidance.md` first). ≥ 1,000 stays paginate or virtualize.
+
+- Charts: series differ by more than color (direct label, marker or dash); bar charts start at 0; key values readable without hover; the chart has a text name plus summary or data table; axis and data labels ≥ 12px, ticks thinned on mobile (report-only).
+- Choosing a variant (color, size, model, plan) updates picture, price and chosen name together; one photo for every color → keep it and show the chosen swatch and name (report-only; missing variant photos → 「未解決」).
 
 ## 5. Touch and input
 
 - Coarse pointer (`pointer-coarse:`): interactive targets ≥ 44px with ≥ 8px spacing between adjacent targets; visual may stay 40px, enlarge hit area with padding, `pointer-coarse:`, or an invisible `::before` (`position: absolute; inset: -Npx`) that leaves layout and the visual untouched. Mobile option rows 48px.
 - Fine pointer (mouse, trackpad): targets ≥ 24×24px (WCAG 2.5.8). A smaller one passes when a 24px circle centered on it touches no other target. The probe reports `small_tap_targets` at 1440 against 24; at desktop widths the finding is report-only, since enlarging a target moves pixels.
-- Feedback on press (`:active`), commit on release: the pressed state shows at once, while custom pressables run the action on `click`/`pointerup`, not `pointerdown`, so sliding the finger off before release cancels. Remove the browser tap flash (`-webkit-tap-highlight-color: transparent`) only where the element has its own `:active` state, as it is otherwise the only feedback; set it on `html` (inherited) only when every control has one.
+- Feedback on press (`:active`), commit on release: pressed state shows at once; custom pressables act on `click`/`pointerup`, not `pointerdown`, so sliding off before release cancels. Remove the tap flash (`-webkit-tap-highlight-color: transparent`) only where the element has its own `:active` state (else it is the only feedback); set it on `html` (inherited) only when every control has one.
 - Control text (buttons, tabs) `user-select: none` to avoid long-press text selection; body text and data must stay selectable, do not disable page-wide.
 - Hover-only actions (row •••, hover-revealed buttons) stay visible on touch devices or get another entry; an action that exists only in a right-click menu (`onContextMenu`, a ContextMenu) also needs a visible entry, since touch has no right-click (new UI → 「未解決」). Hover styles only for hover-capable devices (`@media (hover: hover) and (pointer: fine)`) to avoid stuck hover after touch.
 - Keyboard by content: verification code `inputmode="numeric"`, amount `inputmode="decimal"`, email `type="email"`, phone `type="tel"`; account and verification code add `autocapitalize="none"`, `autocorrect="off"`; email, username, code and ID fields add `spellcheck="false"` (auto-fix: attribute only); `enterkeyhint` (`send`, `search`, `done`) marks the Enter key action.
@@ -119,10 +125,10 @@ Mobile keeps no floating dropdown, menu, Popover.
 
 Field appearance and error components: see `DESIGN.md`; here behavior only.
 
-- Error timing: show on blur or submit, not per keystroke on first input; once a field showed an error, switch it to live validation, clear immediately when fixed.
+- Error timing: show on blur or submit, not per keystroke on first input; after a field has shown an error, validate it live and clear immediately when fixed.
 - Submit failure: move focus to first error field and scroll it into view; keep entered content; map server errors to fields when possible, top of form only when unmappable.
-- Do not replace error explanation with a disabled submit button (user cannot tell why): keep button clickable, point out the problem on press. Exception: chat input with empty content may disable the submit button.
-- `autocomplete` standard values: `email`, `username`, `current-password`, `new-password`, `one-time-code`, `tel`, `name`. Only where "user fills own data" (login, sign-up, personal settings); support agent entering a customer's data uses `autocomplete="off"`, else it autofills the agent's own email.
+- No disabled submit button in place of an error explanation (user cannot tell why): keep it clickable, point out the problem on press. Exception: chat input with empty content may disable the submit button.
+- `autocomplete` standard values: `email`, `username`, `current-password`, `new-password`, `one-time-code`, `tel`, `name`. Only where the user fills their own data (login, sign-up, personal settings); support agent entering a customer's data uses `autocomplete="off"`, else it autofills the agent's own email. Browsers and password managers may ignore `off` on contact, address, payment and credential fields: confirm in a real browser, else 「未驗證」.
 - No field blocks paste or password managers (WCAG 3.3.8): `onPaste` with `preventDefault` is removed (auto-fix). The same flow does not ask again for already-entered data (3.3.7).
 - Placeholders show an example value ("例：0912-345-678"), not the label repeated; never the only label (report-only, wording).
 - An input with `value=` and no `onChange` or `readOnly` is frozen: the user cannot type. Adding `readOnly` where the field is meant to display is auto-fix; switching to `defaultValue` turns a controlled input into an uncontrolled one, so that is report-only.
@@ -130,6 +136,10 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 - Liberal accept, strict store: trim whitespace; full-width digits to half-width; phone, tax ID allow spaces and `-`, normalize before storing.
 - Disabled needs a reason: actions without permission are hidden; disable only when temporarily unavailable, and explain the reason in text beside it (tooltip invisible on touch).
 - A form shows success only after the request answers. `action="#"` or an empty `action`, or `preventDefault()` followed by a success state with no request, is a fake success (report only; wiring a real endpoint is the user's call).
+- A `<button>` inside a `<form>` that does not submit (toggle, clear, show password, open picker) has `type="button"`, else it submits the form. Auto-fix when its handler clearly is not the submit; check the project's Button component default first.
+- Changing a `<select>`, radio or checkbox does not submit the form or leave the page; filtering results in place is fine (§9). Report-only.
+- Error styles key on `:user-invalid` or `aria-invalid`, not bare `:invalid`, which marks empty required fields on load (report-only; check browser support via `modern-web-guidance.md`).
+- A password field never renders a stored value (`value` / `defaultValue` from saved data): show 「已設定」 plus a change action (report-only). Ordinary controlled form state is fine.
 - Error messages say what happened and what to do ("Email 格式不正確，請檢查是否漏了 @"), not just "格式錯誤" or an error code.
 - File upload: state accepted formats and size limit first, validate client-side after file selection; show progress, cancellable; failure retryable. Chat input supports paste and drag-drop.
 - Multi-step form: entering a step focuses its heading, going back keeps entered data, the current step carries `aria-current="step"` (auto-fix), inactive steps are `hidden` or `inert` (the rest report-only).
@@ -163,11 +173,11 @@ Field appearance and error components: see `DESIGN.md`; here behavior only.
 
 Every click gets an immediate reaction.
 
-- User choices take effect immediately: tabs, filters do not wait for server; when data returns the server wins; on failure, revert.
+- Tabs, filters take effect immediately, without waiting for the server; returned data wins; on failure, revert.
 - Content areas use skeleton, not full-page spinner. Skeleton layout matches real content (tables keep real header, mobile uses card skeleton) to avoid layout jump on arrival.
 - Switch to skeleton only after loading exceeds 200ms, keeping old content meanwhile (no CSS `delay-*`: old content already unmounted shows blank); once skeleton appears, keep it ≥ 400ms.
 - Surroundings stay usable: toolbar, search box not unmounted; controls that trigger more requests (pagination buttons) disabled while loading, preventing rapid clicks.
-- Button submit: block duplicate submission immediately on press (disable or ignore further clicks); only after 300ms show `Spinner` at button's left and switch text to progressive form ("送出中"); once shown, keep ≥ 400ms (a spinner flashing within 300ms looks like a fault). The button's width does not change between states (stack all labels in one grid cell, or reserve the widest). No full-page overlay.
+- Button submit: block duplicate submission immediately on press (disable or ignore further clicks); only after 300ms show `Spinner` at button's left and switch text to progressive form ("送出中"); once shown, keep ≥ 400ms. The button's width does not change between states (`stress-mobile.md` §4). No full-page overlay.
 - First-load small block fails → show error and retry, do not let skeleton spin forever. URL not actually changing → no navigation, no loading state.
 - Optimistic update (e.g. chat send): clear the input immediately and show semi-transparent "傳送中"; on failure fade out, put text and attachments back into the input and show error toast.
 - Work of known size (upload, import, export) shows determinate progress (percentage or n/N); indeterminate only when the size is unknown.
@@ -179,11 +189,11 @@ Every click gets an immediate reaction.
 - Error toasts do not auto-dismiss, or stay longer than success; toasts with "復原" stay long enough, pause timer on hover or focus (WCAG 2.2.1) and while the tab is hidden. Durations follow component default, not hardcoded.
 - After "復原" the restored item reappears in place and is scrolled into view.
 - The "復原" button names the action when several toasts can appear ("復原刪除", not a bare "復原"); wording only.
-- Copy button: click swaps icon to check mark and text to "已複製", reverts after ~2 seconds; the button keeps its width across both states. A label that changes in place (Copy → 已複製, Save → 已儲存) must still reach screen readers (report-only).
+- Copy button: click swaps icon to check mark and text to "已複製", only after `clipboard.writeText` resolves (rejected → say so and keep the value selectable; report-only: wiring), reverts after ~2 seconds; the button keeps its width across both states. A label that changes in place (Copy → 已複製, Save → 已儲存) must still reach screen readers (report-only).
 
 **Errors and exceptions**
 
-- Error pages by case, each explaining the cause and giving an exit, not just a code:
+- Error pages by case, each with cause and exit, not just a code:
   - 401 session expired: keep half-filled content, return to original page after re-login.
   - 403 no permission: say whom to ask for access, with exit to list.
   - 404: exit to list or search.
@@ -191,7 +201,7 @@ Every click gets an immediate reaction.
   - Offline: show offline banner, auto-retry on reconnect; content submitted offline is not lost.
 - Several people on the same data (common in support): when others update it show a banner, never overwrite what the user is viewing or editing; live-arriving list items are not inserted where the user is looking, show an "N 筆新資料" button instead, load on click.
 - Unread count > 99 shows `99+`.
-- Browser permissions (notifications, camera, microphone, geolocation, clipboard read, persistent storage) follow one pattern: request only after the person triggers the feature that needs it, never on load or mount; show an in-page line first saying what is requested and why, because a denied browser prompt cannot be re-asked from code. Ask for the least that works: coarse location when that suffices, a file picker instead of camera access when the person only needs to attach a picture, `clipboard.writeText` needs no permission. Check `navigator.permissions.query` before asking and do not re-prompt in the same session after a denial. Denied state: say how to re-enable it and keep a non-permission path (manual address entry, file upload).
+- Browser permissions (notifications, camera, microphone, geolocation, clipboard read, persistent storage) follow one pattern: request only after the person triggers the feature that needs it, never on load or mount; first show an in-page line saying what and why (a denied browser prompt cannot be re-asked from code). Ask for the least that works: coarse location when that suffices, a file picker instead of camera access when the person only needs to attach a picture, `clipboard.writeText` needs no permission. Check `navigator.permissions.query` before asking and do not re-prompt in the same session after a denial. Denied state: say how to re-enable it and keep a non-permission path (manual address entry, file upload).
 
 **Performance floor**
 
@@ -220,7 +230,7 @@ Every click gets an immediate reaction.
 
 ### Copy tells (Traditional Chinese, plus language-neutral and English)
 
-Wording that reads as model-written. The probe's `copy` section counts the regex-matchable ones (`rendered-checks.md`); code-level, grep the same patterns. Sentence rhythm, fragment share and "not X but Y" frames need a read of the copy. Findings are report-only (「設計建議（未套用）」): wording is the user's voice, never auto-edited. One tell proves little; repetition and clusters are the signal. Why they read as generated: each stands in for a fact the writer did not supply ("無縫" for the setup steps, "極致" for the number); the fix is the fact, not a synonym.
+Model-sounding wording. The probe's `copy` section counts the regex-matchable ones (`rendered-checks.md`); code-level, grep the same patterns. Sentence rhythm, fragment share and "not X but Y" frames need a read of the copy. Findings are report-only (「設計建議（未套用）」): wording is the user's voice, never auto-edited. One tell proves little; repetition and clusters are the signal. Each stands in for a missing fact ("無縫" for the setup steps, "極致" for the number); the fix is the fact, not a synonym.
 
 - **Ban (a single use is a tell):** 一站式、全方位、賦能、無縫、極致、革命性、顛覆性、領先業界、輕鬆搞定、高效便捷; stock lines 「在這個快速變化的時代」「讓 X 變得簡單」「只需三步」「開啟 X 新篇章」「無論你是 A 還是 B」; button labels 「了解更多」「立即體驗」「查看更多」 (see the verb + object rule above).
 - **Cap (fine once, a tell when repeated):** 打造、助力、智慧化、解鎖、重塑、深耕; 「不只是 X，更是 Y」; 「告別 X」; a question answered at once (「結果？答案很簡單」); three four-character phrases in a row (「高效、穩定、安全」 style triples); 「——」 four or more times; more than two 「！」 on one page; emoji opening a heading.
@@ -249,12 +259,13 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 ## 12. Motion
 
 - No enter/exit animation for high-frequency actions: operations repeated dozens of times a day or more (command palette, shortcut-triggered actions, list rows, tab-switched content) switch directly. Animation only for low-frequency moments that need to convey spatial relation (opening dialog, Drawer, changing page level).
-- Page transitions are enter-only: tablet / desktop fades in; mobile slides in from right going to next level, from left on back, same-level fades only. Deliberate exception: direction tells user whether they enter the next level or go back.
+- Page transitions are enter-only: tablet / desktop fades in; mobile slides in from right going to next level, from left on back, same-level fades only. Deliberate exception: direction tells next level from back.
 - User prefers reduced motion → fade only; gestures: see "7. Gestures".
-- Animation never blocks input: content is interactive as soon as it is visible; new input interrupts a running animation, never queues behind it.
+- Animation never blocks input: content is interactive once visible; new input interrupts a running animation, never queues behind it.
 - Anything auto-moving longer than 5s (carousel, marquee, looping hint, background video) stops within 5s or has a pause control, and pauses on hover/focus (WCAG 2.2.2); nothing flashes more than 3 times per second (WCAG 2.3.1).
 - Decorative background video and looping animation stop under `prefers-reduced-motion` (no `autoplay`, still poster shown); auto-fix by adding the reduced-motion branch. An `autoPlay` `<video>` also needs `muted` and `playsInline` (otherwise iOS refuses to autoplay or opens it full screen): adding them is auto-fix; a missing `poster` asset → 「未解決」.
 - Reduced motion never leaves content hidden: entrance start states (`opacity: 0`) apply only when the animation will run; under `prefers-reduced-motion` everything shows at its final state.
+- Auto-rotating tabs or carousels stop for good once the user picks a slide; pausing on hover alone is not enough (report-only: behavior).
 - Content never depends on a scroll observer to appear: `whileInView` / `IntersectionObserver` reveals start hidden (`opacity: 0`) only when the reveal can run, and show their final state if the observer never fires, JS fails or the element is already in the first viewport. Grep `whileInView`, `IntersectionObserver` near an initial `opacity: 0`; a fallback style is auto-fix, restructuring the reveal → 「未解決」.
 - An `IntersectionObserver` `threshold: 1` (Motion `amount: "all"`) on an element taller than the viewport never fires; 0.1–0.2 does (report-only).
 
@@ -268,11 +279,16 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 - State not by color alone (also text or icon); text contrast ≥ 4.5:1 (large text ≥ 3:1) in both light and dark mode, checked on every background and in hover and disabled states.
 - Non-text contrast ≥ 3:1 (WCAG 1.4.11): text-field borders, focus rings (≥ 2px), icon-only buttons and the accent against the surface they sit on. The probe measures field edges (`rendered-checks.md` §2 `low_contrast_ui`); focus rings and icons are read from code and screenshots. Swap to an existing token that passes; none → suggestion.
 - Text enlargement: at 200% browser zoom or system large font, text must not be clipped by fixed height; containers wrapping multi-line text do not use fixed height. A fixed px `line-height` on text sized in `rem` or another scalable unit overlaps once the text is enlarged. Auto-fix: the same value in `rem` (px ÷ root font size), identical at the default size and inherited as a length like px. A unitless ratio changes how descendants inherit it, so it is report-only.
-- Skeleton container `role="status"` + `aria-busy="true"` + `sr-only` loading text, skeleton body `aria-hidden`; toast, unread count and other dynamic updates use appropriate `aria-live` level.
+- Loading status: an empty `role="status"` element (`sr-only`) outside the skeleton exists before loading starts, gets its text afterwards and is cleared when done, since text inserted together with a live region is not announced; one short message per area. The skeleton itself is `aria-busy="true"` + `aria-hidden="true"` + `inert` (report-only: wiring). Toast, unread count and other dynamic updates use appropriate `aria-live` level.
 - Table headers use `th scope`, sortable columns add `aria-sort`; `<html lang>` per locale.
 - Skip link 「跳到主要內容」 is the first Tab stop; every page has an `h1` and headings do not skip levels; no `tabindex` above 0; images have `alt` (decorative `alt=""`).
 - Compound controls (input + button group, search box with icon, segmented control): when the inner element's focus ring is clipped or hidden, show focus on the wrapper with `:focus-within` or `has-[:focus-visible]` (report-only: it moves pixels).
 - Hover, active and focus states are more prominent than the resting state (higher contrast or weight), never fainter (report-only).
+- A repeated row control (編輯, 刪除, •••) names its item (`aria-label="編輯 王小明"`, visible text kept verbatim); report-only: a name is content.
+- `order`, `*-reverse` and `grid-auto-flow: dense` never reorder interactive content: Tab follows the DOM, not the screen (report-only).
+- A focusable row inside an `overflow: hidden` / `overflow-auto` list or card draws its ring inside (`outline-offset: -2px`, `ring-inset`), else it is clipped (report-only: moves pixels).
+- A select-all or parent checkbox shows a mixed state (`indeterminate`, or `aria-checked="mixed"`) when only some children are checked (report-only).
+- Every `<iframe>` has a `title` describing its content; a hidden tracking one is `aria-hidden="true"` + `tabindex="-1"` (report-only: content).
 - Meaningful video and audio have `<track kind="captions">` or a transcript (missing assets → 「未解決」); decorative video is `aria-hidden` and has no `controls` in the tab order (auto-fix).
 - Toggles expose state: menu/disclosure buttons `aria-expanded`, toggle buttons `aria-pressed`. Composite widgets (tabs, menu, listbox) come from the project's primitives; do not hand-roll their keyboard handling.
 - An `aria-label` on a control with visible text contains that text verbatim (WCAG 2.5.3); `aria-hidden="true"` never sits on a focusable element or its ancestor (closed or `inert` overlays aside). Report-only.
@@ -283,14 +299,15 @@ Wording that reads as model-written. The probe's `copy` section counts the regex
 
 ## Grep tells (step 2.2 method)
 
-Not a 14th section: the code patterns to grep or read for, each tagged with the section whose verdict it feeds. A hit is a candidate; confirm in context before calling it a gap.
+Not a 14th section: code patterns to grep or read, tagged with the section whose verdict they feed. A hit is a candidate; confirm in context before calling it a gap.
 
 - §1, §8: `overflow-x: hidden` / `overflow-x-hidden` on `html`, `body` or the root layout; `100vh` / `h-screen`; missing `viewport-fit=cover` / safe-area.
 - §2: a floating Select / Menu / Popover with no mobile Drawer branch; a confirm dialog on an undoable action.
-- §5: `user-scalable=no`; missing `inputmode`; actions shown only on hover; `onContextMenu` with no visible entry; an Enter `keydown` handler without an `isComposing` guard; `type="number"` for a code, card or zip; `maxLength={1}` inputs in a `.map(`; `autoFocus`; an email / username / code field without `spellCheck`.
-- §6: missing `autocomplete`; `onPaste` with `preventDefault`; `value=` with no `onChange`; `action="#"` or `preventDefault` then a success state with no request; `suppressHydrationWarning` (rule: `stress-mobile.md` §4).
+- §5: `user-scalable=no`; missing `inputmode`; actions shown only on hover; `onContextMenu` with no visible entry; an Enter `keydown` handler without an `isComposing` guard; `type="number"` for a code, card or zip; `maxLength={1}` inputs in a `.map(`; `autoFocus`; an email / username / code field without `spellCheck`; a `<button>` without `type` inside a `<form>` (§6).
+- §6: missing `autocomplete`; `onPaste` with `preventDefault`; `value=` with no `onChange`; `action="#"` or `preventDefault` then a success state with no request; `suppressHydrationWarning` (rule: `stress-mobile.md` §4); bare `:invalid`; `type="password"` with `value` / `defaultValue` from data; `clipboard.writeText` not awaited before 「已複製」.
 - §9: a permission request (`getUserMedia`, `geolocation.getCurrentPosition` / `watchPosition`, `Notification.requestPermission`, `clipboard.read`) fired on mount or at module top level; an `<iframe>` without a size; a font `preload` without `crossorigin` (rule: `stress-mobile.md` §4); `font-display: block` (rule: `criteria.md` Typography); `initial={{ opacity: 0 }}` on first-screen server-rendered content (rule: `motion-audit.md` §B).
 - §10: `onClick` + `router.push` instead of `<a>`; `target="_blank"` without `rel`; a current nav item or form step without `aria-current`.
+- §2, §4: `onMouseEnter` opening a menu; `title=` as the only way to read `truncate` / `line-clamp` text; `recharts` / `chart.js` / `d3` / `<canvas` charts.
 - §11: 「確定」「OK」 as button text.
-- §12: `transition` on `font-weight` (rule: `motion-audit.md` §A); a `whileInView` / `IntersectionObserver` reveal with no visible fallback; `threshold: 1` / `amount: "all"`; an animated `<svg>` without `transform-box` (rule: `motion-build.md` A4); `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch (rule: `design-judgment.md` §6); an `autoPlay` `<video>` without `muted` / `playsInline`.
-- §13: icon buttons without `aria-label`; `aria-label` differing from visible text; `aria-hidden` around focusables; `overflow-x-auto` with nothing focusable; clickable `div`; a px `line-height` (`line-height: 20px`, `leading-[20px]`) on scalable text; a native `<select>` with no colors under a dark theme.
+- §12: `transition` on `font-weight` (rule: `motion-audit.md` §A); a `whileInView` / `IntersectionObserver` reveal with no visible fallback; `threshold: 1` / `amount: "all"`; an animated `<svg>` without `transform-box` (rule: `motion-build.md` A4); `backdrop-filter` / `backdrop-blur` with no `prefers-reduced-transparency` branch (rule: `design-judgment.md` §4); an `autoPlay` `<video>` without `muted` / `playsInline`.
+- §13: icon buttons without `aria-label`; `aria-label` differing from visible text; `aria-hidden` around focusables; `overflow-x-auto` with nothing focusable; `order-`, `flex-row-reverse`, `flex-col-reverse`, `grid-flow-dense` around controls; `<iframe` without `title`; skeleton carrying its own `role="status"`; clickable `div`; a px `line-height` (`line-height: 20px`, `leading-[20px]`) on scalable text; a native `<select>` with no colors under a dark theme.

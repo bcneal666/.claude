@@ -7,13 +7,13 @@ disable-model-invocation: true
 
 # up-design
 
-One repeatable UI pass on the current project: diagnose → write report → fix directly → verify → distill rules. User triggers it manually at irregular times; every run builds on the previous run's state, so work incrementally and accumulate perf baseline and rules.
+One repeatable UI pass on the current project: diagnose → write report → fix directly → verify → distill rules. Triggered manually at irregular times; each run builds on the previous run's state: work incrementally, accumulate perf baseline and rules.
 
 Order: **fix what is broken** (animation on an unstable layout is wasted) → **remove excess** (redundant animation disturbs audit and perf measurement) → **add motion that is needed** → **distill rules** last, so the next agent starts with the project's preferences.
 
 ## Files
 
-`<skill-dir>` = directory of this SKILL.md. Everything the run needs ships in this skill; read each file at the step that names it.
+`<skill-dir>` = directory of this SKILL.md. Read each file at the step that names it.
 
 | File                                      | Read at                                          | Purpose                                                                         |
 | ----------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ Scripts use only Node.js 18+ built-ins; run on Windows and Linux from any direct
 
 ## Arguments
 
-Given: `$ARGUMENTS` (blank = none). Any order, space-separated, e.g. `/up-design m`, `/up-design --full --m`. Pass them to the scripts as given; the scripts accept these forms.
+Given: `$ARGUMENTS` (blank = none). Any order, space-separated, e.g. `/up-design m`, `/up-design --full --m`. Pass them to the scripts as given.
 
 | Argument | Meaning                                                                                                                        | Alias  |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------ | ------ |
@@ -60,10 +60,11 @@ Natural-language equivalents count as arguments: 「全面檢查」 = `--full`, 
    It creates `./up-design/` (first run or directory missing), ensures the directory is not ignored by `.gitignore`, decides this run's mode and scope, and creates this run's report from the template. Output JSON: `project_root`, `is_git`, `head`, `mode`, `reason`, `mobile`, `uses_sonner`, `last_run`, `file_count`, `files`, `created_state_dir`, `gitignore` (`status`, `actions`, `warnings`), `waivers` (`count`, `invalid`, `over_limit`), `has_inventory`, `atmosphere` (null when unset), `report_path`, `uses_ai` (true when `package.json` or an in-scope file shows an AI SDK). Do all later work under `project_root`.
 
 2. `gitignore.status` is `still_ignored` → fix `.gitignore` by hand per `warnings` and record it in the report. `skipped` → `project_root` is `~/.claude`, which ignores `up-design/` on purpose: leave `.gitignore` as is (exception to the version-control rule in Boundaries).
-3. Tell the user in one sentence the mode, reason and file count, then start without waiting for confirmation: manual trigger already means consent.
+3. Tell the user mode, reason and file count in one sentence, then start without waiting for confirmation: manual trigger is consent.
 4. Read `references/design-judgment.md` as the judgment baseline for the whole run.
-5. Read existing project rules: lint config, `DESIGN.md`, `.claude/skills/design-*/`, `CLAUDE.md` / `AGENTS.md`, `.claude/rules/*.md`, design tokens (CSS variables, tailwind config). Follow them all run; on conflict with the references' defaults they win, being the user's explicit preference for this project.
+5. Read existing project rules: lint config, `DESIGN.md`, `.claude/skills/design-*/`, `CLAUDE.md` / `AGENTS.md`, `.claude/rules/*.md`, design tokens (CSS variables, tailwind config). Follow them all run; they win over the references' defaults (the user's explicit preference).
    - `DESIGN.md` starting with YAML frontmatter (`colors:`, `typography:`, `rounded:`…): frontmatter values are the project's tokens and a drift reference, not user rules; the file keeps its layout. `.stitch/DESIGN.md` is a generated extraction: tokens only, read-only (both: `rule-routing.md` §3).
+   - A tool-generated `DESIGN.md` (`system-drift.md` §4): its default dials are not user rules.
    - `DESIGN.md` entries commented `observed from` record what the code does, not user rules: drift references only.
    - `waivers.count` > 0: `up-design/waivers.json` lists findings the user already judged false or intentional.
 6. Read `references/system-drift.md`, then build the project's own picture: full mode or `has_inventory` false → `node <skill-dir>/scripts/inventory.mjs --write`; quick mode with an inventory → it is compared at step 2.3. Settle the atmosphere dials per that reference (a value the user wrote in `DESIGN.md` from item 5 above, else the product-type default) and store them; write the three values and their source in the report header. This is observation, not a rule. Do not stop to ask.
@@ -77,14 +78,14 @@ Natural-language equivalents count as arguments: 「全面檢查」 = `--full`, 
 
 ### 2. Diagnose
 
-Find problems only; edit no file. A `.ts` / `.js` file clearly unrelated to UI is skipped. Survey everything before acting so fix order is sensible and nothing is edited just before proving deletable. A finding that matches a waiver (same check and target, and the code or element has not changed) is not a gap: it gets one line in the report's 「已豁免」 and no fix. `waivers.over_limit` is true or `waivers.invalid` > 0 → say in the report that the list needs cleaning. References named below are diagnosis-only: they list findings and fixes, never apply them.
+Find problems only; edit no file. Skip a `.ts` / `.js` file clearly unrelated to UI. Survey everything before acting, so fix order is sensible and nothing is edited just before proving deletable. A finding that matches a waiver (same check and target, and the code or element has not changed) is not a gap: it gets one line in the report's 「已豁免」 and no fix. `waivers.over_limit` is true or `waivers.invalid` > 0 → say in the report that the list needs cleaning. References named below are diagnosis-only: they list findings and fixes, never apply them.
 
-1. Screen baseline: capture per "Screen verification", the baseline for step 4. Then write each in-scope route's screen job into the report header (`design-judgment.md` §9).
+1. Screen baseline: capture per "Screen verification", the baseline for step 4. Then write each in-scope route's screen job into the report header (`design-judgment.md` §6).
 2. **UX rules check**: check **in-scope files only** against the 13 sections of `references/ux-rules.md`.
    - One verdict per section:
      - `pass`: one line of evidence
      - `gap`: `file:line` or screenshot region, violated rule, fix with numbers, impact high/medium/low
-     - `N/A`: no such situation, or out of scope
+     - `N/A`: no such situation, or out of scope (`N/A（不在範圍）`)
      - `未驗證`: needs a real device or live traffic (soft-keyboard occlusion, sticky hover, tap delay, CWV p75); never claim pass
    - Method: grep/read the code for each section's tells (the Grep tells appendix at the end of `ux-rules.md`, each tagged with its §), plus the screen-verification screenshots. Out-of-scope problems go in the report only.
    - Probe routing (handling per `rendered-checks.md` §4): `links` → §10, `copy` → §11, `small_tap_targets` → §5, `leftovers` → 「診斷」 (diagnosed, never edited).
@@ -109,7 +110,7 @@ Find problems only; edit no file. A `.ts` / `.js` file clearly unrelated to UI i
 
 ### 3. Fix and optimize
 
-Run right after the diagnosis sections are written; do not ask the user: they want a one-shot flow, and the report is a record for later inspection, not an approval request.
+Run right after the diagnosis sections are written; do not ask the user: one-shot flow, the report is a record, not an approval request.
 
 1. Execute in list order: stability (UX rule gaps, static-design auto-fix items, non-animation shadscan items) → remove animations → performance → adjust and add animations. Edit in-scope files only; use the project's existing tokens (project uses tokens → no hard-coded colors). A defect that lives in a shadcn `components/ui/*` primitive is fixed there once in full mode rather than overridden at each call site, and the report lists those edits separately; in quick mode a primitive outside the scope is reported, not edited. A fix that would change a preserved value or behavior is not applied; list it under 「設計建議（未套用）」 with the conflict (exact token swaps change no pixel and are fine). Fixes involving platform features first consult "modern-web-guidance". Probe-driven fixes (image sizes, `href="#"` buttons, contrast tokens, tap targets) follow `rendered-checks.md` §4.
 2. Bucket: a fix that edits animation or transition code is an animation fix; adding a reduced-motion branch or an `autoPlay` / `muted` attribute is 「穩定性」. Stability fixes do not touch animation or transition code; removal only subtracts and does not add or retune motion, so each phase stays inspectable on its own. Items needing an animation library, new dependency, new route or new component are not done; list in 「未解決」. Follow AdSense policy for ad slots: do not move or disguise ad blocks as content or bait clicks.
@@ -130,7 +131,7 @@ Run right after the diagnosis sections are written; do not ask the user: they wa
 
 ### 5. Distill rules
 
-Every run may expose preferences the project has not written down. Write them as rules so the next run and everyday agents obey automatically.
+Write preferences this run exposed but the project has not recorded, so the next run and everyday agents obey them.
 
 1. Follow `references/rule-routing.md` to collect, filter, generalize and choose the location. Write without stopping for approval: the user wants a one-shot flow, and every rule change is listed in the report for later inspection and revert.
 2. Rule sources are the user only: this run's corrections, edits, confirmed choices, and preferences attached to the trigger (an atmosphere value or scale the user states goes to `DESIGN.md › Atmosphere`). A run where the user expressed no preference writes no rule; that is normal.
@@ -156,7 +157,7 @@ Every run may expose preferences the project has not written down. Write them as
 
 ## Boundaries
 
-Each boundary exists so the user can inspect and trust what a one-shot run did.
+These let the user inspect and trust a one-shot run.
 
 - **No git write operations** (commit, branch, stash, merge, push): the user inspects the working tree and commits themselves; the report lists changed files per phase to make split commits easy.
 - **Edit in-scope files only.** Exceptions are files this skill maintains: lint config, `DESIGN.md`, `.claude/skills/design-*/`, `CLAUDE.md` / `AGENTS.md` (only the one pointer line to DESIGN.md), `.gitignore`, `./up-design/`. Out-of-scope problems go in the report only — in quick mode, touching files the user did not expect makes this run's changes hard to inspect.

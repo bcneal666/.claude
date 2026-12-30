@@ -1,8 +1,8 @@
 # Modern Web Guidance (platform features)
 
-Consult before writing HTML / CSS / client JS that uses a platform feature: dialog / popover, anchor positioning, custom select, autofill, date / timezone, HTML sanitizing, container query, dark mode, forms, scrollbar, images and LCP, accessibility, view transition, scroll-driven animation, `@starting-style`, `content-visibility`, CWV. Training data holds obsolete patterns; the guides are current. Pure backend, tooling config, copy edits: skip.
+Consult before writing HTML / CSS / client JS that uses a platform feature: dialog / popover, anchor positioning, custom select, autofill, date / timezone, HTML sanitizing, container query, dark mode, forms, scrollbar, images and LCP, accessibility, view transition, scroll-driven animation, `@starting-style`, `content-visibility`, CWV. Training data holds obsolete patterns. Pure backend, tooling config, copy edits: skip.
 
-Runner: `npx -y modern-web-guidance@latest …` (`pnpx modern-web-guidance@latest …` when pnpm is available, no `-y`; Windows `npx.cmd`). Needs network. Every call takes `--telemetry=false` (otherwise queries and guide ids are sent to Google). Hangs offline → retry with `npx --offline …`.
+Runner: `npx -y modern-web-guidance@latest …` (`pnpx modern-web-guidance@latest …` when pnpm is available, no `-y`; Windows `npx.cmd`). Needs network and Node 22+ (older → record the reason and continue). Every call takes `--telemetry=false` (otherwise queries and guide ids are sent to Google). Hangs offline → retry with `npx --offline …`.
 
 ## 1. Search
 
@@ -33,7 +33,7 @@ Take the matching use-case guides plus any discipline guide that applies (`html`
 
 ## 4. Legacy scan (full mode, diagnosis)
 
-A read-only lead source, run once per full run; quick mode skips it.
+Read-only lead source, once per full run; quick mode skips it.
 
 ```sh
 npx -y modern-web-guidance@latest legacy-scan <project_root> --json --telemetry=false

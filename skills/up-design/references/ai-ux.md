@@ -1,6 +1,6 @@
 # AI feature UX
 
-Conditional diagnosis (SKILL.md step 2.7): run only when `uses_ai` is true, on in-scope files that render or drive an AI feature (chat, assistant, generate / summarize / rewrite buttons, inline suggestions, agents that act). One verdict per row, same vocabulary as ux-rules: `pass` (one line of evidence), `gap` (`file:line` or screenshot region, the rule, a fix, impact), `N/A`, `未驗證`. Model behavior (accuracy, hallucination rate, refusals) cannot be verified from code or a screenshot: never mark it pass.
+Conditional diagnosis (SKILL.md step 2.7): run only when `uses_ai` is true, on in-scope files that render or drive an AI feature (chat, assistant, generate / summarize / rewrite buttons, inline suggestions, agents that act). One verdict per row, same vocabulary as ux-rules: `pass` (one line of evidence), `gap` (`file:line` or screenshot region, the rule, a fix, impact), `N/A`, `未驗證`. Model behavior (accuracy, hallucination rate, refusals) is unverifiable from code or screenshot: never mark it pass.
 
 ## Contents
 
@@ -33,4 +33,4 @@ Overlaps are listed once: Enter-submit without an `isComposing` guard (ux-rules 
 
 ## 3. Boundaries
 
-The checklist covers the interface around a model, not the model: no prompt, no model choice, no safety policy. A row the product does not need (a read-only summarizer has no irreversible actions) is `N/A`, not a gap. A design the project's DESIGN.md or tokens deliberately chose is not a gap; list the conflict.
+Covers the interface around a model, not the model: no prompt, no model choice, no safety policy. A row the product does not need (a read-only summarizer has no irreversible actions) is `N/A`, not a gap. A design the project's DESIGN.md or tokens deliberately chose is not a gap; list the conflict.

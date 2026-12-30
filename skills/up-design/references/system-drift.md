@@ -1,6 +1,6 @@
 # System inventory, drift and atmosphere
 
-Two project-level inputs the other references lack: what visual system the project **actually uses** (inventory → drift), and how dense, varied and animated it is **meant** to be (atmosphere). Diagnosis only; fixes follow the boundaries below.
+Two project-level inputs: the visual system the project **actually uses** (inventory → drift), and how dense, varied and animated it is **meant** to be (atmosphere). Diagnosis only; fixes follow the boundaries below.
 
 ## Contents
 
@@ -19,7 +19,7 @@ State file: `up-design/system.json` (JSON on purpose: `up-rules` compresses `.md
 | full mode, or `has_inventory` false  | `node <skill-dir>/scripts/inventory.mjs --write`   | Full-project scan; replaces `inventory`, keeps `atmosphere`                                                    |
 | quick mode with `has_inventory` true | `node <skill-dir>/scripts/inventory.mjs --compare` | Scans in-scope files; prints values the stored inventory has not seen, and exact token matches; writes nothing |
 
-An inventory needs the whole project, so quick mode never rebuilds an existing one: a partial scan would overwrite the full picture with a fragment. Build it regardless of whether the project already has tokens; token projects drift too (a hard-coded value beside a token that holds the same value).
+Quick mode never rebuilds an existing inventory: a partial scan would overwrite the full picture. Build it even when the project has tokens; token projects drift too (a hard-coded value beside a token holding the same value).
 
 What it records:
 
@@ -29,7 +29,7 @@ What it records:
 - Tailwind utility classes (`rounded-lg`, `p-4`) are already a scale and are not scanned, apart from two separate counts (`tailwind_neutrals`: which of gray / slate / zinc / neutral / stone the color utilities use; `icon_libs`: icon packages declared in `package.json` and imported in files); arbitrary values in `className` (`rounded-[7px]`, `bg-[#2563eb]`) are not scanned either, so grep for them (`-\[[\d#]`) in the same step.
 - A hex string being compared (`x === "#fff"`, `case "#fff":`) is a value under test, not a style: it is not counted and never swapped.
 
-The scan is regex-based and can be wrong in either direction (a `#abc` in a string, a value in a template literal). Treat counts as evidence to read, not verdicts; open the `file:line` before reporting a gap.
+The regex scan can be wrong either way (a `#abc` in a string, a value in a template literal). Counts are evidence, not verdicts; open the `file:line` before reporting a gap.
 
 ## 2. Drift check (step 2.3)
 
@@ -39,7 +39,7 @@ Compare in-scope usage against the project's own system, not against a generic s
 - **Outlier**: one value far from its neighbors (`7px` among 4, 8, 12, 16; `13px` among 12, 14, 16). The outlier's nearest scale step is the suggestion.
 - **Off-token**: a literal equal to, or nearly equal to, a defined token. Equal is an auto-fix (section 3); nearly equal is a suggestion.
 - **Breakpoints and widths**: more than 4 distinct `breakpoint` values, or near-duplicates (767 / 768 / 800), and `maxWidth` containers that differ without a clear reason (a prose measure and a page container are different jobs). Report-only: one breakpoint set is a layout decision.
-- **Off-scale**: when `DESIGN.md` has YAML frontmatter, `design_scale` holds its `rounded`, `typography` (fontSize, lineHeight, letterSpacing) and `spacing` values, and `off_scale` lists literals outside them (spacing also accepts multiples of `spacing.unit`; unitless, percent and keyword values are skipped). Suggestion naming the nearest declared step; never an edit to the frontmatter.
+- **Off-scale**: when `DESIGN.md` has YAML frontmatter (root file; without one, `.stitch/DESIGN.md`, read-only; `design_scale.source` names it), `design_scale` holds its `rounded`, `typography` (fontSize, lineHeight, letterSpacing) and `spacing` values, and `off_scale` lists literals outside them (spacing also accepts multiples of `spacing.unit`; unitless, percent and keyword values are skipped). Suggestion naming the nearest declared step; never an edit to the frontmatter.
 - **Theme parity**: `theme.missing_in_dark` lists color tokens defined for light (`:root`, `@theme`) with no dark counterpart: dark silently keeps the light value. `theme.pair_failures` lists `--X` / `--X-foreground` (and `--background` / `--foreground`) pairs under 4.5:1 per theme, read from hex (incl. 4/8-digit), `rgb()` and `hsl()`; a translucent foreground (`#00000066`, `rgb(0 0 0 / 40%)`) is composited over its background first, a translucent background has no known backdrop and counts as unparsed; `oklch` and other values count in `unparsed_pairs` and stay 「未驗證」. Both are suggestions, never token edits, project-wide: list once, not per file. Quick mode does not rebuild this; it reads the stored `theme`.
 - **Unused token**: defined, zero uses. List only; do not delete.
 - **Invalid theme color** (high): `invalid_theme_colors` entries make utilities like `bg-primary` paint nothing. Suggest wrapping the mapping in `hsl(…)` after confirming no consumer already writes `hsl(var(--x))` around the `--color-*`; report-only (changes pixels).
@@ -69,7 +69,7 @@ Three dials, 1–10, stored under `atmosphere` in `up-design/system.json`:
 | variance | symmetric, predictable layouts | some deliberate offsets | asymmetric, experimental        |
 | motion   | static, state changes only     | fluid but quiet         | choreographed, cinematic        |
 
-**Source, in order. The dials never come from reading the project's current animation or spacing:** a project full of excess animation would score high on motion and then excuse exactly what step 2.9 removes.
+**Source, in order.** A `DESIGN.md` generated by a design tool (`**Skill:** stitch-design-taste`, a dial table left at its defaults) holds tool defaults: not user-stated unless the user confirmed or edited them, and never a reason for endless loops or list-entrance stagger. **The dials never come from reading the project's current animation or spacing:** a project full of excess animation would score high on motion and then excuse exactly what step 2.9 removes.
 
 1. **User-stated**: a value the user wrote in `DESIGN.md › Atmosphere` or attached to this trigger. Use as is. `source: "user"`.
 2. **Product-type default**: judge the product type from the app itself (routes, copy, package name), not from its styling:
@@ -86,7 +86,7 @@ Three dials, 1–10, stored under `atmosphere` in `up-design/system.json`:
 
 An inferred value may only make the run **more conservative**: it can raise the bar for adding motion or bold layout, never lower the bar for removal and never justify keeping something `motion-audit.md` §B would delete. If `atmosphere` already exists with `source: "user"`, keep it; an existing inferred one is recomputed each full run.
 
-Use: `design-judgment.md` §1 and §9, `criteria.md` Whitespace and Visual hierarchy, `motion-audit.md` §B and §D, `rendered-checks.md` (density figure-size and hero checks). Record the three values and the source in the report header.
+Use: `design-judgment.md` §1 and §6, `criteria.md` Whitespace and Visual hierarchy, `motion-audit.md` §B and §D, `rendered-checks.md` (density figure-size and hero checks). Record the three values and the source in the report header.
 
 ## 5. Neither is a rule
 

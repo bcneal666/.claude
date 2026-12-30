@@ -1,6 +1,6 @@
 # Rule writing
 
-Turn the user's design corrections into rules the next agent will read: a **lint check, DESIGN.md, or a project skill**. up-design writes them directly without stopping for approval; every change is listed in the report so the user can inspect or revert it.
+Turn the user's design corrections into rules the next agent will read: a **lint check, DESIGN.md, or a project skill**. Written directly without approval; every change is listed in the report for inspection or revert.
 
 ## Contents
 
@@ -15,7 +15,7 @@ Turn the user's design corrections into rules the next agent will read: a **lint
 
 ## 1. Principles
 
-Every correction the user makes is taste the agent lacked. Unwritten, the next session repeats the mistake. This step only writes rules; it never changes component code (lint fixes of in-scope files are the exception, see the table in section 7).
+Each user correction is taste the agent lacked; unwritten, the next session repeats the mistake. This step only writes rules, never changes component code (exception: lint fixes of in-scope files, table in section 7).
 
 1. **Write only the user's taste.** A rule must trace to something the user said, edited or confirmed. A rule the agent thinks is "good practice" is not written, even when it comes from a review block or a problem that recurred this run: that is the agent's taste, and the user is the one correcting it. List such candidates in 「建議規則（未寫入）」 with suggested location and content; the user adopts them later.
 2. **Never invent a why.** The user's reason goes in their words. With none, write your best candidate marked `*推論*` and list it in the report for later confirmation. A wrong why is worse than none: the next agent extends the reasoning to cases it does not fit.
@@ -70,7 +70,7 @@ Can a violation be caught by matching code? (a banned value, a hard-coded value 
 
 DESIGN.md sections are fixed, in this order: **Atmosphere · Surfaces · Color · Typography · Spacing & layout · Motion · Interaction · Copy**. DESIGN.md or the section missing → create it; skeleton in `assets/design-md-template.md`. **Existing DESIGN.md in another layout** (it starts `# Design System:` or has numbered sections such as 「Visual Theme & Atmosphere」「Color Palette & Roles」「Typography Rules」「Component Stylings」「Layout Principles」): keep its structure. Add each rule under the nearest matching section (Motion and Interaction rules go under Component Stylings, copy rules under Visual Theme & Atmosphere unless it has a copy section), in the same bold-rule / `Why:` / dated-comment format; never add our skeleton beside it and never reorder it.
 
-**DESIGN.md with YAML frontmatter** (the file starts with `---` and a `name:` / `colors:` / `typography:` / `rounded:` / `spacing:` block, then unnumbered sections such as Brand & Style, Colors, Typography, Layout & Spacing, Elevation & Depth, Shapes, Components) is also another layout: same handling, with the closest-section map Motion and Interaction → Components, Surfaces → Elevation & Depth (a radius or corner rule → Shapes), Color → Colors, Spacing & layout → Layout & Spacing, Copy → Brand & Style, Atmosphere → Brand & Style. **Never edit the frontmatter**: its tokens are data other tools parse, and a rule is prose. A `.stitch/DESIGN.md` is a generated extraction of the code and is overwritten when it is regenerated: read it as tokens, never write rules into it; rules go in the root `DESIGN.md` (create it from the skeleton when only `.stitch/DESIGN.md` exists).
+**DESIGN.md with YAML frontmatter** (the file starts with `---` and a `name:` / `colors:` / `typography:` / `rounded:` / `spacing:` block, then unnumbered sections such as Brand & Style, Colors, Typography, Layout & Spacing, Elevation & Depth, Shapes, Components) is also another layout: same handling. Frontmatter and body layout are independent: the frontmatter may sit above numbered sections (「Component Stylings」), so route by the headings actually present (a Motion & Interaction or Anti-Patterns section takes those rules). For unnumbered sections, the closest-section map is Motion and Interaction → Components, Surfaces → Elevation & Depth (a radius or corner rule → Shapes), Color → Colors, Spacing & layout → Layout & Spacing, Copy → Brand & Style, Atmosphere → Brand & Style. **Never edit the frontmatter**: its tokens are data other tools parse, and a rule is prose. A `.stitch/DESIGN.md` is a generated extraction of the code and is overwritten when it is regenerated: read it as tokens, never write rules into it; rules go in the root `DESIGN.md` (create it from the skeleton when only `.stitch/DESIGN.md` exists).
 
 ## 4. DESIGN.md format
 
@@ -100,7 +100,7 @@ Path: `.claude/skills/design-<section>/SKILL.md`, e.g. `.claude/skills/design-mo
 
 ## 6. Make sure the rules get read
 
-A DESIGN.md no agent reads is the same as unwritten. After writing DESIGN.md, check whether the project's `CLAUDE.md` or `AGENTS.md` (both, if both exist) points to it. If not, append this line to the end of the file:
+An unread DESIGN.md is unwritten. After writing it, check whether the project's `CLAUDE.md` or `AGENTS.md` (both, if both exist) points to it. If not, append this line to the end of the file:
 
 ```md
 Before building or changing UI, read DESIGN.md.
@@ -125,7 +125,7 @@ Find the linter config (ESLint, Stylelint, Biome, Oxlint: any config file or `pa
 | Out-of-scope old code errors                       | Keep the rule `error`; per-file override to `warn` for those files only (below); record the count in 「未解決」 |
 | Lint cannot run (dependencies missing, no command) | Do not write lint; write DESIGN.md only; attach suggested config in the report marked 「未驗證」                |
 
-Cannot run → do not write, because the config cannot be confirmed valid and a wrong lint config can fail CI outright. When editing an existing config, keep its original format and comment style.
+Cannot run → do not write: validity is unconfirmed and a wrong lint config can fail CI. When editing an existing config, keep its original format and comment style.
 
 ### Existing violations
 
